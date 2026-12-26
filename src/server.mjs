@@ -1,0 +1,44 @@
+import {createServer} from "node:http";
+import {readFile} from "node:fs/promises";
+import {fileURLToPath} from "node:url";
+import {Worker} from "node:worker_threads";
+import {VERSION as ENGINE_VERSION,makeScenario} from "./dispatch.mjs";
+import {CARDS,SKILLS,MAPS,FORMATIONS,ENEMIES} from "../data/cards.mjs";
+const flag=name=>{const i=process.argv.indexOf(name);return i<0?undefined:process.argv[i+1];};
+const root=new URL("../",import.meta.url),port=Number(flag("--port")??process.env.PORT??8080),host=flag("--host")??process.env.HOST??"127.0.0.1";
+const example=makeScenario();
+const assets={"/":["dist/index.html","text/html; charset=utf-8"],"/app.js":["dist/app.js","text/javascript; charset=utf-8"],"/style.css":["dist/style.css","text/css; charset=utf-8"],"/src/v2.mjs":["src/v2.mjs","text/javascript; charset=utf-8"],"/data/cards.mjs":["data/cards.mjs","text/javascript; charset=utf-8"]};
+function json(res,status,data){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});res.end(JSON.stringify(data));}
+let active=0;
+function compute(mode,data){
+  return new Promise((resolve,reject)=>{
+    const worker=new Worker(new URL("./worker.mjs",import.meta.url),{workerData:{mode,data}});
+    const timer=setTimeout(()=>{worker.terminate();reject(new Error("simulation time limit exceeded"));},30000);
+    worker.once("message",m=>{clearTimeout(timer);m.error?reject(new Error(m.error)):resolve(m.result);});
+    worker.once("error",e=>{clearTimeout(timer);reject(e);});
+    worker.once("exit",code=>{clearTimeout(timer);if(code!==0)reject(new Error("simulation worker exited"));});
+  });
+}
+createServer(async(req,res)=>{
+  try{
+    const path=new URL(req.url,"http://localhost").pathname;
+    if(req.method==="GET"){
+      if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});
+      if(path==="/api/scenario")return json(res,200,example);
+      if(path==="/api/catalog")return json(res,200,{cards:CARDS,skills:SKILLS,maps:MAPS,formations:FORMATIONS,enemies:ENEMIES});
+      if(assets[path]){
+        const [file,type]=assets[path];res.writeHead(200,{"Content-Type":type});return res.end(await readFile(new URL(file,root)));
+      }
+      return json(res,404,{error:"not found"});
+    }
+    if(req.method!=="POST"||!["/api/battle","/api/batch"].includes(path))return json(res,404,{error:"not found"});
+    if(active>=2)return json(res,429,{error:"simulation busy; retry later"});
+    let size=0;const chunks=[];
+    for await(const chunk of req){size+=chunk.length;if(size>256*1024){return json(res,413,{error:"request too large"});}chunks.push(chunk);}
+    const data=JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    if(!data||typeof data!=="object"||Array.isArray(data)||!data.scenario)throw new Error("request.scenario is required");
+    if(active>=2)return json(res,429,{error:"simulation busy; retry later"});
+    active++;
+    try{const result=await compute(path==="/api/battle"?"battle":"batch",data);json(res,200,result);}finally{active--;}
+  }catch(e){if(!res.headersSent)json(res,400,{error:e.message});else res.end();}
+}).listen(port,host,()=>console.log("TrustCat "+ENGINE_VERSION+" http://"+host+":"+port));

@@ -1,0 +1,499 @@
+{
+  "version": 2,
+  "board": {
+    "name": "平原",
+    "terrain": "plain",
+    "width": 9,
+    "height": 7,
+    "tiles": [
+      {
+        "x": 4,
+        "y": 0,
+        "kind": "blocked"
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "kind": "blocked"
+      }
+    ]
+  },
+  "weather": "clear",
+  "rules": {
+    "hp": 1000,
+    "maxRounds": 18,
+    "damageScale": 2.8,
+    "defenseScale": 1.15,
+    "magicScale": 2.4,
+    "magicDefense": 0.7,
+    "minDamage": 15,
+    "variance": 0.12,
+    "baseHit": 0.88,
+    "minHit": 0.55,
+    "maxHit": 0.98,
+    "speedHitFactor": 0.004,
+    "critChance": 0.08,
+    "critMultiplier": 1.5,
+    "guardHpThreshold": 0.95,
+    "healThreshold": 0.76,
+    "buffTurns": 3,
+    "plainCavalry": 1.2,
+    "mountainInfantry": 1.2,
+    "clearRanged": 1.2,
+    "rainRanged": 0.85,
+    "forestDamage": 0.85
+  },
+  "skillDefinitions": {
+    "三段射擊": {
+      "kind": "hit",
+      "chance": 0.35,
+      "power": 0.64,
+      "hits": 3,
+      "vsCavalry": 1.25,
+      "desc": "三次遠程攻擊，對騎馬有利"
+    },
+    "突擊": {
+      "kind": "area",
+      "chance": 0.32,
+      "power": 1.22,
+      "radius": 1,
+      "fieldOnly": true,
+      "desc": "平原衝鋒，打擊附近敵人"
+    },
+    "渾身": {
+      "kind": "hit",
+      "chance": 0.35,
+      "power": 1.65,
+      "hits": 1,
+      "accuracy": -0.14,
+      "desc": "高傷害，命中率稍低"
+    },
+    "狙擊": {
+      "kind": "hit",
+      "chance": 0.35,
+      "power": 1.35,
+      "hits": 1,
+      "range": 3,
+      "desc": "遠距離重擊"
+    },
+    "連擊": {
+      "kind": "hit",
+      "chance": 0.35,
+      "power": 0.84,
+      "hits": 2,
+      "desc": "連續兩次物理攻擊"
+    },
+    "必中": {
+      "kind": "hit",
+      "chance": 0.35,
+      "power": 1.12,
+      "hits": 1,
+      "sure": true,
+      "desc": "不可閃避的物理攻擊"
+    },
+    "焙烙玉": {
+      "kind": "magic",
+      "chance": 0.38,
+      "power": 1.4,
+      "range": 3,
+      "radius": 1,
+      "desc": "依策計算的範圍術攻"
+    },
+    "守護": {
+      "kind": "guard",
+      "chance": 0.5,
+      "range": 1,
+      "mult": 0.82,
+      "desc": "有機率替鄰近友軍承傷"
+    },
+    "信義仁": {
+      "kind": "guard",
+      "chance": 0.58,
+      "range": 1,
+      "mult": 0.78,
+      "defense": 1.1,
+      "desc": "增防並替鄰近友軍承傷"
+    },
+    "援護射擊": {
+      "kind": "cover",
+      "chance": 0.25,
+      "range": 2,
+      "power": 0.65,
+      "desc": "有機率對攻擊低兵力友軍的敵人還擊"
+    },
+    "治療": {
+      "kind": "heal",
+      "chance": 0.72,
+      "power": 1.9,
+      "range": 2,
+      "desc": "回復一名友軍"
+    },
+    "內助之功": {
+      "kind": "heal",
+      "chance": 0.68,
+      "power": 1.45,
+      "range": 2,
+      "radius": 1,
+      "desc": "回復自身與鄰近友軍"
+    },
+    "陣中見舞": {
+      "kind": "heal",
+      "chance": 0.68,
+      "power": 1.65,
+      "range": 2,
+      "radius": 1,
+      "desc": "回復附近友軍"
+    },
+    "小豆袋": {
+      "kind": "heal",
+      "chance": 0.66,
+      "power": 1.25,
+      "range": 9,
+      "all": true,
+      "strategyBuff": 1.12,
+      "desc": "全隊回復兵力並短暫增策"
+    },
+    "活法": {
+      "kind": "passive",
+      "heal": 1.25,
+      "desc": "增加回復量"
+    },
+    "必殺": {
+      "kind": "passive",
+      "crit": 0.12,
+      "desc": "提高暴擊威力與機會（本版採機率）"
+    },
+    "迅速": {
+      "kind": "passive",
+      "speed": 1.15,
+      "desc": "提升行動速度"
+    },
+    "早合": {
+      "kind": "passive",
+      "attack": 1.08,
+      "speed": 1.08,
+      "desc": "提高攻擊與速度"
+    },
+    "雨火繩": {
+      "kind": "passive",
+      "rain": true,
+      "desc": "減少鐵砲雨天劣勢"
+    },
+    "智勇兼備": {
+      "kind": "passive",
+      "attack": 1.12,
+      "strategy": 1.12,
+      "desc": "增攻與增策"
+    },
+    "真田丸": {
+      "kind": "passive",
+      "attack": 1.12,
+      "defense": 1.12,
+      "desc": "增攻與增防"
+    },
+    "底力": {
+      "kind": "passive",
+      "lowDefense": 1.25,
+      "desc": "兵力低時提升防禦"
+    },
+    "一騎驅": {
+      "kind": "buff",
+      "chance": 0.46,
+      "self": true,
+      "attack": 1.25,
+      "defense": 1.1,
+      "desc": "暫時增攻，降低足輕對自身傷害（本版近似增防）"
+    },
+    "爪磨": {
+      "kind": "buff",
+      "chance": 0.45,
+      "self": true,
+      "attack": 1.22,
+      "desc": "暫時提高自身攻擊"
+    },
+    "鼓舞": {
+      "kind": "buff",
+      "chance": 0.35,
+      "range": 2,
+      "attack": 1.12,
+      "defense": 1.1,
+      "strategy": 1.1,
+      "desc": "提升鄰近友軍能力"
+    },
+    "軍配": {
+      "kind": "buff",
+      "chance": 0.4,
+      "range": 2,
+      "strategy": 1.23,
+      "desc": "短暫增策（本版近似）"
+    },
+    "反擊": {
+      "kind": "counter",
+      "chance": 0.28,
+      "power": 0.7,
+      "desc": "近戰受擊後機率反擊"
+    }
+  },
+  "teams": [
+    {
+      "name": "我方",
+      "formation": "defense",
+      "attackMultiplier": 1,
+      "defenseMultiplier": 1.1,
+      "units": [
+        {
+          "id": "a1003",
+          "name": "織田信長",
+          "rarity": "極",
+          "element": "火",
+          "type": "ranged",
+          "cost": 3,
+          "attack": 96,
+          "defense": 91,
+          "speed": 87,
+          "virtue": 62,
+          "strategy": 83,
+          "skills": [
+            "三段射擊",
+            "必殺",
+            "雨火繩"
+          ],
+          "cardId": "1003",
+          "captain": true,
+          "x": 0,
+          "y": 3,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000
+        },
+        {
+          "id": "a3027",
+          "name": "片倉小十郎",
+          "rarity": "珍",
+          "element": "地",
+          "type": "cavalry",
+          "cost": 2,
+          "attack": 67,
+          "defense": 82,
+          "speed": 37,
+          "virtue": 60,
+          "strategy": 61,
+          "skills": [
+            "信義仁"
+          ],
+          "cardId": "3027",
+          "captain": false,
+          "x": 1,
+          "y": 3,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000
+        },
+        {
+          "id": "a3014",
+          "name": "寧寧",
+          "rarity": "珍",
+          "element": "水",
+          "type": "ranged",
+          "cost": 1.5,
+          "attack": 45,
+          "defense": 45,
+          "speed": 46,
+          "virtue": 70,
+          "strategy": 50,
+          "skills": [
+            "內助之功",
+            "雨火繩",
+            "早合"
+          ],
+          "cardId": "3014",
+          "captain": false,
+          "x": 1,
+          "y": 2,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000
+        },
+        {
+          "id": "a3002",
+          "name": "吉川元春",
+          "rarity": "珍",
+          "element": "火",
+          "type": "cavalry",
+          "cost": 1.5,
+          "attack": 71,
+          "defense": 41,
+          "speed": 43,
+          "virtue": 37,
+          "strategy": 67,
+          "skills": [
+            "突擊",
+            "智勇兼備"
+          ],
+          "cardId": "3002",
+          "captain": false,
+          "x": 1,
+          "y": 4,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000
+        },
+        {
+          "id": "a3015",
+          "name": "森蘭丸",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 65,
+          "defense": 47,
+          "speed": 72,
+          "virtue": 76,
+          "strategy": 70,
+          "skills": [
+            "治療",
+            "信義仁",
+            "活法"
+          ],
+          "cardId": "3015",
+          "captain": false,
+          "x": 2,
+          "y": 3,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000
+        }
+      ]
+    },
+    {
+      "name": "入門・山道賊兵",
+      "formation": "offense",
+      "attackMultiplier": 1.1,
+      "defenseMultiplier": 1,
+      "units": [
+        {
+          "id": "b3002",
+          "name": "吉川元春",
+          "rarity": "珍",
+          "element": "火",
+          "type": "cavalry",
+          "cost": 1.5,
+          "attack": 71,
+          "defense": 41,
+          "speed": 43,
+          "virtue": 37,
+          "strategy": 67,
+          "skills": [
+            "突擊",
+            "智勇兼備"
+          ],
+          "cardId": "3002",
+          "captain": true,
+          "x": 7,
+          "y": 3,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000
+        },
+        {
+          "id": "b3015",
+          "name": "森蘭丸",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 65,
+          "defense": 47,
+          "speed": 72,
+          "virtue": 76,
+          "strategy": 70,
+          "skills": [
+            "治療",
+            "信義仁",
+            "活法"
+          ],
+          "cardId": "3015",
+          "captain": false,
+          "x": 6,
+          "y": 2,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000
+        },
+        {
+          "id": "b3034",
+          "name": "酒井忠次",
+          "rarity": "珍",
+          "element": "地",
+          "type": "ranged",
+          "cost": 2,
+          "attack": 61,
+          "defense": 77,
+          "speed": 60,
+          "virtue": 55,
+          "strategy": 66,
+          "skills": [
+            "守護",
+            "底力"
+          ],
+          "cardId": "3034",
+          "captain": false,
+          "x": 6,
+          "y": 4,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000
+        },
+        {
+          "id": "b3046",
+          "name": "丹羽長秀",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 58,
+          "defense": 74,
+          "speed": 54,
+          "virtue": 81,
+          "strategy": 56,
+          "skills": [
+            "陣中見舞",
+            "活法"
+          ],
+          "cardId": "3046",
+          "captain": false,
+          "x": 7,
+          "y": 1,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000
+        },
+        {
+          "id": "b3014",
+          "name": "寧寧",
+          "rarity": "珍",
+          "element": "水",
+          "type": "ranged",
+          "cost": 1.5,
+          "attack": 45,
+          "defense": 45,
+          "speed": 46,
+          "virtue": 70,
+          "strategy": 50,
+          "skills": [
+            "內助之功",
+            "雨火繩",
+            "早合"
+          ],
+          "cardId": "3014",
+          "captain": false,
+          "x": 7,
+          "y": 5,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000
+        }
+      ]
+    }
+  ]
+}
