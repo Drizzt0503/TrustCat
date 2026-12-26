@@ -47,7 +47,7 @@ test("entire early catalog valid with unique IDs and explicit source coverage",(
  assert.equal(new Set(CARDS.map(c=>c.id)).size,287);
  assert.equal(CARDS.filter(c=>c.rarity==="極").length,23);
  assert.deepEqual(CARDS.reduce((m,c)=>(m[c.rarity]=(m[c.rarity]??0)+1,m),{}),{"極":23,"稀":53,"珍":109,"普":91,"寶":11});
- assert.equal(CATALOG_SUMMARY.cardsWithKnownSkills+CATALOG_SUMMARY.cardsMissingSkillData,CARDS.length);
+ assert.equal(CATALOG_SUMMARY.cardsWithKnownSkills,CARDS.length);assert.equal(CATALOG_SUMMARY.cardsMissingSkillData,0);
  for(const c of CARDS){
   assert.ok(c.cost>=1&&c.cost<=4);assert.ok(c.skills.length<=3);
   for(const k of c.skills)assert.ok(c.availableSkills.includes(k));
