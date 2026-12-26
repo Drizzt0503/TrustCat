@@ -11,6 +11,7 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const get=async(path)=>{const response=await fetch(base+path);assert.equal(response.status,200);return response;};
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const health=await (await get("/api/health")).json();assert.equal(health.status,"ok");
+ const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.3.0");assert.ok(catalog.sources.cards);
  const scenario=await (await get("/api/scenario")).json();
  const result=await (await post("/api/battle",{scenario,seed:42})).json();assert.deepEqual(result,simulate(scenario,{seed:42}));
  const summary=await (await post("/api/battle",{scenario,seed:42,trace:false})).json();

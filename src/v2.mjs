@@ -13,8 +13,9 @@ export function makeScenario({team=DEFAULT_TEAM,enemy=0,captain=team[0],formatio
   return {name,formation,attackMultiplier:f.attack,defenseMultiplier:f.defense,units:order.map((id,i)=>{
    const c=CARDS.find(c=>c.id===id);check(c,"武將不存在: "+id);const [x,y]=f.positions[i]??[];
    const selected=side===0?(loadouts[id]??c.skills):c.skills;
-   check(Array.isArray(selected)&&selected.every(s=>c.skills.includes(s)),"技能未在該武將資料");
-   return {...copy(c),cardId:c.id,id:(side===0?"a":"b")+c.id,captain:id===captainId,x:side===0?x:board.width-1-x,y,skills:[...selected],move:TYPES[c.type].move,range:TYPES[c.type].range,maxHp:1000};
+   check(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(s=>c.availableSkills.includes(s)),"技能未在該武將資料");
+   const {job,taiwanName,japanName,availableSkills,learnableSkills,cardSource,skillDataStatus,...combatCard}=c;
+   return {...copy(combatCard),cardId:c.id,id:(side===0?"a":"b")+c.id,captain:id===captainId,x:side===0?x:board.width-1-x,y,skills:[...selected],move:TYPES[c.type].move,range:TYPES[c.type].range,maxHp:1000};
   })};
  }
  return {version:2,board,weather:weather??foe.weather,rules:copy(DEFAULT_RULES_V2),skillDefinitions:copy(SKILLS),teams:[makeTeam(team,0,captain,formation,"我方"),makeTeam(foe.ids,1,foe.ids[0],foe.formation,foe.name)]};

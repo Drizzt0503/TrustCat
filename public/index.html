@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrustCat · 戰國貓武將</title><link rel="stylesheet" href="style.css"></head>
 <body>
-<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.2</small></h1><p>戰國貓武將 · 戰術演武</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
+<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.3</small></h1><p>戰國貓武將 · 戰術演武</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
 <main>
 <section id="setup" class="panel">
   <div class="title"><div><h2>布陣出征</h2><p>選擇關卡，組出隊伍，再觀看全自動戰鬥。</p></div><button id="quick" class="secondary">還原推薦隊</button></div>
@@ -23,7 +23,18 @@
   <details><summary>完整戰鬥紀錄</summary><div id="log" class="log"></div></details>
 </section>
 <section class="panel" id="rosterPanel">
-  <div class="title"><div><h2>武將圖鑑 <span id="rosterCount"></span></h2><p>早期原版資料 · 攻、防、速、德、策與 Cost 保留來源值</p></div><select id="filter" aria-label="兵種篩選"><option value="all">全部兵種</option><option value="infantry">足輕</option><option value="cavalry">騎馬</option><option value="ranged">鐵砲</option></select></div>
+  <div class="title"><div><h2>武將圖鑑 <span id="rosterCount"></span></h2><p>早期網頁版初始五維 · 同武將的不同卡號獨立收錄</p></div></div>
+  <p id="catalogCoverage" class="catalogCoverage"></p>
+  <div class="rosterFilters">
+    <label class="rosterSearch">姓名、原名、卡號<input id="searchCard" type="search" placeholder="例如 信長、1003、喵本"></label>
+    <label>兵種<select id="filter" aria-label="兵種篩選"><option value="all">全部兵種</option><option value="infantry">足輕</option><option value="cavalry">騎馬</option><option value="ranged">鐵砲</option></select></label>
+    <label>稀有度<select id="rarityFilter"><option value="all">全部</option><option>極</option><option>稀</option><option>珍</option><option>普</option><option>寶</option></select></label>
+    <label>屬性<select id="elementFilter"><option value="all">全部</option><option>火</option><option>地</option><option>風</option><option>水</option><option>空</option></select></label>
+    <label>排序<select id="sortCards"><option value="id">卡號</option><option value="cost">Cost 低至高</option><option value="attack">攻擊高至低</option><option value="defense">防禦高至低</option><option value="speed">速度高至低</option><option value="virtue">德高至低</option><option value="strategy">策高至低</option></select></label>
+    <label>技能狀態<select id="skillFilter"><option value="all">全部</option><option value="playable">已有可用技能</option><option value="pending">待實作／待補資料</option></select></label>
+    <button id="resetFilters" class="secondary">清除篩選</button>
+  </div>
+  <div class="station rosterPagination"><span id="rosterPage" role="status"></span><div class="buttons"><button id="rosterPrev">上一頁</button><button id="rosterNext">下一頁</button></div></div>
   <div id="roster" class="roster"></div>
 </section>
 <section class="panel" id="detailPanel" hidden><div class="title"><div><h2 id="detailName">武將技能</h2><p id="detailStats"></p></div><button id="closeDetail">關閉</button></div><div id="detailSkills"></div></section>
@@ -31,7 +42,7 @@
   <div class="options"><label>Seed（空白為自動）<input id="seed" type="number" min="0" max="4294967295" placeholder="自動"></label><label>批次場數<input id="count" type="number" min="1" max="1000" value="100"></label></div>
   <textarea id="scenario" spellcheck="false" aria-label="完整配置 JSON"></textarea>
   <div class="researchButtons"><button id="refresh">載入目前陣容</button><button id="custom">以此 JSON 出征</button><button id="batch">執行批次</button><button id="exportScenario">匯出配置</button><button id="exportResult" disabled>匯出結果</button></div><div id="batchResult" role="status"></div>
-  <p>此為 v0.2 原型：原版公開資料不等於完整官方公式。發動率、傷害公式、部分技能細節及場地皆為可調試作參數。未實作原版卡面、完整技能庫、養成和連線對戰。</p>
+  <p>此為 v0.3 圖鑑擴充原型（戰鬥核心仍為 v0.2）：原版公開資料不等於完整官方公式。發動率、傷害公式、部分技能細節及場地皆為可調試作參數。未實作原版卡面、完整技能庫、養成和連線對戰。</p>
   <p>來源：<a href="https://dude531.pixnet.net/blog/posts/5044965331" target="_blank" rel="noopener">2012 武將表</a> · <a href="https://dude531.pixnet.net/blog/posts/5044989547" target="_blank" rel="noopener">2012 技能表</a> · <a href="https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html" target="_blank" rel="noopener">兵種數值整理</a> · <a href="https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583" target="_blank" rel="noopener">台版官方陣形與戰場指南</a></p>
 </details></section>
 </main><footer>TrustCat · 非官方研究原型 · 原創棋子與介面</footer>

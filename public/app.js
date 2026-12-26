@@ -1,4 +1,4 @@
-import {CARDS,SKILLS,TYPES,MAPS,FORMATIONS,ENEMIES,DEFAULT_TEAM} from "../data/cards.mjs";
+import {CARDS,SKILLS,TYPES,MAPS,FORMATIONS,ENEMIES,DEFAULT_TEAM,CATALOG_SUMMARY,SOURCES} from "../data/cards.mjs";
 import {makeScenario,simulateV2,batchV2} from "../src/v2.mjs";
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
@@ -43,27 +43,64 @@ function renderTeam(){
  for(let i=0;i<5;i++){
   const order=captain?[captain,...team.filter(t=>t!==captain)]:team; const id=order[i],c=lookup(id);const slot=elem("div","slot"+(!c?" empty":captain===id?" captain":""));
   if(!c){slot.append(elem("span","","＋ 空位"));$("team").append(slot);continue;}
-  const f=face(c);f.onclick=()=>showDetails(id);slot.append(f,elem("b","",(captain===id?"♛ ":"")+c.name),elem("span","meta",c.element+" · "+TYPES[c.type].name+" · "+c.cost));
+  const f=face(c);f.onclick=()=>showDetails(id);slot.append(f,elem("b","",(captain===id?"♛ ":"")+c.name),elem("span","meta",c.element+" · "+TYPES[c.type].name+" · "+c.cost+" · #"+c.id));
   const row=elem("div","buttons");const cap=button(captain===id?"主將":"設主將",()=>{captain=id;resetPositions();renderSetup();});cap.disabled=captain===id;const del=button("移除",()=>remove(id));row.append(cap,del,button("技能",()=>showDetails(id)));slot.append(row);$("team").append(slot);
  }
  $("fight").disabled=!team.length||costOf(team)>10||busy;
 }
 function remove(id){team=team.filter(x=>x!==id);resetPositions();if(captain===id)captain=team[0];if(detailId===id)closeDetails();renderSetup();say("已移除 "+lookup(id).name);}
 function add(id){if(team.includes(id))return;if(team.length>=5){say("隊伍已滿，先移除一名。",true);return;}if(costOf(team)+lookup(id).cost>10){say("超過 Cost 10，請先移除其他武將。",true);return;}team.push(id);captain??=id;resetPositions();renderSetup();say("已加入 "+lookup(id).name);}
+let rosterPage=0;
+const PAGE_SIZE=24;
+function rosterMatches(c){
+ const q=$("searchCard").value.trim().toLowerCase();
+ return (!q||[c.name,c.taiwanName,c.japanName,c.id].some(x=>x.toLowerCase().includes(q)))&&
+ ($("filter").value==="all"||c.type===$("filter").value)&&
+ ($("rarityFilter").value==="all"||c.rarity===$("rarityFilter").value)&&
+ ($("elementFilter").value==="all"||c.element===$("elementFilter").value)&&
+ ($("skillFilter").value==="all"||($("skillFilter").value==="playable"?c.availableSkills.length>0:c.availableSkills.length===0||c.learnableSkills.some(s=>s.status==="pending")));
+}
 function renderRoster(){
- const list=CARDS.filter(c=>$("filter").value==="all"||c.type===$("filter").value);$("rosterCount").textContent="· "+CARDS.length+" 名";$("roster").replaceChildren();
- for(const c of list){
-  const card=elem("article","card"+(team.includes(c.id)?" inTeam":""));const top=elem("div","cardTop"),title=elem("div");title.append(elem("div","name",c.name),elem("div","meta",c.rarity+" · "+c.element+" · "+TYPES[c.type].name+" · "+c.cost));top.append(face(c),title);card.append(top);
-  const pent=elem("div","pent");for(const [k,l] of [["attack","攻"],["defense","防"],["speed","速"],["virtue","德"],["strategy","策"]]){const n=elem("span","",l);n.append(elem("b","",c[k]));pent.append(n);}card.append(pent,elem("div","skills",c.skills.join(" · ")));
+ const by=$("sortCards").value;
+ const list=CARDS.filter(rosterMatches).sort((a,b)=>(by==="id"?0:by==="cost"?a.cost-b.cost:b[by]-a[by])||Number(a.id)-Number(b.id));
+ const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));rosterPage=Math.min(rosterPage,pages-1);
+ $("rosterCount").textContent="· "+CARDS.length+" 張";
+ $("catalogCoverage").textContent=CATALOG_SUMMARY.cardsWithKnownSkills+" 張有技能資料 · "+CATALOG_SUMMARY.cardsWithPlayableSkills+" 張有可用技能 · "+CATALOG_SUMMARY.cardsMissingSkillData+" 張技能待考證。非最終版全集。";
+ $("rosterPage").textContent=list.length?"符合 "+list.length+" 張 · 第 "+(rosterPage+1)+" / "+pages+" 頁":"沒有符合的武將";
+ $("rosterPrev").disabled=rosterPage===0;$("rosterNext").disabled=rosterPage>=pages-1;
+ $("roster").replaceChildren();
+ for(const c of list.slice(rosterPage*PAGE_SIZE,(rosterPage+1)*PAGE_SIZE)){
+  const card=elem("article","card"+(team.includes(c.id)?" inTeam":""));const top=elem("div","cardTop"),title=elem("div");title.append(elem("div","name",c.name),elem("div","meta","#"+c.id+" · "+c.rarity+" · "+c.element+" · "+TYPES[c.type].name+" · "+c.cost));top.append(face(c),title);card.append(top);
+  const pent=elem("div","pent");for(const [k,l] of [["attack","攻"],["defense","防"],["speed","速"],["virtue","德"],["strategy","策"]]){const n=elem("span","",l);n.append(elem("b","",c[k]));pent.append(n);}card.append(pent,elem("div","skills",c.availableSkills.length?c.availableSkills.join(" · "):c.learnableSkills.length?"技能待實作（可普攻）":"技能待考證（可普攻）"));
   const bs=elem("div","cardButtons"),joined=team.includes(c.id);bs.append(button("詳情",()=>showDetails(c.id)),button(joined?"移除":"加入",()=>joined?remove(c.id):add(c.id)));card.append(bs);$("roster").append(card);
  }
 }
 function renderSetup(){renderTeam();renderRoster();enemyInfo();renderDeployment();syncJSON();}
 function closeDetails(){detailId=null;$("detailPanel").hidden=true;}
 function showDetails(id){
- detailId=id;const c=lookup(id),chosen=loadouts[id]??c.skills;$("detailName").textContent=c.name+" · "+c.rarity+" "+c.element+" · Cost "+c.cost;$("detailStats").textContent="攻 "+c.attack+" / 防 "+c.defense+" / 速 "+c.speed+" / 德 "+c.virtue+" / 策 "+c.strategy;
- $("detailSkills").replaceChildren();for(const n of c.skills){const row=elem("label","skillRow"),input=elem("input");input.type="checkbox";input.checked=chosen.includes(n);input.onchange=()=>{const v=new Set(loadouts[id]??c.skills);if(input.checked)v.add(n);else v.delete(n);loadouts[id]=[...v];syncJSON();say("已更新 "+c.name+" 的技能配置。");};const text=elem("div");text.append(elem("strong","",n),elem("p","",SKILLS[n].desc));row.append(input,text);$("detailSkills").append(row);}const info=elem("p","", "勾選要啟用的技能（最多三個，所有列出技能皆屬玩家資料所記載可習得技能；目前無修練前置）。");$("detailSkills").append(info);$("detailPanel").hidden=false;$("detailPanel").scrollIntoView({block:"start",behavior:"smooth"});
+ detailId=id;const c=lookup(id),chosen=loadouts[id]??c.skills;
+ $("detailName").textContent=c.name+" · #"+c.id+" · "+c.rarity+" "+c.element+" · Cost "+c.cost;
+ $("detailStats").textContent=[c.taiwanName,c.job].filter(Boolean).join(" · ")+"｜ 攻 "+c.attack+" / 防 "+c.defense+" / 速 "+c.speed+" / 德 "+c.virtue+" / 策 "+c.strategy;
+ const container=$("detailSkills");container.replaceChildren();
+ container.append(elem("p","", "已選 "+chosen.length+" / 3。可在已實作技能中自由配置；修練等級僅供查閱。數值與技能效果為研究原型。"));
+ for(const info of c.learnableSkills){
+  const n=info.name,row=elem("div","skillRow"),input=elem("input");input.type="checkbox";input.checked=chosen.includes(n);input.disabled=info.status==="pending";input.setAttribute("aria-label",n);
+  input.onchange=()=>{
+   const v=new Set(loadouts[id]??c.skills);
+   if(input.checked&&v.size>=3){input.checked=false;say("最多配置 3 個技能。",true);return;}
+   if(input.checked)v.add(n);else v.delete(n);
+   loadouts[id]=[...v];syncJSON();say("已更新 "+c.name+" 的技能配置。");showDetails(id);
+  };
+  const label=elem("label"),desc=elem("div");label.append(input,elem("strong","",n));
+  const status=info.status==="pending"?"待實作":info.status==="partial"?"部分實作":"可用";
+  desc.append(label,elem("p","",(info.training?"修練 "+info.training+" · ":"")+status+" · "+(SKILLS[n]?.desc??"尚未建立可信的戰鬥行為定義。")));
+  const url=SOURCES[info.source];if(url){const a=elem("a","sourceLink","資料來源");a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}
+  row.append(desc);container.append(row);
+ }
+ if(!c.learnableSkills.length)container.append(elem("p","", "這張卡的初始五維與 Cost 已核對；原版技能尚缺來源，暫時只進行普通攻擊。"));
+ $("detailPanel").hidden=false;$("detailPanel").scrollIntoView({block:"start",behavior:"smooth"});
 }
+
 function seed(){const str=$("seed").value;return str===""?Math.floor(Math.random()*4294967296):Number(str);}
 function name(id){return battleScenario?.teams.flatMap(t=>t.units).find(u=>u.id===id)?.name??id??"";}
 function describe(e){
@@ -100,7 +137,12 @@ function goBack(){pause();$("battle").hidden=true;$("setup").hidden=false;$("ros
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
-$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("filter").onchange=renderRoster;$("closeDetail").onclick=closeDetails;
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
+for(const id of ["filter","rarityFilter","elementFilter","sortCards","skillFilter"])$(id).onchange=applyRosterFilter;
+$("searchCard").oninput=applyRosterFilter;
+$("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};
+$("rosterNext").onclick=()=>{rosterPage++;renderRoster();};
+$("resetFilters").onclick=()=>{for(const id of ["filter","rarityFilter","elementFilter","skillFilter"])$(id).value="all";$("sortCards").value="id";$("searchCard").value="";applyRosterFilter();};$("closeDetail").onclick=closeDetails;
 $("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay();};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay();};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay();};$("speed").onchange=()=>{if(timer){pause();play();}};
 $("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
 $("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchV2(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};

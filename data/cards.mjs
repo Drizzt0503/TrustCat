@@ -1,9 +1,30 @@
+import {EARLY_ROSTER} from "./roster-2012.mjs";
 // Factual early browser-version card values, from the 2012 player compilation.
 // Stats stored unchanged in attack, defense, speed, virtue, strategy order.
 // Historical card names used as references; no original card artwork/text is included.
 export const SOURCES={
  cards:"https://dude531.pixnet.net/blog/posts/5044965331",
  skills:"https://dude531.pixnet.net/blog/posts/5044989547",
+ skills2012:"https://dude531.pixnet.net/blog/posts/5044989547",
+ "card-2008":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=3599",
+ "card-2050":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=3590",
+ "card-3010":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=16230",
+ "card-3071":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=17112",
+ "card-3079":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=19164",
+ "card-3098":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=23680&tnum=1",
+ "card-3102":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=15323",
+ "card-3104":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=51035&tnum=1",
+ "card-3109":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=10692",
+ "card-4006":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=1453",
+ "card-4008":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=19951",
+ "card-4081":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=16140",
+ "card-4095":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=4355&tnum=1",
+ "card-5007":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=34810",
+ "card-5009":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=55152",
+ cardNames:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=50992",
+ gan2012:"https://gnn.gamer.com.tw/detail.php?sn=70333",
+ chronicle2012:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=52336",
+ ...Object.fromEntries([1,2,3,4,5].map(n=>["material2013-"+n,"https://xm-game.yeyou.com/news/05032013/114330631_"+n+".shtml"])),
  taiwanSkills:"https://nodamegumi.pixnet.net/blog/posts/7106882829",
  mechanics:"https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html",
  damageNotes:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=341",
@@ -11,7 +32,7 @@ export const SOURCES={
  update:"https://www.gamecity.ne.jp/nobunyaga/news/body_0238.htm",
  names:"https://www.gamecity.ne.jp/nobunyaga/char.html",
 }
-export const CARDS=[
+const CORE_CARDS=[
  [1001,"上杉謙信","極","火","cavalry",3,[97,75,84,77,91],["必殺","一騎驅","鼓舞"]],
  [1002,"阿市","極","水","infantry",3,[74,84,82,98,73],["小豆袋","活法","迅速"]],
  [1003,"織田信長","極","火","ranged",3,[96,91,87,62,83],["三段射擊","必殺","雨火繩"]],
@@ -64,7 +85,54 @@ export const SKILLS={
  "鼓舞":{kind:"buff",chance:.35,range:2,attack:1.12,defense:1.1,strategy:1.1,desc:"提升鄰近友軍能力"},
  "軍配":{kind:"buff",chance:.40,range:2,strategy:1.23,desc:"短暫增策（本版近似）"},
  "反擊":{kind:"counter",chance:.28,power:.7,desc:"近戰受擊後機率反擊"},
+
+// Additional skills use only existing v2 effect categories. Partial effects are explicit.
+ "魅惑":{kind:"passive",strategy:1.13,desc:"增加策略及由現有策略公式影響的技能發動率；性別特效未實作",partial:true},
+ "明鏡止水":{kind:"passive",virtue:1.15,desc:"增加德；狀態異常抗性未實作",partial:true},
+ "橫槍":{kind:"hit",chance:.34,power:1.25,hits:1,desc:"單體攻擊；降低對方防禦尚未實作",partial:true},
+ "女英傑":{kind:"passive",attack:1.12,desc:"提升攻擊力"},
+ "侍筒":{kind:"passive",attack:1.10,rain:true,desc:"提升攻擊力並降低雨天的鐵砲劣勢"},
+ "陣羽織":{kind:"buff",chance:.42,self:true,defense:1.20,desc:"短暫強化自身防禦"},
+ "築城術":{kind:"buff",chance:.42,self:true,defense:1.26,desc:"短暫強化自身防禦"},
+ "劍術指南":{kind:"buff",chance:.37,range:1,attack:1.18,desc:"強化近旁友軍攻擊（原作單體，本版近似小範圍）",partial:true},
+ "策士":{kind:"passive",strategy:1.16,desc:"提升策略；發動率由現有策略公式影響"},
+ "藥學知識":{kind:"passive",strategy:1.10,heal:1.20,desc:"提升策略及回復量"},
+ "軍師的智謀":{kind:"buff",chance:.40,self:true,strategy:1.24,desc:"短暫提升自身策略"},
+ "小荷馱":{kind:"heal",chance:.66,power:1.8,range:5,desc:"遠距離回復單一友軍"},
+ "茶之湯":{kind:"heal",chance:.65,power:2.0,range:2,desc:"治療單一友軍；原作增德效果尚未實作",partial:true},
+ "破瓶":{kind:"hit",chance:.34,power:1.55,hits:1,desc:"強力近戰單體攻擊"},
+ "劍豪將軍":{kind:"hit",chance:.35,power:1.58,hits:1,desc:"近戰單體攻擊"},
+ "八咫烏":{kind:"hit",chance:.33,power:1.48,range:4,hits:1,desc:"較遠距離的單體攻擊"},
+ "十文字槍":{kind:"hit",chance:.35,power:1.30,hits:1,vsCavalry:1.35,desc:"單體槍擊，對騎馬有利"},
+ "投石":{kind:"hit",chance:.35,power:1.18,hits:1,range:3,desc:"遠距離物理攻擊；混亂效果尚未實作",partial:true},
+ "川中島之激戰":{kind:"area",chance:.31,power:1.20,radius:1,desc:"攻擊目標周圍的敵軍"},
+ "甲州流兵法":{kind:"area",chance:.33,power:1.17,radius:1,desc:"範圍攻擊；降防效果尚未實作",partial:true},
+ "河越之夜襲":{kind:"area",chance:.33,power:1.18,radius:1,desc:"範圍攻擊；攻防弱化尚未實作",partial:true},
+ "鬼若子":{kind:"area",chance:.33,power:1.20,radius:1,desc:"範圍攻擊；降德、降策尚未實作",partial:true},
+ "二天一流":{kind:"passive",attack:1.18,desc:"增加攻擊；瀕死時的額外迴避及必殺率尚未實作",partial:true},
+ "燕歸來":{kind:"hit",chance:.36,power:.88,hits:2,desc:"連擊兩次；命中後加速尚未實作",partial:true},
+ "肥前之熊":{kind:"buff",chance:.38,range:2,attack:1.20,desc:"短暫提升周圍友軍的攻擊力"},
+ "海道一弓取":{kind:"buff",chance:.35,range:2,defense:1.15,strategy:1.15,desc:"提升鄰近友軍防禦與策略"},
 };
+export const CATALOG_VERSION="0.3.0";
+const coreById=new Map(CORE_CARDS.map(c=>[c.id,c]));
+export const CARDS=EARLY_ROSTER.map(([id,name,rarity,element,type,cost,stats,job,taiwanName,japanName,learnable])=>{
+ const base={id,name,rarity,element,type,cost,attack:stats[0],defense:stats[1],speed:stats[2],virtue:stats[3],strategy:stats[4],job,taiwanName,japanName};
+ const core=coreById.get(id);
+ const learnableSkills=learnable.map(([name,training,source])=>({name,training,source,status:SKILLS[name]?(SKILLS[name].partial?"partial":"implemented"):"pending"}));
+ // Preserve every v0.2 card's known default loadout and numeric values.
+ if(core)for(const skill of core.skills)if(!learnableSkills.some(x=>x.name===skill))learnableSkills.push({name:skill,training:null,source:"skills2012",status:"implemented"});
+ const availableSkills=[...new Set(learnableSkills.filter(x=>x.status!=="pending").map(x=>x.name))];
+ const priority=n=>({heal:0,hit:1,area:1,magic:1,guard:2,cover:3,counter:3,passive:4,buff:5}[SKILLS[n].kind]??6)+(SKILLS[n].partial?0.6:0);
+ const skills=core?[...core.skills]:[...availableSkills].sort((a,b)=>priority(a)-priority(b)).slice(0,3);
+ return {...base,...(core??{}),skills,availableSkills,learnableSkills,cardSource:"cards",skillDataStatus:learnableSkills.length?"documented":"missing"};
+});
+export const CATALOG_SUMMARY={version:CATALOG_VERSION,cards:CARDS.length,skillsImplemented:Object.keys(SKILLS).length,
+ cardsWithKnownSkills:CARDS.filter(c=>c.learnableSkills.length).length,
+ cardsWithPlayableSkills:CARDS.filter(c=>c.availableSkills.length).length,
+ cardsMissingSkillData:CARDS.filter(c=>!c.learnableSkills.length).length,
+ distinctKnownSkills:new Set(CARDS.flatMap(c=>c.learnableSkills.map(x=>x.name))).size,
+ scope:"2012 early base-stat snapshot; selected 2013 skill references; not final 2021 catalog"};
 export const TYPES={infantry:{name:"足輕",move:2,range:1,initiative:0},cavalry:{name:"騎馬",move:4,range:1,initiative:200},ranged:{name:"鐵砲",move:2,range:2,initiative:-200}};
 export const MAPS={
  plain:{name:"平原",terrain:"plain",width:9,height:7,tiles:[{x:4,y:0,kind:"blocked"},{x:4,y:6,kind:"blocked"}]},
