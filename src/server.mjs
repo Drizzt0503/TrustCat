@@ -4,13 +4,13 @@ import {fileURLToPath} from "node:url";
 import {Worker} from "node:worker_threads";
 import {VERSION as ENGINE_VERSION,makeScenario} from "./dispatch.mjs";
 import {FORMATIONS,ENEMIES,SOURCES} from "../data/cards.mjs";
-import {CARDS_V3 as CARDS,CATALOG_V3 as CATALOG_SUMMARY,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
-import {SKILLS_V3 as SKILLS} from "../data/skills-v3.mjs";
+import {CARDS_V3 as CARDS,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
+import {SKILLS_PLAYER as SKILLS,CATALOG_PLAYER as CATALOG_SUMMARY,PLAYER_PROFILE,PROTOTYPE_PROFILE,BALANCE_SOURCES,SKILL_EVIDENCE,RULE_EVIDENCE,PLAYER_RULES} from "../data/player-balance-v1.mjs";
 const flag=name=>{const i=process.argv.indexOf(name);return i<0?undefined:process.argv[i+1];};
 const root=new URL("../",import.meta.url),port=Number(flag("--port")??process.env.PORT??8080),host=flag("--host")??process.env.HOST??"127.0.0.1";
 const example=makeScenario();
 const assets={"/":["dist/index.html","text/html; charset=utf-8"],"/app.js":["dist/app.js","text/javascript; charset=utf-8"],"/style.css":["dist/style.css","text/css; charset=utf-8"],"/src/v2.mjs":["src/v2.mjs","text/javascript; charset=utf-8"],"/data/cards.mjs":["data/cards.mjs","text/javascript; charset=utf-8"],"/data/roster-2012.mjs":["data/roster-2012.mjs","text/javascript; charset=utf-8"]};
-for(const p of ["src/v3.mjs","src/skill-schema-v3.mjs","src/combat-state-v3.mjs","src/skill-effects-v3.mjs","data/catalog-v3.mjs","data/skills-v3.mjs"])assets["/"+p]=[p,"text/javascript; charset=utf-8"];
+for(const p of ["src/v3.mjs","src/skill-schema-v3.mjs","src/combat-state-v3.mjs","src/skill-effects-v3.mjs","data/catalog-v3.mjs","data/skills-v3.mjs","data/player-balance-v1.mjs","src/numeric-model-v3.mjs"])assets["/"+p]=[p,"text/javascript; charset=utf-8"];
 function json(res,status,data){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});res.end(JSON.stringify(data));}
 let active=0;
 function compute(mode,data){
@@ -28,7 +28,7 @@ createServer(async(req,res)=>{
     if(req.method==="GET"){
       if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});
       if(path==="/api/scenario")return json(res,200,example);
-      if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_SUMMARY,sources:SOURCES,cards:CARDS,skills:SKILLS,maps:MAPS,formations:FORMATIONS,enemies:ENEMIES});
+      if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_SUMMARY,sources:SOURCES,cards:CARDS,skills:SKILLS,maps:MAPS,formations:FORMATIONS,enemies:ENEMIES,balance:{profiles:[PLAYER_PROFILE,PROTOTYPE_PROFILE],sources:BALANCE_SOURCES,skillEvidence:SKILL_EVIDENCE,ruleEvidence:RULE_EVIDENCE,defaultRules:PLAYER_RULES}});
       if(assets[path]){
         const [file,type]=assets[path];res.writeHead(200,{"Content-Type":type});return res.end(await readFile(new URL(file,root)));
       }

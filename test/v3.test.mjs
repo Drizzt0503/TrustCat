@@ -2,12 +2,13 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {CARDS_V3,CATALOG_V3} from "../data/catalog-v3.mjs";
 import {SKILLS_V3} from "../data/skills-v3.mjs";
+import {SKILLS_PLAYER,PLAYER_PROFILE,PROTOTYPE_PROFILE} from "../data/player-balance-v1.mjs";
 import {makeScenarioV3,simulateV3,batchV3} from "../src/v3.mjs";
 import {validateV3,validateSkillV3,clone} from "../src/skill-schema-v3.mjs";
 import {createCombatState,distance} from "../src/combat-state-v3.mjs";
 import {planAction,executePlan,NORMAL_ATTACK} from "../src/skill-effects-v3.mjs";
-function fixture(){
- const s=makeScenarioV3({team:["1003","3015","3002"],enemy:0,formation:"offense"});
+function fixture(balanceProfile="prototype-v0.4"){
+ const s=makeScenarioV3({team:["1003","3015","3002"],enemy:0,formation:"offense",balanceProfile});
  s.teams[1].units=s.teams[1].units.slice(0,3);s.board.tiles=[{x:2,y:3,kind:"grass"}];
  const pos=[[2,3],[1,3],[2,4],[3,3],[4,3],[3,4]];
  let i=0;
@@ -27,19 +28,19 @@ test("catalog: one definition per all 112 names; 111 executable, 2 partial, 1 ex
 });
 test("all active skill definitions have an eligible executable battle effect under controlled conditions",()=>{
  let n=0;
- for(const [name,orig] of Object.entries(SKILLS_V3)){
+ for(const [profile,definitions] of [[PROTOTYPE_PROFILE,SKILLS_V3],[PLAYER_PROFILE,SKILLS_PLAYER]])for(const [name,orig] of Object.entries(definitions)){
   if(orig.trigger!=="turn")continue;n++;
-  const s=fixture(),def={...clone(orig),chance:1,effects:forceEffects(orig.effects)};s.skillDefinitions[name]=def;s.teams[0].units[0].skills=[name];
+  const s=fixture(profile),def={...clone(orig),chance:1,effects:forceEffects(orig.effects)};s.skillDefinitions[name]=def;s.teams[0].units[0].skills=[name];
   const ctx=state(s),[a,f1,f2,b,b1,b2]=ctx.units;for(const u of ctx.units)u.hp=550;
   if(def.condition?.status)a.statuses[def.condition.status]={source:a.id,expires:4};
   if(def.selector.filter?.status){b.statuses[def.selector.filter.status]={source:a.id,expires:4};}
   if(def.selector.filter?.anyStatus)f1.statuses[def.selector.filter.anyStatus[0]]={source:b.id,expires:4};
-  if(def.selector.filter?.anyPositive||def.selector.filter?.positive)ctx.addModifier(b,{stat:"attack",factor:1.25},b,{name:"testBuff"});
+  if(def.selector.filter?.anyPositive||def.selector.filter?.positive){ctx.addModifier(b,{stat:"attack",factor:1.25},b,{name:"testBuff"});ctx.addModifier(b1,{stat:"attack",factor:1.25},b1,{name:"testBuff"});}
   const k=ctx.skills(a,"turn")[0],before=ctx.events.length,plan=planAction(ctx,a,k,at(a));
   assert.ok(plan,name+" could not plan");executePlan(ctx,a,plan);
   assert.equal(a.skillCounts[name],1,name);assert.ok(ctx.events.slice(before).some(e=>["attack","magic","heal","buff","debuff","status","dispel"].includes(e.kind)),name+" no effect");
  }
- assert.ok(n>=70);
+ assert.equal(n,164);
 });
 test("every passive and reaction modifier influences declared stat, with conditions and type checks",()=>{
  let n=0;

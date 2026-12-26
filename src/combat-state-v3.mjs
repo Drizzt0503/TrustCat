@@ -1,3 +1,5 @@
+import {PLAYER_PROFILE} from "../data/player-balance-v1.mjs";
+import {playerInitiative} from "./numeric-model-v3.mjs";
 import {TYPES} from "../data/cards.mjs";
 import {clone} from "./skill-schema-v3.mjs";
 export const distance=(a,b)=>Math.abs(a.x-b.x)+Math.abs(a.y-b.y);
@@ -12,10 +14,10 @@ const factorOf=m=>(m.factor??1)**(m.layers??1);
 const addOf=m=>(m.add??0)*(m.layers??1);
 export const beneficial=m=>lowGood.has(m.stat)?(m.factor!==undefined?m.factor<1:m.add<0):(m.factor!==undefined?m.factor>1:m.add>0);
 export function createCombatState(s,seed,trace){
- const r=s.rules,b=s.board,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
+ const r=s.rules,b=s.board,player=s.balanceProfile===PLAYER_PROFILE,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
  const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.maxHp,modifiers:[],statuses:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{},statusApplied:0,cleanses:0})));
  const events=trace?[]:undefined;
- const state={s,r,b,units,events,random,round:0,turns:0};
+ const state={s,r,b,player,units,events,random,round:0,turns:0};
  const snap=()=>units.map(({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,modifiers,statuses})=>({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs:clone(modifiers),statuses:clone(statuses)}));
  const emit=(kind,a,extra={})=>{if(trace)events.push({index:events.length,round:state.round,kind,actor:a?.id??null,...clone(extra),state:snap()});};
  const tile=p=>tiles.get(cellKey(p.x,p.y))??"plain";
@@ -41,8 +43,8 @@ export function createCombatState(s,seed,trace){
  }
  const skills=(u,trigger)=>u.skills.map(name=>({name,...s.skillDefinitions[name]})).filter(k=>!trigger||k.trigger===trigger);
  function stat(u,name,context={}){
-  let v=baseStats.has(name)?u[name]:["healing","critDamage","statusTaken","damageTaken"].includes(name)?1:0;
-  const pass=skills(u).filter(k=>k.modifiers&&condition(u,k.condition,context)).flatMap(k=>k.modifiers.filter(m=>m.stat===name&&condition(u,m.when,context)&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context)))));
+  let v=baseStats.has(name)?u[name]:["healing","receivedHealing","critDamage","statusTaken","damageTaken"].includes(name)?1:0;
+  const pass=skills(u).filter(k=>k.modifiers&&condition(u,k.condition,context)).flatMap(k=>k.modifiers.filter(m=>m.stat===name&&condition(u,m.when,context)&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context)))).map(m=>({...m,skill:k.name})));
   const temporary=u.modifiers.filter(m=>m.stat===name&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context))));
   // Equal-stat passives: attack bonus adds, other overlapping passive factors use strongest per direction.
   // Timed effects: strongest raise and strongest reduction, not repeated multiplication.
@@ -50,7 +52,9 @@ export function createCombatState(s,seed,trace){
    const fs=ms.filter(m=>m.factor!==undefined).map(factorOf),as=ms.filter(m=>m.add!==undefined).map(addOf);
    return {factor:stackAttack?(1+fs.reduce((sum,f)=>sum+f-1,0)):Math.max(1,...fs)*Math.min(1,...fs),add:Math.max(0,...as)+Math.min(0,...as)};
   }
-  const p=combine(pass,name==="attack"),q=combine(temporary);
+  let passUsed=pass;
+  if(player&&name==="attack"){const groups=new Map();for(const m of pass){const key=m.skill+":"+beneficial(m)+":"+(m.factor!==undefined?"factor":"add");const old=groups.get(key);if(!old||Math.abs(factorOf(m)-1)+Math.abs(addOf(m))>Math.abs(factorOf(old)-1)+Math.abs(addOf(old)))groups.set(key,m);}passUsed=[...groups.values()];}
+  const p=combine(passUsed,name==="attack"),q=combine(temporary);
   v=(v*Math.max(.05,p.factor)*q.factor)+p.add+q.add;
   if(name==="attack")v*=s.teams[u.side].attackMultiplier??1;
   if(name==="defense")v*=s.teams[u.side].defenseMultiplier??1;
@@ -60,8 +64,9 @@ export function createCombatState(s,seed,trace){
  }
  function chance(u,k,{reaction=false}={}){
   if(k.chance===0||k.chance===1)return k.chance;
+  const base=player&&reaction?k.reaction?.chanceByHp?.find(([threshold])=>u.hp/u.maxHp<threshold)?.[1]??k.chance:k.chance;
   const suppression=Math.min(0,...units.filter(t=>living(t)&&t.side!==effectiveSide(u)).map(t=>stat(t,"enemySkillChance")));
-  return cap(k.chance+(stat(u,"strategy")-65)*r.strategyChanceFactor+stat(u,"skillChance")+(u.element==="空"?r.voidSkillChanceBonus:0)+(reaction?stat(u,"reactionChance"):0)+(k.effects?.some(x=>x.type==="heal")&&u.element==="水"&&u.cost>=2?r.waterHealChanceBonus:0)+suppression,0,1);
+  return cap(base+(stat(u,"strategy")-65)*r.strategyChanceFactor+stat(u,"skillChance")+(u.element==="空"?r.voidSkillChanceBonus:0)+(reaction?stat(u,"reactionChance"):0)+(k.effects?.some(x=>x.type==="heal")&&u.element==="水"&&u.cost>=2?r.waterHealChanceBonus:0)+suppression,0,1);
  }
  function use(u,k,targets=[]){u.skillActivations++;u.skillCounts[k.name]=(u.skillCounts[k.name]??0)+1;emit("skill",u,{skill:k.name,targets:targets.map(t=>t.id)});}
  function modifierUseful(u,m,k,a){if(!condition(u,m.when))return false;const own=u.modifiers.find(x=>x.skill===k.name&&x.source===a.id&&x.stat===m.stat&&beneficial(x)===beneficial(m));if(m.stack&&(!own||own.layers<m.stack))return true;
@@ -80,7 +85,7 @@ export function createCombatState(s,seed,trace){
   if(!living(u))return false;
   if(e.chance===0)return false;
   if(e.status==="hidden"&&e.chance!==undefined&&e.chance!==1&&random()>=e.chance)return false;
-  if(e.status!=="hidden"&&e.chance!==1&&random()>=cap((e.chance??1)*stat(u,"statusTaken")+(stat(a,"strategy")-stat(u,"strategy"))*r.strategyChanceFactor,0,1)){emit("resist",u,{skill:k.name,status:e.status,source:a.id});return false;}
+  if(e.status!=="hidden"&&e.chance!==1&&random()>=cap((e.chance??1)*stat(u,"statusTaken")+(stat(a,"strategy")-stat(u,"strategy"))*r.strategyChanceFactor+(player?stat(a,"statusChance"):0),0,1)){emit("resist",u,{skill:k.name,status:e.status,source:a.id});return false;}
   u.statuses[e.status]={source:a.id,expires:state.round+(e.duration??r.buffTurns)};
   a.statusApplied++;emit("status",a,{target:u.id,skill:k.name,status:e.status,expires:u.statuses[e.status].expires});return true;
  }
@@ -105,7 +110,7 @@ export function createCombatState(s,seed,trace){
   }}return queue;
  }
  function move(u,p){if(!p.path.length)return;const from={x:u.x,y:u.y};u.x=p.x;u.y=p.y;u.moves+=p.path.length;emit("move",u,{from,path:p.path});}
- function terrain(u){if(u.type==="cavalry"&&b.terrain==="plain")return r.plainCavalry;if(u.type==="infantry"&&b.terrain==="mountain")return r.mountainInfantry;if(u.type==="ranged")return s.weather==="clear"?r.clearRanged:stat(u,"rainSafe")>0?1:r.rainRanged;return 1;}
- function initiative(u){return TYPES[u.type].initiative+stat(u,"speed")+({"風":25,"空":15,"水":0,"火":-10,"地":-20}[u.element]);}
+ function terrain(u){if(u.type==="cavalry"&&b.terrain==="plain")return r.plainCavalry;if(u.type==="infantry"&&b.terrain==="mountain")return r.mountainInfantry;if(u.type==="ranged")return s.weather==="clear"?r.clearRanged:stat(u,"rainSafe")>0?(player?r.rainSafeFactor:1):r.rainRanged;return 1;}
+ function initiative(u){if(player)return playerInitiative(stat(u,"speed"),u.type,u.element,skills(u).reduce((sum,k)=>sum+(k.weight??r.defaultSkillWeight),0),u.side,r);return TYPES[u.type].initiative+stat(u,"speed")+({"風":25,"空":15,"水":0,"火":-10,"地":-20}[u.element]);}
  Object.assign(state,{snap,emit,tile,captain,ended,byId,hasStatus,effectiveSide,pools,condition,skills,stat,chance,use,modifierUseful,addModifier,applyStatus,dispelUseful,dispel,reveal,expire,moveBudget,reachable,move,terrain,initiative});return state;
 }

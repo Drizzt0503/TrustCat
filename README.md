@@ -1,4 +1,4 @@
-# TrustCat v0.4 — 戰國貓武將
+# TrustCat v0.5 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
 ## 網頁遊玩入口
@@ -19,9 +19,9 @@ npm run build
 npm start
 # http://127.0.0.1:8080
 npm test
-node src/cli.mjs battle examples/skills-v3.json 42
-node src/cli.mjs battle examples/skills-v3.json 42 --no-trace
-node src/cli.mjs batch examples/skills-v3.json 1 1000 > result.json
+node src/cli.mjs battle examples/player-estimates.json 42
+node src/cli.mjs battle examples/player-estimates.json 42 --no-trace
+node src/cli.mjs batch examples/player-estimates.json 1 1000 > result.json
 ```
 `src/v3.mjs` export `makeScenarioV3`, `simulateV3`, `batchV3`； `src/dispatch.mjs` 依情境 version 選擇 v3、v2 或 v0.1。舊 `examples/historical.json` 與 `src/v2.mjs` 保留，不能把 v3 對戰結果誤當 v2。引擎沒有 Node 或 DOM 相依，build 將同一份模組嵌入單一 HTML。網頁直接執行該引擎，本機 REST API 同一引擎透過 worker thread 運算；不會因畫面播放速度而變更結果。
 
@@ -29,11 +29,19 @@ node src/cli.mjs batch examples/skills-v3.json 1 1000 > result.json
 |---|---|---|
 | GET | /api/health | 版本 |
 | GET | /api/catalog | 武將、技能、陣形、戰場和關卡 |
-| GET | /api/scenario | 完整預設 v3 scenario |
+| GET | /api/scenario | 完整預設 v3 玩家推估初值 scenario |
 | POST | /api/battle | {scenario,seed,trace:true} |
 | POST | /api/batch | {scenario,seed,count:100} |
 
 API 預設只綁本機；勿直接公開無驗證的開發伺服器。HTTP 批次最多 10000 場、兩個運算工作、30 秒上限；大實驗建議 CLI 分批。請保存完整 scenario 及 seed，不依賴目前畫面狀態。批次 seed 為 seed+i，32-bit unsigned。結果含勝負、回合、行動、HP、傷害、治療、護衛、閃避、技能使用次數、狀態施加次數、解除次數及每場結果。trace 模式包含每個事件及當下棋盤狀態。
+
+## v0.5 玩家推估初值
+
+[數值方案、來源、驗證與全部 112 技能初值索引](docs/player-balance-v1.md)。2013 普攻玩家擬合、2014 物理技能策差曲線、105 個技能重量與 2013 詳細技能表的射程／持續／被動調進新版；沒有原版數值的仍為明確估值。79 主動技能只有高／中／低分類，映射為 .50/.30/.15，不是實測率。
+
+- 預設 `balanceProfile:"player-estimates-v1"`，可於網頁切換「v0.4 原始初值」。沒有該欄位的舊 v3 scenario 按 v0.4 執行；舊例檔 `examples/skills-v3.json` 1000 場輸出與 v0.4 完全相同。
+- `data/player-balance-v1.mjs` 集中定義與每個有來源的參數變更，`src/numeric-model-v3.mjs` 為純數值函式。API `/api/catalog` 提供 balance 資料、來源與可信程度；網頁技能詳情也可展開檢查。
+- 已通過 33 項測試、287 張卡、82 種主動技新舊方案受控發動，以及新版、舊版各1000場批次。不是官方原碼，也不是已完成遊戲平衡。
 
 ## v0.4 通用技能核心
 

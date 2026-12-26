@@ -1,3 +1,4 @@
+import {playerPhysicalBase,playerSkillMultiplier,playerHealRaw} from "./numeric-model-v3.mjs";
 import {distance,cap,living,stable,beneficial} from "./combat-state-v3.mjs";
 export const NORMAL_ATTACK={name:null,trigger:"turn",chance:1,selector:{team:"enemy",mode:"single",range:"weapon",radius:0},effects:[{type:"damage",mode:"physical",power:1}]};
 const cannotReact=(ctx,u)=>ctx.hasStatus(u,"confused")||ctx.hasStatus(u,"charmed")||ctx.hasStatus(u,"hidden");
@@ -66,7 +67,8 @@ function runNonDamage(ctx,a,k,e,t){
  if(!living(t)||!ctx.condition(t,e.when))return;
  if(e.type!=="status"&&e.chance!==undefined&&e.chance!==1&&ctx.random()>=e.chance)return;
  if(e.type==="heal"){
-  const amount=Math.max(0,Math.min(t.maxHp-t.hp,Math.round(ctx.stat(a,"virtue")*e.power*(1+ctx.stat(a,"strategy")/300)*ctx.stat(a,"healing"))));
+  const raw=ctx.player?playerHealRaw(ctx.stat(a,"virtue"),ctx.stat(a,"strategy"),ctx.stat(t,"virtue"),e.power,ctx.r)*ctx.stat(t,"receivedHealing"):ctx.stat(a,"virtue")*e.power*(1+ctx.stat(a,"strategy")/300);
+  const amount=Math.max(0,Math.min(t.maxHp-t.hp,Math.round(raw*ctx.stat(a,"healing"))));
   if(amount>0){t.hp+=amount;a.healing+=amount;ctx.emit("heal",a,{target:t.id,skill:k.name,amount});}
  }else if(e.type==="modify")ctx.addModifier(t,e,a,k);
  else if(e.type==="status")ctx.applyStatus(t,e,a,k);
@@ -81,7 +83,7 @@ function react(ctx,reactor,attacker,k){
  ctx.use(reactor,k,[attacker]);ctx.emit("reaction",reactor,{target:attacker.id,skill:k.name,trigger:k.trigger});
  executeEffects(ctx,reactor,k,k.reaction.effects,[attacker],{reaction:true});
 }
-function dealDamage(ctx,a,intended,e,k,{reaction=false,area=false}={}){
+function dealDamage(ctx,a,intended,e,k,{reaction=false,area=false,targetCount=1}={}){
  const {r}=ctx;if(!living(a)||!living(intended)||ctx.ended())return null;
  const physical=e.mode==="physical";
  const atkContext={opponent:intended,mode:e.mode},defContext={opponent:a,mode:e.mode};
@@ -103,9 +105,12 @@ function dealDamage(ctx,a,intended,e,k,{reaction=false,area=false}={}){
   }
  }
  const attackCtx={opponent:target,mode:e.mode},defenseCtx={opponent:a,mode:e.mode};
- let base=physical?ctx.stat(a,"attack",attackCtx)*r.damageScale*ctx.terrain(a)-ctx.stat(target,"defense",defenseCtx)*r.defenseScale:ctx.stat(a,"strategy",attackCtx)*r.magicScale-ctx.stat(target,"strategy",defenseCtx)*r.magicDefense;
- if(physical&&k.name)base+=(ctx.stat(a,"strategy")-ctx.stat(target,"strategy"))*r.skillStrategyDamageFactor;
- let amount=Math.max(r.minDamage,base*e.power*(target.type===e.vsType?(e.vsMultiplier??1):1)*(a.element===target.element?(e.sameElementMultiplier??1):1));
+ let base=physical?(ctx.player?playerPhysicalBase(ctx.stat(a,"attack",attackCtx),ctx.stat(target,"defense",defenseCtx)*(e.defenseFactor??1),r,ctx.terrain(a)):ctx.stat(a,"attack",attackCtx)*r.damageScale*ctx.terrain(a)-ctx.stat(target,"defense",defenseCtx)*r.defenseScale):ctx.stat(a,"strategy",attackCtx)*r.magicScale-ctx.stat(target,"strategy",defenseCtx)*r.magicDefense;
+ const delta=ctx.stat(a,"strategy")-ctx.stat(target,"strategy");
+ if(physical&&k.name&&!ctx.player)base+=delta*r.skillStrategyDamageFactor;
+ const power=physical&&k.name&&ctx.player?playerSkillMultiplier(e,delta,a.element,r):e.power;
+ if(ctx.player&&e.multiTargetDecay)base/=1+e.multiTargetDecay*(targetCount-1);
+ let amount=Math.max(r.minDamage,base*power*(target.type===e.vsType?(e.vsMultiplier??1):1)*(a.element===target.element?(e.sameElementMultiplier??1):1));
  const critical=physical&&ctx.random()<cap(r.critChance+(a.element==="風"?r.windCritBonus:0)+ctx.stat(a,"critChance",attackCtx),0,r.maxCritChance);
  if(critical)amount*=r.critMultiplier*ctx.stat(a,"critDamage",attackCtx);
  amount*=1+(ctx.random()*2-1)*r.variance;
@@ -117,9 +122,9 @@ function dealDamage(ctx,a,intended,e,k,{reaction=false,area=false}={}){
  if(!living(target))ctx.emit("ko",target,{attacker:a.id});
  // The actual interposing unit receives any on-hit abnormal statuses.
  if(!ctx.ended())for(const x of e.onHit??[]){const t=x.to==="self"?a:target;runNonDamage(ctx,a,k,x,t);}
- if(!reaction&&!ctx.ended()&&living(a)&&intended.hp/intended.maxHp<r.coverHpThreshold){
+ if(!reaction&&!ctx.ended()&&living(a)&&(ctx.player?physical:intended.hp/intended.maxHp<r.coverHpThreshold)){
   for(const g of ctx.pools(intended,"ally",{actual:true}).filter(u=>u.id!==intended.id&&u.id!==a.id).sort((x,y)=>distance(x,a)-distance(y,a)||stable(x.id,y.id))){
-   const c=reactionCandidates(ctx,g,"afterHit").find(x=>distance(g,a)<=x.reaction.range&&intended.hp/intended.maxHp<(x.reaction.hpBelow??r.coverHpThreshold)&&ctx.random()<ctx.chance(g,x,{reaction:true}));
+   const c=reactionCandidates(ctx,g,"afterHit").find(x=>distance(g,a)<=x.reaction.range&&(ctx.player?(x.reaction.hpAtMost!==undefined?intended.hp<=x.reaction.hpAtMost:intended.hp/intended.maxHp<=(x.reaction.hpBelow??r.coverHpThreshold)):intended.hp/intended.maxHp<(x.reaction.hpBelow??r.coverHpThreshold))&&ctx.random()<ctx.chance(g,x,{reaction:true}));
    if(c){react(ctx,g,a,c);break;}
   }
  }
@@ -133,7 +138,7 @@ function executeEffects(ctx,a,k,effects,targets,{reaction=false}={}){
   const multi=k.selector?.mode==="area"||k.selector?.mode==="all"||k.selector?.mode==="line";
   for(const t of targets){for(let hit=0;hit<(e.hits??1);hit++){
     if(!living(a)||!living(t)||ctx.ended())break;
-    dealDamage(ctx,a,t,e,k,{reaction,area:multi});
+    dealDamage(ctx,a,t,e,k,{reaction,area:multi,targetCount:targets.length});
    }if(ctx.ended()||!living(a))break;}
  }
 }
