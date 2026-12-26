@@ -6,3 +6,5 @@
 
 .rosterFilters{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;align-items:end;margin:12px 0}.rosterFilters label{display:grid;gap:5px;font-size:14px}.rosterFilters input,.rosterFilters select{width:100%;min-width:0}.rosterSearch{grid-column:span 2}.rosterPagination{margin:10px 0}.catalogCoverage{font-size:14px;color:var(--muted,#606a60)}.skillRow label{display:flex;align-items:center;gap:8px}.skillRow input{width:auto}.sourceLink{font-size:13px}.skillRow p{margin:4px 0}.rosterFilters button{min-height:40px}
 @media(max-width:520px){.rosterFilters{grid-template-columns:repeat(2,minmax(0,1fr))}.rosterSearch{grid-column:1/-1}}
+
+.cell.water{background:#92b9d4}.cell.grass{background:#a7c0ab}.cell.rock{background:#a5a19a}.effectBadge{font-size:9px!important;color:#fde6a5;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:100%}.skillRow .sourceLink{margin-right:10px}

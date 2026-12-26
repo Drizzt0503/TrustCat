@@ -1,0 +1,71 @@
+import {makeScenario as makeScenarioV2} from "./v2.mjs";
+import {CARDS_V3,MAPS_V3,RULES_V3} from "../data/catalog-v3.mjs";
+import {SKILLS_V3} from "../data/skills-v3.mjs";
+import {clone,ensure,numeric,validateV3} from "./skill-schema-v3.mjs";
+import {createCombatState,distance,living,stable} from "./combat-state-v3.mjs";
+import {NORMAL_ATTACK,planAction,executePlan} from "./skill-effects-v3.mjs";
+export const ENGINE_VERSION_V3="0.3.0";
+export function makeScenarioV3(options={}){
+ const s=makeScenarioV2({...options,loadouts:{},map:options.map==="river"?"plain":options.map});
+ s.version=3;s.rules={...s.rules,...RULES_V3};s.skillDefinitions=clone(SKILLS_V3);
+ if(options.map==="river")s.board=clone(MAPS_V3.river);
+ for(const t of s.teams)for(const u of t.units){
+  const c=CARDS_V3.find(c=>c.id===u.cardId);
+  const selected=u.id.startsWith("a")?(options.loadouts?.[u.cardId]??c.skills):c.skills;
+  ensure(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(n=>c.availableSkills.includes(n)),"技能未在該武將可執行資料");
+  u.skills=[...selected];u.job=c.job;
+ }
+ return s;
+}
+function advance(ctx,u,positions,guarding){
+ const home=ctx.captain(u.side);
+ if(guarding){const p=[...positions].sort((a,b)=>distance(a,home)-distance(b,home)||a.path.length-b.path.length)[0];if(p?.path.length){ctx.move(u,p);return true;}return false;}
+ const budget=ctx.moveBudget(u);if(!budget)return false;
+ const enemies=ctx.pools(u,"enemy").filter(t=>!ctx.hasStatus(t,"hidden")).sort((a,b)=>distance(u,a)-distance(u,b)||a.hp-b.hp||stable(a.id,b.id));
+ const taunt=u.statuses.taunted&&ctx.byId(u.statuses.taunted.source);const eligible=taunt&&enemies.includes(taunt)?[taunt]:enemies;
+ if(!eligible.length)return false;
+ const full=ctx.reachable(u,ctx.b.width*ctx.b.height);
+ // Choose shortest legal path toward any attackable enemy, even when this turn cannot get there.
+ const target=full.find(p=>eligible.some(t=>distance(p,t)<=u.range));
+ if(!target?.path.length)return false;
+ const path=target.path.slice(0,budget),p={...path.at(-1),path};ctx.move(u,p);return true;
+}
+function turn(ctx,u){
+ u.actions++;
+ const allPositions=ctx.reachable(u);
+ const guarding=ctx.s.teams[u.side].formation==="defense"&&!u.captain&&ctx.skills(u,"beforeHit").length>0&&!ctx.hasStatus(u,"charmed");
+ const home=ctx.captain(u.side);
+ let positions=allPositions;
+ if(guarding){const near=allPositions.filter(p=>distance(p,home)<=1);positions=near.length?near:allPositions.filter(p=>distance(p,home)<=distance(u,home));}
+ const active=ctx.skills(u,"turn").filter(k=>!ctx.hasStatus(u,"confused")||k.effects.some(e=>e.type==="heal"));
+ // Plan then test activation. A selected-but-unreachable short-range skill never consumes a turn.
+ const plans=active.map(k=>planAction(ctx,u,k,positions)).filter(Boolean).sort((a,b)=>(b.k.priority??10)-(a.k.priority??10)||b.score-a.score||stable(a.k.name,b.k.name));
+ for(const p of plans)if(ctx.random()<ctx.chance(u,p.k)){executePlan(ctx,u,p);return;}
+ const normal=planAction(ctx,u,NORMAL_ATTACK,positions);
+ if(normal){executePlan(ctx,u,normal);return;}
+ if(!advance(ctx,u,allPositions,guarding))ctx.emit("wait",u,{reason:ctx.hasStatus(u,"confused")?"confused_no_target":"no_legal_target"});
+}
+function simulateValidated(s,seed,trace){
+ const ctx=createCombatState(s,seed,trace),initial=trace?ctx.snap():undefined;
+ let winner=null,reason="round_limit";
+ for(ctx.round=1;ctx.round<=ctx.r.maxRounds;ctx.round++){
+  ctx.expire();
+  const order=ctx.units.filter(living).map(u=>({u,tie:ctx.random(),priority:ctx.initiative(u)})).sort((a,b)=>b.priority-a.priority||a.tie-b.tie||stable(a.u.id,b.u.id));
+  ctx.emit("round",null,{order:order.map(x=>x.u.id)});
+  for(const {u} of order){if(!living(u))continue;ctx.turns++;turn(ctx,u);if(ctx.ended()){winner=living(ctx.captain(0))?0:living(ctx.captain(1))?1:null;reason="captain_ko";break;}}
+  if(reason!=="round_limit")break;
+ }
+ ctx.round=Math.min(ctx.round,ctx.r.maxRounds);ctx.emit("end",null,{winner,reason});
+ return {engineVersion:ENGINE_VERSION_V3,seed,winner,reason,rounds:ctx.round,turns:ctx.turns,weather:s.weather,teams:s.teams.map((t,side)=>({name:t.name,survivors:ctx.units.filter(u=>u.side===side&&living(u)).length,remainingHp:ctx.units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:ctx.units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})),...(trace?{initial,events:ctx.events,board:ctx.b}:{})};
+}
+export function simulateV3(raw,{seed=1,trace=true}={}){numeric(seed,0,4294967295,"seed",true);ensure(typeof trace==="boolean","trace 無效");return simulateValidated(validateV3(raw),seed,trace);}
+export function batchV3(raw,{seed=1,count=100}={}){
+ numeric(seed,0,4294967295,"seed",true);numeric(count,1,10000,"count",true);const s=validateV3(raw),wins=[0,0],outcomes=[];let draws=0,rounds=0;
+ const fields=["damage","healing","intercepts","misses","skillActivations","statusApplied","cleanses"];
+ const totals=s.teams.flatMap((t,side)=>t.units.map(u=>({id:u.id,side,name:u.name,...Object.fromEntries(fields.map(f=>[f,0])),survives:0,skillCounts:{}})));
+ for(let i=0;i<count;i++){
+  const a=simulateValidated(s,(seed+i)>>>0,false);if(a.winner===null)draws++;else wins[a.winner]++;rounds+=a.rounds;outcomes.push({seed:a.seed,winner:a.winner,rounds:a.rounds,reason:a.reason});
+  a.metrics.forEach((m,j)=>{const t=totals[j];for(const f of fields)t[f]+=m[f];t.survives+=Number(m.hp>0);for(const [k,n] of Object.entries(m.skillCounts))t.skillCounts[k]=(t.skillCounts[k]??0)+n;});
+ }
+ return {engineVersion:ENGINE_VERSION_V3,seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
+}

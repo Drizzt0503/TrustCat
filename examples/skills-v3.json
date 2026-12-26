@@ -1,0 +1,2816 @@
+{
+  "version": 3,
+  "board": {
+    "name": "平原",
+    "terrain": "plain",
+    "width": 9,
+    "height": 7,
+    "tiles": [
+      {
+        "x": 4,
+        "y": 0,
+        "kind": "blocked"
+      },
+      {
+        "x": 4,
+        "y": 6,
+        "kind": "blocked"
+      }
+    ]
+  },
+  "weather": "clear",
+  "rules": {
+    "hp": 1000,
+    "maxRounds": 18,
+    "damageScale": 2.8,
+    "defenseScale": 1.15,
+    "magicScale": 2.4,
+    "magicDefense": 0.7,
+    "minDamage": 15,
+    "variance": 0.12,
+    "baseHit": 0.88,
+    "minHit": 0.55,
+    "maxHit": 0.98,
+    "speedHitFactor": 0.004,
+    "critChance": 0.08,
+    "critMultiplier": 1.5,
+    "guardHpThreshold": 0.95,
+    "healThreshold": 0.76,
+    "buffTurns": 3,
+    "plainCavalry": 1.2,
+    "mountainInfantry": 1.2,
+    "clearRanged": 1.2,
+    "rainRanged": 0.85,
+    "forestDamage": 0.85,
+    "strategyChanceFactor": 0.001,
+    "skillStrategyDamageFactor": 0.25,
+    "windHitBonus": 0.05,
+    "windCritBonus": 0.05,
+    "voidSkillChanceBonus": 0.06,
+    "waterHealChanceBonus": 0.08,
+    "confusionAccuracyPenalty": 0.25,
+    "guardVulnerableMultiplier": 1.5,
+    "mountainCavalryMovePenalty": 2,
+    "windMoveBonus": 1,
+    "actionMovePenalty": 0.08,
+    "maxCritChance": 0.9,
+    "coverHpThreshold": 0.4
+  },
+  "skillDefinitions": {
+    "三段射擊": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 0.64,
+          "hits": 3,
+          "vsType": "cavalry",
+          "vsMultiplier": 1.25
+        }
+      ],
+      "desc": "三連射、對騎兵增傷；馬柵條件暫未建模",
+      "source": "taiwanSkills",
+      "partial": true
+    },
+    "突擊": {
+      "trigger": "turn",
+      "chance": 0.32,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": "weapon",
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.22,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "平原衝擊範圍敵軍，無視護衛",
+      "source": "taiwanSkills",
+      "condition": {
+        "terrain": "plain"
+      }
+    },
+    "渾身": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.65,
+          "accuracy": -0.14
+        }
+      ],
+      "desc": "高威力、較低命中",
+      "source": "taiwanSkills"
+    },
+    "狙擊": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.35
+        }
+      ],
+      "desc": "遠距單體射擊",
+      "source": "taiwanSkills"
+    },
+    "連擊": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 0.84,
+          "hits": 2
+        }
+      ],
+      "desc": "二連物理攻擊",
+      "source": "taiwanSkills"
+    },
+    "必中": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.12,
+          "sure": true,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "必定命中並無視守護",
+      "source": "taiwanSkills"
+    },
+    "焙烙玉": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "magic",
+          "power": 1.4
+        }
+      ],
+      "desc": "範圍術攻",
+      "source": "taiwanSkills"
+    },
+    "守護": {
+      "trigger": "beforeHit",
+      "chance": 0.5,
+      "reaction": {
+        "range": 1,
+        "hpBelow": 0.95,
+        "factor": 0.82
+      },
+      "desc": "機率替鄰近受攻友軍承傷",
+      "source": "taiwanSkills"
+    },
+    "信義仁": {
+      "trigger": "beforeHit",
+      "chance": 0.58,
+      "reaction": {
+        "range": 1,
+        "hpBelow": 0.95,
+        "factor": 0.78
+      },
+      "desc": "增防並替友軍承傷",
+      "source": "taiwanSkills",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.1
+        }
+      ]
+    },
+    "援護射擊": {
+      "trigger": "afterHit",
+      "chance": 0.25,
+      "reaction": {
+        "range": 2,
+        "hpBelow": 0.4,
+        "effects": [
+          {
+            "type": "damage",
+            "mode": "physical",
+            "power": 0.65
+          }
+        ]
+      },
+      "desc": "友軍低兵力受擊後還射",
+      "source": "skills2012"
+    },
+    "治療": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "single",
+        "range": 2,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 1.9
+        }
+      ],
+      "desc": "治療受傷友軍",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "內助之功": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 1.45
+        }
+      ],
+      "desc": "回復自己及附近的友軍",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "陣中見舞": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 1.65
+        }
+      ],
+      "desc": "回復自己及附近的友軍",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "小豆袋": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 1.25
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.12
+        }
+      ],
+      "desc": "全隊治療並增策",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "活法": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "healing",
+          "factor": 1.25
+        }
+      ],
+      "desc": "增加施展治療的回復量",
+      "source": "taiwanSkills"
+    },
+    "必殺": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "critDamage",
+          "factor": 1.25
+        }
+      ],
+      "desc": "暴擊時提高傷害，而非暴擊率",
+      "source": "taiwanSkills"
+    },
+    "迅速": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.15
+        }
+      ],
+      "desc": "行動速度提升",
+      "source": "taiwanSkills"
+    },
+    "早合": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.08
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.08
+        }
+      ],
+      "desc": "增攻、加速",
+      "source": "taiwanSkills"
+    },
+    "雨火繩": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "rainSafe",
+          "add": 1
+        }
+      ],
+      "desc": "減免鐵砲雨天劣勢",
+      "source": "taiwanSkills"
+    },
+    "智勇兼備": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.12
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.12
+        }
+      ],
+      "desc": "攻擊與策略提升",
+      "source": "taiwanSkills"
+    },
+    "真田丸": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.12
+        },
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.12,
+          "when": {
+            "hpBelow": 0.6
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.24,
+          "when": {
+            "hpBelow": 0.3
+          }
+        }
+      ],
+      "desc": "增防、低兵力時攻擊提高",
+      "source": "taiwanSkills"
+    },
+    "底力": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.15,
+          "when": {
+            "hpBelow": 0.6
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.25,
+          "when": {
+            "hpBelow": 0.3
+          }
+        }
+      ],
+      "desc": "低兵力時提高防禦",
+      "source": "skills2012"
+    },
+    "一騎驅": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.25
+        },
+        {
+          "type": "modify",
+          "stat": "damageTaken",
+          "factor": 0.82,
+          "against": {
+            "type": "infantry"
+          }
+        }
+      ],
+      "desc": "強化自身攻擊，降低足輕對自身傷害",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "爪磨": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.22
+        }
+      ],
+      "desc": "短期提升自我攻擊",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "鼓舞": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.1
+        }
+      ],
+      "desc": "附近友軍五維提升",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "軍配": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.23
+        }
+      ],
+      "desc": "自身短期增策",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "反擊": {
+      "trigger": "onMiss",
+      "chance": 0.28,
+      "reaction": {
+        "range": 1,
+        "effects": [
+          {
+            "type": "damage",
+            "mode": "physical",
+            "power": 0.7
+          }
+        ]
+      },
+      "desc": "閃避鄰近敵方物攻後機率還擊",
+      "source": "taiwanSkills"
+    },
+    "魅惑": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.13
+        },
+        {
+          "type": "modify",
+          "stat": "skillChance",
+          "add": 0.05
+        }
+      ],
+      "desc": "提升策及技能成功率，異性額外效果未建模",
+      "source": "taiwanSkills",
+      "partial": true
+    },
+    "明鏡止水": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "statusTaken",
+          "factor": 0.65
+        }
+      ],
+      "desc": "增德並抵抗混亂、籠絡等異常",
+      "source": "taiwanSkills"
+    },
+    "橫槍": {
+      "trigger": "turn",
+      "chance": 0.34,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.25,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "defense",
+              "factor": 0.82
+            }
+          ]
+        }
+      ],
+      "desc": "單體槍擊，命中降防",
+      "source": "taiwanSkills"
+    },
+    "女英傑": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.12
+        }
+      ],
+      "desc": "提高攻擊",
+      "source": "taiwanSkills"
+    },
+    "侍筒": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "rainSafe",
+          "add": 1
+        }
+      ],
+      "desc": "增攻及減免雨天劣勢",
+      "source": "taiwanSkills"
+    },
+    "陣羽織": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.2
+        }
+      ],
+      "desc": "暫時自我增防",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "築城術": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.26
+        }
+      ],
+      "desc": "暫時自我增防",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "劍術指南": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "single",
+        "range": 2,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.18
+        }
+      ],
+      "desc": "提升單一友軍攻擊",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "策士": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.16
+        },
+        {
+          "type": "modify",
+          "stat": "skillChance",
+          "add": 0.05
+        }
+      ],
+      "desc": "提高策與技能成功率",
+      "source": "taiwanSkills"
+    },
+    "藥學知識": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.1
+        },
+        {
+          "type": "modify",
+          "stat": "healing",
+          "factor": 1.2
+        }
+      ],
+      "desc": "增策及治療量",
+      "source": "taiwanSkills"
+    },
+    "軍師的智謀": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.24
+        }
+      ],
+      "desc": "自我增策",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "小荷馱": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "single",
+        "range": 5,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 1.8
+        }
+      ],
+      "desc": "遠距單體回復",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "茶之湯": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "ally",
+        "mode": "single",
+        "range": 2,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 2
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.16
+        }
+      ],
+      "desc": "治療一位友軍並提高其德",
+      "source": "skills2012",
+      "priority": 80
+    },
+    "破瓶": {
+      "trigger": "turn",
+      "chance": 0.34,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.55
+        }
+      ],
+      "desc": "強力單體近戰",
+      "source": "taiwanSkills"
+    },
+    "劍豪將軍": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.58
+        }
+      ],
+      "desc": "單體近戰",
+      "source": "taiwanSkills"
+    },
+    "八咫烏": {
+      "trigger": "turn",
+      "chance": 0.33,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 4,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.48
+        }
+      ],
+      "desc": "遠距單體攻擊",
+      "source": "taiwanSkills"
+    },
+    "十文字槍": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.3,
+          "vsType": "cavalry",
+          "vsMultiplier": 1.35
+        }
+      ],
+      "desc": "單體槍擊，對騎馬增傷",
+      "source": "taiwanSkills"
+    },
+    "投石": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.18,
+          "onHit": [
+            {
+              "type": "status",
+              "status": "confused",
+              "chance": 0.45
+            }
+          ]
+        }
+      ],
+      "desc": "遠距物攻，機率造成混亂",
+      "source": "taiwanSkills"
+    },
+    "川中島之激戰": {
+      "trigger": "turn",
+      "chance": 0.31,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": "weapon",
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.2
+        }
+      ],
+      "desc": "範圍物理攻擊",
+      "source": "taiwanSkills"
+    },
+    "甲州流兵法": {
+      "trigger": "turn",
+      "chance": 0.33,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "magic",
+          "power": 1.17,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "defense",
+              "factor": 0.8,
+              "chance": 0.65
+            }
+          ]
+        }
+      ],
+      "desc": "範圍術攻，機率降防",
+      "source": "taiwanSkills"
+    },
+    "河越之夜襲": {
+      "trigger": "turn",
+      "chance": 0.33,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "magic",
+          "power": 1.18,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "attack",
+              "factor": 0.82
+            },
+            {
+              "type": "modify",
+              "stat": "defense",
+              "factor": 0.82
+            }
+          ]
+        }
+      ],
+      "desc": "範圍術攻，降攻降防",
+      "source": "taiwanSkills"
+    },
+    "鬼若子": {
+      "trigger": "turn",
+      "chance": 0.33,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "magic",
+          "power": 1.2,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "virtue",
+              "factor": 0.8
+            },
+            {
+              "type": "modify",
+              "stat": "strategy",
+              "factor": 0.8
+            }
+          ]
+        }
+      ],
+      "desc": "範圍術攻，降德降策",
+      "source": "taiwanSkills"
+    },
+    "二天一流": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.18
+        },
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.16,
+          "when": {
+            "hpBelow": 0.3
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "critChance",
+          "add": 0.15,
+          "when": {
+            "hpBelow": 0.3
+          }
+        }
+      ],
+      "desc": "增攻，低兵力時提高迴避及暴擊率",
+      "source": "taiwanSkills"
+    },
+    "燕歸來": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 0.88,
+          "hits": 2,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "speed",
+              "factor": 1.2,
+              "to": "self"
+            }
+          ]
+        }
+      ],
+      "desc": "二連擊；命中後自身加速",
+      "source": "taiwanSkills"
+    },
+    "肥前之熊": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.2
+        }
+      ],
+      "desc": "附近友軍增攻",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "海道一弓取": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.15
+        }
+      ],
+      "desc": "附近友軍增防增策",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "馬沓": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "move",
+          "add": 1
+        }
+      ],
+      "desc": "增加移動格數",
+      "source": "taiwanSkills"
+    },
+    "伏兵看破": {
+      "trigger": "turn",
+      "chance": 0.65,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 0,
+        "radius": 4,
+        "anchor": "self",
+        "includeHidden": true,
+        "filter": {
+          "status": "hidden"
+        }
+      },
+      "effects": [
+        {
+          "type": "dispel",
+          "statuses": [
+            "hidden"
+          ]
+        }
+      ],
+      "desc": "解除附近敵軍的伏兵",
+      "source": "taiwanSkills",
+      "priority": 95
+    },
+    "馬迴眾": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.15,
+          "when": {
+            "captain": false
+          }
+        }
+      ],
+      "desc": "非主將時增防",
+      "source": "taiwanSkills"
+    },
+    "威壓": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.8
+        }
+      ],
+      "desc": "降低單一敵人的攻擊",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "德之心": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.2
+        }
+      ],
+      "desc": "附近友軍增德",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "貓足": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.12
+        }
+      ],
+      "desc": "提升迴避",
+      "source": "taiwanSkills"
+    },
+    "刀狩": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.75
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.2,
+          "to": "self"
+        }
+      ],
+      "desc": "削弱複數敵人攻擊，自身加速",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "逗貓": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunted"
+        }
+      ],
+      "desc": "挑釁單體敵人，迫使其攻擊自己",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "禁錮": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 0.68
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "factor": 0.5
+        }
+      ],
+      "desc": "單體降速並限制移動",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "慈愛之心": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.2
+        }
+      ],
+      "desc": "主將限定，全隊增防德策",
+      "source": "skills2012",
+      "priority": 35,
+      "condition": {
+        "captain": true
+      }
+    },
+    "傳令": {
+      "trigger": "turn",
+      "chance": 0.72,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 3,
+        "anchor": "self",
+        "filter": {
+          "anyStatus": [
+            "confused",
+            "charmed"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "type": "dispel",
+          "statuses": [
+            "confused",
+            "charmed"
+          ]
+        }
+      ],
+      "desc": "解除附近友軍混亂與籠絡",
+      "source": "taiwanSkills",
+      "priority": 100
+    },
+    "新陰流無形": {
+      "trigger": "onMiss",
+      "chance": 0.24,
+      "reaction": {
+        "range": 1,
+        "effects": [
+          {
+            "type": "damage",
+            "mode": "physical",
+            "power": 0.8
+          }
+        ]
+      },
+      "desc": "提升迴避，低兵力更易反擊",
+      "source": "taiwanSkills",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.15
+        },
+        {
+          "type": "modify",
+          "stat": "reactionChance",
+          "add": 0.25,
+          "when": {
+            "hpBelow": 0.3
+          }
+        }
+      ]
+    },
+    "石火矢": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "line",
+        "range": 4,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.35
+        }
+      ],
+      "desc": "打擊同一直線上的敵軍",
+      "source": "taiwanSkills"
+    },
+    "緩兵": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "healing",
+          "factor": 0.6
+        }
+      ],
+      "desc": "削弱複數敵人的治療能力",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "熟練": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "accuracy",
+          "add": 0.12
+        }
+      ],
+      "desc": "提高物理命中率",
+      "source": "taiwanSkills"
+    },
+    "本能寺之變": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "all",
+        "range": 0,
+        "radius": 0,
+        "filter": {
+          "anyPositive": [
+            "attack",
+            "defense"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "charmed",
+          "chance": 0.7
+        }
+      ],
+      "desc": "主將限定，使攻防強化中的敵人籠絡",
+      "source": "taiwanSkills",
+      "priority": 40,
+      "condition": {
+        "captain": true
+      }
+    },
+    "暗殺術": {
+      "trigger": "turn",
+      "chance": 0.64,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 2
+        }
+      ],
+      "desc": "伏兵中的高威力攻擊",
+      "source": "taiwanSkills",
+      "condition": {
+        "status": "hidden"
+      }
+    },
+    "貓餌": {
+      "trigger": "turn",
+      "chance": 0.68,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "heal",
+          "power": 2.1
+        }
+      ],
+      "desc": "自我回復",
+      "source": "taiwanSkills",
+      "priority": 80
+    },
+    "伏兵": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "hidden",
+          "duration": 3
+        }
+      ],
+      "desc": "藏匿行蹤，不能成為普通單體敵方技能目標",
+      "source": "taiwanSkills",
+      "priority": 55
+    },
+    "伊賀流護身法": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.12
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.12
+        },
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.08
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.24,
+          "when": {
+            "jobs": [
+              "忍者",
+              "劍豪",
+              "剣豪"
+            ]
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.16,
+          "when": {
+            "jobs": [
+              "忍者",
+              "劍豪",
+              "剣豪"
+            ]
+          }
+        }
+      ],
+      "desc": "主將限定，全隊複數能力提高，忍者劍豪效果更大",
+      "source": "taiwanSkills",
+      "priority": 35,
+      "condition": {
+        "captain": true
+      }
+    },
+    "威壓・改": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.7
+        }
+      ],
+      "desc": "較強的單體攻擊弱化",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "陰德太平記": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "all",
+        "range": 0,
+        "radius": 0,
+        "filter": {
+          "anyPositive": [
+            "attack",
+            "strategy"
+          ]
+        }
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.78
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 0.82
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 0.82
+        }
+      ],
+      "desc": "主將限定，削弱攻或策強化的敵人",
+      "source": "taiwanSkills",
+      "priority": 40,
+      "condition": {
+        "captain": true
+      }
+    },
+    "蝮蛇的睥睨": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.78
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "factor": 0.65
+        },
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": -0.12
+        }
+      ],
+      "desc": "主將限定，全體敵軍降攻、移動與迴避",
+      "source": "taiwanSkills",
+      "priority": 40,
+      "condition": {
+        "captain": true
+      }
+    },
+    "喝破": {
+      "trigger": "turn",
+      "chance": 0.65,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 0,
+        "radius": 3,
+        "anchor": "self",
+        "filter": {
+          "positive": true
+        }
+      },
+      "effects": [
+        {
+          "type": "dispel",
+          "positive": true,
+          "limit": 1
+        }
+      ],
+      "desc": "去除近旁敵人一種強化",
+      "source": "taiwanSkills",
+      "priority": 90
+    },
+    "貓柳": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunted"
+        }
+      ],
+      "desc": "挑釁複數敵人",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "宗三左文字": {
+      "trigger": "turn",
+      "chance": 0.52,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0,
+        "filter": {
+          "status": "taunted"
+        }
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.7
+        }
+      ],
+      "desc": "對受挑釁的敵人進行強力攻擊",
+      "source": "taiwanSkills"
+    },
+    "三日天下": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.55,
+          "duration": 2
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.5,
+          "duration": 2
+        }
+      ],
+      "desc": "短期大幅增攻增防",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "大一大萬大吉": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.2
+        }
+      ],
+      "desc": "周圍友軍防禦及德提高",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "奇襲": {
+      "trigger": "turn",
+      "chance": 0.4,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.8,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "草地/岩地近戰重擊，無視守護",
+      "source": "taiwanSkills",
+      "condition": {
+        "tile": [
+          "forest",
+          "grass",
+          "rock"
+        ]
+      }
+    },
+    "直江狀": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "taunted"
+        },
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 0.8
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.25,
+          "to": "self"
+        }
+      ],
+      "desc": "引誘單一敵人並降攻，自己增策",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "安宅船": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "waterWalk",
+          "add": 1
+        }
+      ],
+      "desc": "允許穿越水域",
+      "source": "taiwanSkills"
+    },
+    "木天蓼": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "confused",
+          "chance": 0.75
+        }
+      ],
+      "desc": "機率混亂單一敵人",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "竹束": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "damageTaken",
+          "factor": 0.75,
+          "against": {
+            "type": "ranged",
+            "mode": "physical"
+          }
+        }
+      ],
+      "desc": "降低鐵砲物攻傷害",
+      "source": "taiwanSkills"
+    },
+    "天下大盜": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "accuracy",
+          "add": 0.1
+        },
+        {
+          "type": "modify",
+          "stat": "evasion",
+          "add": 0.1
+        }
+      ],
+      "desc": "附近友軍速度、命中與迴避加強",
+      "source": "taiwanSkills",
+      "priority": 35
+    },
+    "陣太鼓": {
+      "trigger": "pending",
+      "desc": "提高五輪奧義發動機會；奧義系統尚未實作",
+      "source": "taiwanSkills"
+    },
+    "鬼半藏": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "self",
+        "mode": "single",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "hidden"
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "add": 2
+        }
+      ],
+      "desc": "伏兵狀態下提高自身移動力",
+      "source": "taiwanSkills",
+      "priority": 55
+    },
+    "蜻蜓切": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.36,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "attack",
+              "factor": 1.2,
+              "to": "self"
+            }
+          ]
+        }
+      ],
+      "desc": "擊中敵人後自身增攻",
+      "source": "taiwanSkills"
+    },
+    "威嚇射擊": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 4,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "confused",
+          "chance": 0.6
+        }
+      ],
+      "desc": "範圍混亂",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "與一之弓": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.45,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "遠距單體射擊，無視守護",
+      "source": "taiwanSkills"
+    },
+    "拔刀術": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.38,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "無視守護的物攻",
+      "source": "taiwanSkills"
+    },
+    "軍神": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.6,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "強力單體物攻，無視守護",
+      "source": "taiwanSkills"
+    },
+    "夢見鳥": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.22
+        },
+        {
+          "type": "modify",
+          "stat": "statusTaken",
+          "factor": 0.8
+        },
+        {
+          "type": "modify",
+          "stat": "enemySkillChance",
+          "add": -0.12
+        }
+      ],
+      "desc": "主將限定，整隊增策並抑制敵方技能成功",
+      "source": "taiwanSkills",
+      "priority": 35,
+      "condition": {
+        "captain": true
+      }
+    },
+    "火攻": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "magic",
+          "power": 1.3
+        }
+      ],
+      "desc": "範圍術攻",
+      "source": "taiwanSkills"
+    },
+    "表裏比興": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 0.82
+        },
+        {
+          "type": "status",
+          "status": "guardVulnerable"
+        }
+      ],
+      "desc": "削弱一群敵人防禦，遭護衛時承受更大傷害",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "百發百中": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 4,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.38,
+          "sure": true,
+          "bypassGuard": true
+        }
+      ],
+      "desc": "遠距必中且無視護衛",
+      "source": "taiwanSkills"
+    },
+    "幻術": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "confused",
+          "chance": 0.65
+        }
+      ],
+      "desc": "機率使複數敵軍混亂",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "空蟬之術": {
+      "trigger": "beforeHit",
+      "chance": 0.55,
+      "reaction": {
+        "range": 1,
+        "hpBelow": 0.95,
+        "factor": 0.78,
+        "minDistance": 2
+      },
+      "desc": "機率掩護遭遠距物攻的友軍",
+      "source": "taiwanSkills"
+    },
+    "地黃八幡": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.37,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "attack",
+              "factor": 1.16,
+              "to": "self"
+            },
+            {
+              "type": "modify",
+              "stat": "speed",
+              "factor": 1.16,
+              "to": "self"
+            }
+          ]
+        }
+      ],
+      "desc": "命中後自身增攻加速",
+      "source": "taiwanSkills"
+    },
+    "潑沙": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.1,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "accuracy",
+              "add": -0.22
+            }
+          ]
+        }
+      ],
+      "desc": "物理攻擊；降低受擊者命中",
+      "source": "taiwanSkills"
+    },
+    "月影": {
+      "trigger": "turn",
+      "chance": 0.35,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.38,
+          "sameElementMultiplier": 1.35
+        }
+      ],
+      "desc": "對同五輪屬性的敵人額外增傷",
+      "source": "taiwanSkills"
+    },
+    "貓叫聲": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "status",
+          "status": "charmed",
+          "chance": 0.7
+        }
+      ],
+      "desc": "機率籠絡敵方單體",
+      "source": "taiwanSkills",
+      "priority": 40
+    },
+    "大膽無畏": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "reactionChance",
+          "add": 0.13
+        }
+      ],
+      "desc": "增防，防備反應更容易發動",
+      "source": "taiwanSkills"
+    },
+    "先驅": {
+      "trigger": "passive",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "move",
+          "add": 1
+        },
+        {
+          "type": "modify",
+          "stat": "accuracy",
+          "add": 0.1
+        }
+      ],
+      "desc": "提高移動力與命中率",
+      "source": "taiwanSkills"
+    },
+    "豬武士": {
+      "trigger": "turn",
+      "chance": 0.37,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": "weapon",
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "damage",
+          "mode": "physical",
+          "power": 1.35,
+          "onHit": [
+            {
+              "type": "modify",
+              "stat": "attack",
+              "factor": 1.1,
+              "stack": 4,
+              "duration": 99,
+              "to": "self"
+            }
+          ]
+        }
+      ],
+      "desc": "每次命中增加自身攻擊，設計上限四層",
+      "source": "taiwanSkills"
+    },
+    "大無雙": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "area",
+        "range": 0,
+        "radius": 2,
+        "anchor": "self"
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 1.15
+        },
+        {
+          "type": "modify",
+          "stat": "critChance",
+          "add": 0.13,
+          "to": "self"
+        }
+      ],
+      "desc": "近旁友軍複數能力增加，自身提高暴擊率",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "姊川之結束": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.22,
+          "to": "self"
+        }
+      ],
+      "desc": "全隊增防增德，自身增攻",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "加護": {
+      "trigger": "turn",
+      "chance": 0.38,
+      "selector": {
+        "team": "ally",
+        "mode": "single",
+        "range": 2,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.2
+        },
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.2
+        }
+      ],
+      "desc": "單體友軍增防增德",
+      "source": "skills2012",
+      "priority": 35
+    },
+    "兩兵衛的采配": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "area",
+        "range": 3,
+        "radius": 1
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 0.78
+        },
+        {
+          "type": "status",
+          "status": "confused",
+          "chance": 0.5
+        }
+      ],
+      "desc": "複數敵軍降策並可能混亂",
+      "source": "skills2012",
+      "priority": 40
+    },
+    "足止": {
+      "trigger": "turn",
+      "chance": 0.36,
+      "selector": {
+        "team": "enemy",
+        "mode": "single",
+        "range": 3,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "speed",
+          "factor": 0.7
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "factor": 0.55
+        }
+      ],
+      "desc": "敵方單體速度與移動力下降",
+      "source": "skills2012",
+      "priority": 40
+    }
+  },
+  "teams": [
+    {
+      "name": "我方",
+      "formation": "defense",
+      "attackMultiplier": 1,
+      "defenseMultiplier": 1.1,
+      "units": [
+        {
+          "id": "a1003",
+          "name": "織田信長",
+          "rarity": "極",
+          "element": "火",
+          "type": "ranged",
+          "cost": 3,
+          "attack": 96,
+          "defense": 91,
+          "speed": 87,
+          "virtue": 62,
+          "strategy": 83,
+          "skills": [
+            "三段射擊",
+            "必殺",
+            "雨火繩"
+          ],
+          "cardId": "1003",
+          "captain": true,
+          "x": 0,
+          "y": 3,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "a3027",
+          "name": "片倉小十郎",
+          "rarity": "珍",
+          "element": "地",
+          "type": "cavalry",
+          "cost": 2,
+          "attack": 67,
+          "defense": 82,
+          "speed": 37,
+          "virtue": 60,
+          "strategy": 61,
+          "skills": [
+            "信義仁",
+            "馬迴眾",
+            "德之心"
+          ],
+          "cardId": "3027",
+          "captain": false,
+          "x": 1,
+          "y": 3,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "a3014",
+          "name": "寧寧",
+          "rarity": "珍",
+          "element": "水",
+          "type": "ranged",
+          "cost": 1.5,
+          "attack": 45,
+          "defense": 45,
+          "speed": 46,
+          "virtue": 70,
+          "strategy": 50,
+          "skills": [
+            "內助之功",
+            "雨火繩",
+            "早合"
+          ],
+          "cardId": "3014",
+          "captain": false,
+          "x": 1,
+          "y": 2,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000,
+          "job": "姬"
+        },
+        {
+          "id": "a3002",
+          "name": "吉川元春",
+          "rarity": "珍",
+          "element": "火",
+          "type": "cavalry",
+          "cost": 1.5,
+          "attack": 71,
+          "defense": 41,
+          "speed": 43,
+          "virtue": 37,
+          "strategy": 67,
+          "skills": [
+            "突擊",
+            "智勇兼備",
+            "馬迴眾"
+          ],
+          "cardId": "3002",
+          "captain": false,
+          "x": 1,
+          "y": 4,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "a3015",
+          "name": "森蘭丸",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 65,
+          "defense": 47,
+          "speed": 72,
+          "virtue": 76,
+          "strategy": 70,
+          "skills": [
+            "治療",
+            "信義仁",
+            "活法"
+          ],
+          "cardId": "3015",
+          "captain": false,
+          "x": 2,
+          "y": 3,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        }
+      ]
+    },
+    {
+      "name": "入門・山道賊兵",
+      "formation": "offense",
+      "attackMultiplier": 1.1,
+      "defenseMultiplier": 1,
+      "units": [
+        {
+          "id": "b3002",
+          "name": "吉川元春",
+          "rarity": "珍",
+          "element": "火",
+          "type": "cavalry",
+          "cost": 1.5,
+          "attack": 71,
+          "defense": 41,
+          "speed": 43,
+          "virtue": 37,
+          "strategy": 67,
+          "skills": [
+            "突擊",
+            "智勇兼備",
+            "馬迴眾"
+          ],
+          "cardId": "3002",
+          "captain": true,
+          "x": 7,
+          "y": 3,
+          "move": 4,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "b3015",
+          "name": "森蘭丸",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 65,
+          "defense": 47,
+          "speed": 72,
+          "virtue": 76,
+          "strategy": 70,
+          "skills": [
+            "治療",
+            "信義仁",
+            "活法"
+          ],
+          "cardId": "3015",
+          "captain": false,
+          "x": 6,
+          "y": 2,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "b3034",
+          "name": "酒井忠次",
+          "rarity": "珍",
+          "element": "地",
+          "type": "ranged",
+          "cost": 2,
+          "attack": 61,
+          "defense": 77,
+          "speed": 60,
+          "virtue": 55,
+          "strategy": 66,
+          "skills": [
+            "守護",
+            "底力",
+            "爪磨"
+          ],
+          "cardId": "3034",
+          "captain": false,
+          "x": 6,
+          "y": 4,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "b3046",
+          "name": "丹羽長秀",
+          "rarity": "珍",
+          "element": "水",
+          "type": "infantry",
+          "cost": 2,
+          "attack": 58,
+          "defense": 74,
+          "speed": 54,
+          "virtue": 81,
+          "strategy": 56,
+          "skills": [
+            "陣中見舞",
+            "活法",
+            "伏兵"
+          ],
+          "cardId": "3046",
+          "captain": false,
+          "x": 7,
+          "y": 1,
+          "move": 2,
+          "range": 1,
+          "maxHp": 1000,
+          "job": "武士"
+        },
+        {
+          "id": "b3014",
+          "name": "寧寧",
+          "rarity": "珍",
+          "element": "水",
+          "type": "ranged",
+          "cost": 1.5,
+          "attack": 45,
+          "defense": 45,
+          "speed": 46,
+          "virtue": 70,
+          "strategy": 50,
+          "skills": [
+            "內助之功",
+            "雨火繩",
+            "早合"
+          ],
+          "cardId": "3014",
+          "captain": false,
+          "x": 7,
+          "y": 5,
+          "move": 2,
+          "range": 2,
+          "maxHp": 1000,
+          "job": "姬"
+        }
+      ]
+    }
+  ]
+}

@@ -11,11 +11,11 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const get=async(path)=>{const response=await fetch(base+path);assert.equal(response.status,200);return response;};
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const health=await (await get("/api/health")).json();assert.equal(health.status,"ok");
- const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.3.0");assert.ok(catalog.sources.cards);
- const scenario=await (await get("/api/scenario")).json();
+ const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.4.0");assert.ok(catalog.sources.cards);
+ const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(catalog.catalog.skillsImplemented,111);
  const result=await (await post("/api/battle",{scenario,seed:42})).json();assert.deepEqual(result,simulate(scenario,{seed:42}));
  const summary=await (await post("/api/battle",{scenario,seed:42,trace:false})).json();
- const cli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","battle","examples/historical.json","42","--no-trace"],{encoding:"utf8"}));assert.deepEqual(summary,cli);
+ const cli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","battle","examples/skills-v3.json","42","--no-trace"],{encoding:"utf8"}));assert.deepEqual(summary,cli);
  const many=await (await post("/api/batch",{scenario,seed:1,count:20})).json();assert.deepEqual(many,batch(scenario,{seed:1,count:20}));
  assert.equal((await post("/api/battle",{scenario,seed:-1})).status,400);
  assert.equal((await post("/api/batch",{scenario,count:10001})).status,400);

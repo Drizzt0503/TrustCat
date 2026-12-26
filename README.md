@@ -1,9 +1,9 @@
-# TrustCat v0.3 — 戰國貓武將
+# TrustCat v0.4 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
 ## 網頁遊玩入口
-[公開試玩（GitHub Pages）](https://drizzta007.github.io/TrustCat-playtest/)；也可直接用瀏覽器開啟 `dist/index.html`。單一 HTML 含同一套 v0.2 戰鬥引擎、資料與 UI，不需要 Node.js、API、網路或帳號。瀏覽器記錄僅保存本機戰績。
-- 選戰場、天候、攻擊/守備/奇襲陣型。
+[公開試玩（GitHub Pages）](https://drizzta007.github.io/TrustCat-playtest/)；也可直接用瀏覽器開啟 `dist/index.html`。單一 HTML 含同一套新版 Scenario v3 與舊 v2 戰鬥引擎、資料與 UI，不需要 Node.js、API、網路或帳號。瀏覽器記錄僅保存本機戰績。
+- 選戰場、地圖（平原／山岳／淺灘渡河）、天候、攻擊/守備/奇襲陣型。
 - 圖鑑加入武將、移除武將、指定主將，Cost 上限 10、隊伍最多 5 位。
 - 站位格：點我方棋子，再點可部署的格子，或另外一名我方棋子交換。變更組隊或陣形時恢復預設位置。
 - 圖鑑可依姓名、原名、卡號、稀有度、屬性、兵種、技能狀態及數值排序，支援分頁。技能詳情可以從已實作的技能配置最多 3 項；未實作技能照實顯示，不可選用。
@@ -19,23 +19,31 @@ npm run build
 npm start
 # http://127.0.0.1:8080
 npm test
-node src/cli.mjs battle examples/historical.json 42
-node src/cli.mjs battle examples/historical.json 42 --no-trace
-node src/cli.mjs batch examples/historical.json 1 1000 > result.json
+node src/cli.mjs battle examples/skills-v3.json 42
+node src/cli.mjs battle examples/skills-v3.json 42 --no-trace
+node src/cli.mjs batch examples/skills-v3.json 1 1000 > result.json
 ```
-`src/v2.mjs` export `makeScenario`, `validate`, `simulateV2`, `batchV2`; `src/dispatch.mjs` 選擇 version=2 或 v0.1 格式（舊核心與例檔保留）。引擎沒有 Node 或 DOM 相依，build 將同一份模組嵌入單一 HTML。網頁直接執行該引擎，本機 REST API 同一引擎透過 worker thread 運算；不會因畫面播放速度而變更結果。
+`src/v3.mjs` export `makeScenarioV3`, `simulateV3`, `batchV3`； `src/dispatch.mjs` 依情境 version 選擇 v3、v2 或 v0.1。舊 `examples/historical.json` 與 `src/v2.mjs` 保留，不能把 v3 對戰結果誤當 v2。引擎沒有 Node 或 DOM 相依，build 將同一份模組嵌入單一 HTML。網頁直接執行該引擎，本機 REST API 同一引擎透過 worker thread 運算；不會因畫面播放速度而變更結果。
 
 | HTTP | 路徑 | 內容 |
 |---|---|---|
 | GET | /api/health | 版本 |
 | GET | /api/catalog | 武將、技能、陣形、戰場和關卡 |
-| GET | /api/scenario | 完整預設 v2 scenario |
+| GET | /api/scenario | 完整預設 v3 scenario |
 | POST | /api/battle | {scenario,seed,trace:true} |
 | POST | /api/batch | {scenario,seed,count:100} |
 
-API 預設只綁本機；勿直接公開無驗證的開發伺服器。HTTP 批次最多 10000 場、兩個運算工作、30 秒上限；大實驗建議 CLI 分批。請保存完整 scenario 及 seed，不依賴目前畫面狀態。批次 seed 為 seed+i，32-bit unsigned。結果含勝負、回合、行動、HP、傷害、治療、護衛、閃避、技能使用次數及每場結果。trace 模式包含每個事件及當下棋盤狀態。
+API 預設只綁本機；勿直接公開無驗證的開發伺服器。HTTP 批次最多 10000 場、兩個運算工作、30 秒上限；大實驗建議 CLI 分批。請保存完整 scenario 及 seed，不依賴目前畫面狀態。批次 seed 為 seed+i，32-bit unsigned。結果含勝負、回合、行動、HP、傷害、治療、護衛、閃避、技能使用次數、狀態施加次數、解除次數及每場結果。trace 模式包含每個事件及當下棋盤狀態。
 
-## 原版參考資料與重現範圍
+## v0.4 通用技能核心
+
+[完整設計與技能盤點](docs/skill-engine-v3.md)。早期 112 個已知技能全數對照效果資料。111 個可執行（82 主動、23 被動、6 反應），其中三段射擊與魅惑為部分實作；陣太鼓暫待五輪奧義。287 張卡全都有可裝配技能。新增水域、伏兵、看破、異常、挑釁/籠絡、弱化、解除、攻擊命中後效果、守護無效、被動與反應，技能選擇先檢查目標/走位可行性再抽取發動。
+
+`data/skills-v3.mjs` 是資料驅動的定義；例如橫槍是攻擊加 onHit 降防，並非引擎內特例。發動率、範圍、倍率、疊層與持續時間可在 scenario JSON 修改。引擎以 `skill-schema-v3.mjs` 驗證定義、`combat-state-v3.mjs` 統一狀態、`skill-effects-v3.mjs` 組合效果與反應、`v3.mjs` 執行回合及候選行動。技能初值非原版驗證公式，尚無平衡最佳化。
+
+`npm test` 包括舊版回歸、每一項主動技能的受控效果、被動修正、六種反應、狀態、射程不足時普攻 fallback、287 卡逐卡 headless、API/CLI/批次/trace parity。網頁戰報顯示狀態、弱化、解除與反應。
+
+## 原版參考資料與重現範圍（v0.2／v0.3 歷史）
 
 - [台版發行商 2012 年進階指南](https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583)：戰前依天候、地形、兵種和陣形調整策略；攻擊與守備陣形參考 10% 數值（原作亦有角色站位行為差異）。
 - [日本官方 2012 年 4 月更新](https://www.gamecity.ne.jp/nobunyaga/news/body_0238.htm)：屬性特性、策略與物理傷害、Cost 及防守行為有關。實際歷代平衡曾改動。

@@ -1,16 +1,20 @@
-import {CARDS,SKILLS,TYPES,MAPS,FORMATIONS,ENEMIES,DEFAULT_TEAM,CATALOG_SUMMARY,SOURCES} from "../data/cards.mjs";
-import {makeScenario,simulateV2,batchV2} from "../src/v2.mjs";
+import {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES} from "../data/cards.mjs";
+import {CARDS_V3 as CARDS,CATALOG_V3 as CATALOG_SUMMARY,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
+import {SKILLS_V3 as SKILLS} from "../data/skills-v3.mjs";
+import {simulateV2,batchV2} from "../src/v2.mjs";
+import {makeScenarioV3 as makeScenario,simulateV3,batchV3} from "../src/v3.mjs";
+const simulateBattle=(s,o)=>s.version===2?simulateV2(s,o):simulateV3(s,o),batchBattle=(s,o)=>s.version===2?batchV2(s,o):batchV3(s,o);
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
 let team=[...DEFAULT_TEAM],captain=team[0],loadouts={},placements={},stationId=null,detailId=null,result=null,lastResult=null,battleScenario=null,index=0,timer=null,counted=false,busy=false,record={wins:0,losses:0,draws:0};
-try{const saved=JSON.parse(localStorage.getItem("trustcat-v2-record")??"null");if(saved)record=saved;}catch{}
+try{const saved=JSON.parse(localStorage.getItem("trustcat-v3-record")??"null");if(saved)record=saved;}catch{}
 function drawRecord(){$("record").textContent="戰績 "+record.wins+"勝 "+record.losses+"敗 "+record.draws+"和";}drawRecord();
 function say(t,error=false){$("message").textContent=t;$("message").classList.toggle("error",error);}
 function face(c){const el=elem("div","face");const color={"火":"#d58d69","地":"#b0a97c","風":"#a7c0ab","水":"#92b9d4","空":"#d2b7dc"}[c.element]??"#c8c6b0";el.innerHTML='<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M10 23 7 3 25 15 Q32 12 39 15 L57 3 54 23 Q63 46 45 51 Q32 54 19 51 Q1 46 10 23Z" fill="'+color+'" stroke="#202b27" stroke-width="2"/><path d="M9 25 Q32 13 55 25 L52 32 Q32 23 12 32Z" fill="#25332f"/><path d="M15 32 23 34 M41 34 49 32" stroke="#26312a" stroke-width="2.8" stroke-linecap="round"/><path d="M30 40 34 40 32 43Z" fill="#37433b"/><path d="M26 45 Q29 48 32 44 Q35 48 38 45" fill="none" stroke="#37433b" stroke-width="1.5" stroke-linecap="round"/><circle cx="32" cy="22" r="4" fill="#e2c079"/></svg>';return el;}
 function button(t,fn,cls=""){const b=elem("button",cls,t);b.type="button";b.onclick=fn;return b;}
 function choices(select,arr){for(const [value,label] of arr){const o=elem("option","",label);o.value=value;select.append(o);}}
-choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
-function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
+choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("map"),Object.entries(MAPS).map(([id,m])=>[id,m.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
+function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,map:$("map").value||undefined,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
 function resetPositions(){placements={};stationId=null;}
 function renderDeployment(){
  const grid=$("setupBoard");grid.replaceChildren();
@@ -36,7 +40,7 @@ function renderDeployment(){
 }
 function syncJSON(){try{$("scenario").value=JSON.stringify(current(),null,2);}catch{}}
 function pct(n){return (100*n).toFixed(1)+"%";}
-function enemyInfo(){const e=ENEMIES[Number($("stage").value)];$("enemy").textContent=e.name+"｜"+MAPS[e.map].name+"｜敵方 "+e.ids.map(id=>lookup(id).name).join("、")+"｜Cost "+costOf(e.ids);}
+function enemyInfo(){const e=ENEMIES[Number($("stage").value)];$("enemy").textContent=e.name+"｜"+MAPS[$("map").value||e.map].name+"｜敵方 "+e.ids.map(id=>lookup(id).name).join("、")+"｜Cost "+costOf(e.ids);}
 function renderTeam(){
  $("cost").textContent="Cost "+costOf(team)+" / 10";
  $("team").replaceChildren();
@@ -65,7 +69,7 @@ function renderRoster(){
  const list=CARDS.filter(rosterMatches).sort((a,b)=>(by==="id"?0:by==="cost"?a.cost-b.cost:b[by]-a[by])||Number(a.id)-Number(b.id));
  const pages=Math.max(1,Math.ceil(list.length/PAGE_SIZE));rosterPage=Math.min(rosterPage,pages-1);
  $("rosterCount").textContent="· "+CARDS.length+" 張";
- $("catalogCoverage").textContent=CATALOG_SUMMARY.cardsWithKnownSkills+" 張有技能資料 · "+CATALOG_SUMMARY.cardsWithPlayableSkills+" 張有可用技能 · "+CATALOG_SUMMARY.cardsMissingSkillData+" 張技能待考證。非最終版全集。";
+ $("catalogCoverage").textContent=CATALOG_SUMMARY.cardsWithKnownSkills+" 張有技能資料 · "+CATALOG_SUMMARY.cardsWithPlayableSkills+" 張有可用技能 · "+CATALOG_SUMMARY.skillsImplemented+" / "+CATALOG_SUMMARY.distinctKnownSkills+" 種技能可執行（"+CATALOG_SUMMARY.skillsPartial+" 種部分實作）。非最終版全集。";
  $("rosterPage").textContent=list.length?"符合 "+list.length+" 張 · 第 "+(rosterPage+1)+" / "+pages+" 頁":"沒有符合的武將";
  $("rosterPrev").disabled=rosterPage===0;$("rosterNext").disabled=rosterPage>=pages-1;
  $("roster").replaceChildren();
@@ -94,7 +98,7 @@ function showDetails(id){
   const label=elem("label"),desc=elem("div");label.append(input,elem("strong","",n));
   const status=info.status==="pending"?"待實作":info.status==="partial"?"部分實作":"可用";
   desc.append(label,elem("p","",(info.training?"修練 "+info.training+" · ":"")+status+" · "+(SKILLS[n]?.desc??"尚未建立可信的戰鬥行為定義。")));
-  const url=SOURCES[info.source];if(url){const a=elem("a","sourceLink","資料來源");a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}
+  for(const [key,title] of [[info.source,"習得來源"],[SKILLS[n]?.source,"效果來源"]]){const url=SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
   row.append(desc);container.append(row);
  }
  if(!c.learnableSkills.length)container.append(elem("p","", "這張卡的初始五維與 Cost 已核對；原版技能尚缺來源，暫時只進行普通攻擊。"));
@@ -103,32 +107,34 @@ function showDetails(id){
 
 function seed(){const str=$("seed").value;return str===""?Math.floor(Math.random()*4294967296):Number(str);}
 function name(id){return battleScenario?.teams.flatMap(t=>t.units).find(u=>u.id===id)?.name??id??"";}
+const statusLabels={hidden:"伏兵",confused:"混亂",charmed:"籠絡",taunted:"挑釁",guardVulnerable:"護衛弱化",attack:"攻",defense:"防",speed:"速",virtue:"德",strategy:"策",move:"移動",accuracy:"命中",evasion:"迴避",healing:"治療"};
+const labelEffect=n=>statusLabels[n]??n;
 function describe(e){
  if(!e)return "部隊就位。";
  const a=name(e.actor),t=name(e.target);
- switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return a+" 提升友軍能力";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
+ switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return (t||a)+" 強化 "+(e.fields??[]).map(labelEffect).join("、");case"debuff":return t+" 弱化 "+(e.fields??[]).map(labelEffect).join("、");case"status":return t+" 陷入／進入【"+labelEffect(e.status)+"】";case"dispel":return t+" 解除 "+(e.removed??[]).map(labelEffect).join("、");case"expire":return a+" 的 "+(e.status?labelEffect(e.status):(e.fields??[]).map(labelEffect).join("、"))+" 到期";case"resist":return a+" 抵抗 "+labelEffect(e.status);case"reaction":return a+" 反應【"+e.skill+"】";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
 }
 function board(state,board,active){
  const grid=$("board");grid.style.gridTemplateColumns="repeat("+board.width+",minmax(0,1fr))";grid.replaceChildren();
  for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){
   const at=state.filter(u=>u.x===x&&u.y===y),u=at.find(u=>u.hp>0)??at[0],kind=board.tiles.find(t=>t.x===x&&t.y===y)?.kind??"";
-  const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp);}
+  const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));const labels=[...Object.keys(u.statuses??{}).map(labelEffect),...(Array.isArray(u.buffs)?[...new Set(u.buffs.map(m=>labelEffect(m.stat)))]:[])];if(labels.length)tk.append(elem("small","effectBadge",labels.join("·")));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp+(labels.length?" "+labels.join("、"):""));}
   grid.append(c);
  }
  for(const [side,id] of [[0,"leftScore"],[1,"rightScore"]]){const us=state.filter(u=>u.side===side);$(id).textContent=(side===0?"我方":"敵方")+" "+us.filter(u=>u.hp>0).length+" 人 · "+us.reduce((n,u)=>n+u.hp,0)+"兵";}
 }
 function pause(){clearInterval(timer);timer=null;$("play").textContent="播放";}
 function play(){if(!result)return;if(index>=result.events.length)index=0;renderReplay();$("play").textContent="暫停";timer=setInterval(()=>{if(index>=result.events.length){pause();return;}index++;renderReplay();},Number($("speed").value));}
-function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
+function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛","狀態","解除"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts,m.statusApplied??0,m.cleanses??0])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
 function renderReplay(){
  const e=index?result.events[index-1]:null,final=index===result.events.length;
  board(e?e.state:result.initial,result.board,e?.actor);$("seek").value=index;$("round").textContent="回合 "+(e?.round??0)+" · "+index+"/"+result.events.length;$("event").textContent=describe(e);
  $("battleSummary").hidden=!final;
- if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();}}
+ if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v3-record",JSON.stringify(record));}catch{}drawRecord();}}
  else $("battleTitle").textContent="交鋒中";
 }
 function battle(s){
- pause();try{const v=seed();result=simulateV2(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
+ pause();try{const v=seed();result=simulateBattle(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
  $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay();};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
@@ -137,7 +143,7 @@ function goBack(){pause();$("battle").hidden=true;$("setup").hidden=false;$("ros
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
-$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
 for(const id of ["filter","rarityFilter","elementFilter","sortCards","skillFilter"])$(id).onchange=applyRosterFilter;
 $("searchCard").oninput=applyRosterFilter;
 $("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};
@@ -145,9 +151,9 @@ $("rosterNext").onclick=()=>{rosterPage++;renderRoster();};
 $("resetFilters").onclick=()=>{for(const id of ["filter","rarityFilter","elementFilter","skillFilter"])$(id).value="all";$("sortCards").value="id";$("searchCard").value="";applyRosterFilter();};$("closeDetail").onclick=closeDetails;
 $("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay();};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay();};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay();};$("speed").onchange=()=>{if(timer){pause();play();}};
 $("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
-$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchV2(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
-$("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario-v2.json");}catch(e){$("batchResult").textContent=e.message;}};
-$("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result-v2.json");};
+$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchBattle(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
+$("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario.json");}catch(e){$("batchResult").textContent=e.message;}};
+$("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result.json");};
 $("resetPosition").onclick=()=>{resetPositions();renderDeployment();syncJSON();say("站位已恢復陣形預設。");};
-$("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v2-record",JSON.stringify(record));}catch{}drawRecord();};
+$("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v3-record",JSON.stringify(record));}catch{}drawRecord();};
 renderSetup();

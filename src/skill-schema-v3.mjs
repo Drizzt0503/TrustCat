@@ -1,0 +1,94 @@
+import {validate as validateV2} from "./v2.mjs";
+import {RULES_V3} from "../data/catalog-v3.mjs";
+import {SKILLS_V3} from "../data/skills-v3.mjs";
+export const STATS=["attack","defense","speed","virtue","strategy","move","healing","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance"];
+export const STATUS_NAMES=["hidden","taunted","confused","charmed","guardVulnerable"];
+export const clone=x=>JSON.parse(JSON.stringify(x));
+export function ensure(ok,msg){if(!ok)throw new Error(msg);}
+export function numeric(v,min,max,label,int=false){ensure(Number.isFinite(v)&&v>=min&&v<=max&&(!int||Number.isInteger(v)),label+" 數值無效");}
+const obj=(x,label)=>ensure(x&&typeof x==="object"&&!Array.isArray(x),label+" 必須為物件");
+const keys=(x,allowed,label)=>{obj(x,label);for(const k of Object.keys(x))ensure(allowed.includes(k),label+" 未知欄位 "+k);};
+const optNum=(o,k,min,max,int=false)=>{if(o[k]!==undefined)numeric(o[k],min,max,k,int);};
+const bool=(o,k)=>{if(o[k]!==undefined)ensure(typeof o[k]==="boolean",k+" 必須 boolean");};
+const inList=(v,list,label)=>ensure(list.includes(v),label+" 無效");
+const strings=(v,list,label)=>ensure(Array.isArray(v)&&v.length>0&&v.every(x=>list?list.includes(x):typeof x==="string"),label+" 無效");
+function cond(c){
+ keys(c,["captain","hpBelow","status","anyStatus","terrain","tile","jobs","anyPositive","positive","type","mode"],"條件");
+ bool(c,"captain");bool(c,"positive");optNum(c,"hpBelow",0,1);
+ if(c.status!==undefined)inList(c.status,STATUS_NAMES,"status");
+ if(c.anyStatus!==undefined)strings(c.anyStatus,STATUS_NAMES,"anyStatus");
+ if(c.terrain!==undefined)inList(c.terrain,["plain","mountain"],"terrain");
+ if(c.tile!==undefined)strings(c.tile,["forest","grass","rock","water","plain"],"tile");
+ if(c.jobs!==undefined)strings(c.jobs,null,"jobs");
+ if(c.anyPositive!==undefined)strings(c.anyPositive,STATS,"anyPositive");
+ if(c.type!==undefined)inList(c.type,["infantry","cavalry","ranged"],"type");
+ if(c.mode!==undefined)inList(c.mode,["physical","magic"],"mode");
+}
+function effect(x,nested=false){
+ const common=["type","to","when","chance"];
+ obj(x,"effect");if(x.to!==undefined)inList(x.to,["self","targets"],"to");
+ if(x.when!==undefined)cond(x.when);optNum(x,"chance",0,1);
+ switch(x.type){
+ case "modify":
+  keys(x,[...common,"stat","factor","add","duration","stack","against"],"modify");
+  inList(x.stat,STATS,"stat");ensure((x.factor!==undefined)!==(x.add!==undefined),"modify 需要 factor 或 add");
+  optNum(x,"factor",.05,5);optNum(x,"add",-10,10);optNum(x,"duration",1,100,true);optNum(x,"stack",1,10,true);
+  if(x.against!==undefined)cond(x.against);break;
+ case "damage":
+  ensure(!nested,"onHit 不可遞迴傷害");
+  keys(x,[...common,"mode","power","hits","accuracy","sure","bypassGuard","vsType","vsMultiplier","sameElementMultiplier","onHit"],"damage");
+  inList(x.mode,["physical","magic"],"mode");numeric(x.power,0,10,"power");optNum(x,"hits",1,10,true);optNum(x,"accuracy",-1,1);bool(x,"sure");bool(x,"bypassGuard");if(x.vsType!==undefined)inList(x.vsType,["infantry","cavalry","ranged"],"vsType");optNum(x,"vsMultiplier",0,10);optNum(x,"sameElementMultiplier",0,10);
+  if(x.onHit!==undefined){ensure(Array.isArray(x.onHit)&&x.onHit.length<=12,"onHit 無效");x.onHit.forEach(y=>effect(y,true));}break;
+ case "heal":
+  keys(x,[...common,"power"],"heal");numeric(x.power,0,10,"power");break;
+ case "status":
+  keys(x,[...common,"status","duration"],"status");inList(x.status,STATUS_NAMES,"status");optNum(x,"duration",1,100,true);break;
+ case "dispel":
+  keys(x,[...common,"statuses","positive","negative","limit"],"dispel");bool(x,"positive");bool(x,"negative");if(x.statuses!==undefined)strings(x.statuses,STATUS_NAMES,"statuses");optNum(x,"limit",1,30,true);ensure(x.positive||x.negative||x.statuses,"dispel 需要目標");break;
+ default:throw new Error("未知 effect type "+x.type);
+ }
+}
+function effects(es){ensure(Array.isArray(es)&&es.length>=1&&es.length<=16,"effects 長度無效");es.forEach(e=>effect(e));}
+export function validateSkillV3(name,s){
+ keys(s,["trigger","desc","source","partial","condition","chance","selector","effects","priority","modifiers","reaction"],name);
+ inList(s.trigger,["turn","passive","beforeHit","onMiss","afterHit","pending"],"trigger");
+ ensure(typeof s.desc==="string"&&typeof s.source==="string",name+" 缺說明或來源");
+ bool(s,"partial");if(s.condition!==undefined)cond(s.condition);
+ if(s.modifiers!==undefined){effects(s.modifiers);ensure(s.modifiers.every(x=>x.type==="modify"&&!x.to&&!x.chance&&!x.duration&&!x.stack),"passive 僅支援能力修正");}
+ if(s.trigger==="pending"){ensure(!s.effects&&!s.modifiers&&!s.reaction,"pending 不能執行");return;}
+ if(s.trigger==="passive"){ensure(s.modifiers?.length,"passive 需要 modifiers");return;}
+ numeric(s.chance,0,1,name+" chance");
+ if(s.trigger==="turn"){
+  keys(s.selector,["team","mode","range","radius","anchor","includeHidden","filter"],"selector");
+  const t=s.selector;inList(t.team,["ally","enemy","self"],"team");inList(t.mode,["single","area","all","line"],"mode");
+  if(t.range!=="weapon")numeric(t.range,0,20,"range",true);numeric(t.radius,0,20,"radius",true);
+  if(t.anchor!==undefined)inList(t.anchor,["self","target"],"anchor");bool(t,"includeHidden");if(t.filter!==undefined)cond(t.filter);
+  if(t.mode==="line")ensure(t.team==="enemy"&&!t.anchor,"line 需要敵方目標");
+  effects(s.effects);optNum(s,"priority",0,100,true);
+ }else{
+  const r=s.reaction;keys(r,["range","hpBelow","factor","minDistance","effects"],"reaction");numeric(r.range,1,20,"range",true);
+  optNum(r,"hpBelow",0,1);optNum(r,"factor",.05,5);optNum(r,"minDistance",1,20,true);
+  if(s.trigger==="beforeHit")numeric(r.factor,.05,5,"factor");else effects(r.effects);
+ }
+}
+export function validateV3(raw){
+ ensure(raw&&raw.version===3,"需要 scenario version:3");const s=clone(raw);
+ ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
+ const extra=s.board.tiles.filter(t=>["water","grass","rock"].includes(t.kind));
+ const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>!["water","grass","rock"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
+ const checked=validateV2(baseline);s.rules={...RULES_V3,...checked.rules};
+ for(const k of ["strategyChanceFactor","windHitBonus","windCritBonus","voidSkillChanceBonus","waterHealChanceBonus","confusionAccuracyPenalty","actionMovePenalty","maxCritChance","coverHpThreshold"])numeric(s.rules[k],0,1,k);
+ for(const k of ["skillStrategyDamageFactor","guardVulnerableMultiplier"])numeric(s.rules[k],0,10,k);
+ for(const k of ["mountainCavalryMovePenalty","windMoveBonus"])numeric(s.rules[k],0,10,k,true);
+ const locations=new Set();for(const t of s.board.tiles){numeric(t.x,0,s.board.width-1,"tile x",true);numeric(t.y,0,s.board.height-1,"tile y",true);inList(t.kind,["blocked","forest","water","grass","rock"],"tile.kind");const k=t.x+","+t.y;ensure(!locations.has(k),"地圖格重複");locations.add(k);}
+ if(s.skillDefinitions!==undefined)obj(s.skillDefinitions,"skillDefinitions");
+ s.skillDefinitions={...clone(SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
+ for(const [name,k] of Object.entries(s.skillDefinitions))validateSkillV3(name,k);
+ for(let i=0;i<s.teams.length;i++)for(let j=0;j<s.teams[i].units.length;j++){
+  const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;
+  ensure(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(s.skillDefinitions,n)&&s.skillDefinitions[n].trigger!=="pending"),"只能配置 0–3 個不同可執行技能");
+  if(u.job!==undefined)ensure(typeof u.job==="string","job 無效");
+  if(extra.some(t=>t.kind==="water"&&t.x===u.x&&t.y===u.y))ensure(u.skills.some(n=>s.skillDefinitions[n].modifiers?.some(m=>m.stat==="waterWalk"&&m.add>0&&!m.when)),"起點在水域但沒有水上移動能力");
+ }
+ return s;
+}
