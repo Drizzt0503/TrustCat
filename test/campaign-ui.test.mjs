@@ -21,7 +21,7 @@ test("built UI executes campaign, training, battle replay, day settlement, reloa
  let p=newPage();
  const tap=(parent,label)=>{const b=find(p.get(parent),n=>n.tagName==="button"&&n.textContent===label);assert.ok(b,label);assert.ok(!b.disabled,label);b.click();};
  const state=()=>JSON.parse(saved.get("trustcat-campaign-v1"));
- tap("campaignPane","加入武田軍");tap("campaignPane","收成");p.get("navGrowth").click();tap("growthPane","抽 1 張");assert.equal(state().owned.length,8);const old=state().owned[0].training.火;
+ tap("campaignPane","加入武田軍");tap("campaignPane","收成");p.get("navGrowth").click();tap("growthPane","抽 1 張");assert.equal(state().owned.length,7);const old=state().owned[0].training.火;
  const train=find(p.get("growthPane"),n=>n.tagName==="button"&&/^修練 \+1/.test(n.textContent)&&!n.disabled);assert.ok(train);train.click();assert.equal(state().owned[0].training.火,old+1);
  p.get("navCampaign").click();tap("campaignPane","前往此路");tap("campaignPane","下一戰・觀看");const after=state();assert.equal(after.stats.wins+after.stats.losses+after.stats.draws,1);p.get("skip").click();assert.deepEqual(state(),after);p.get("back").click();if(state().sortie)tap("campaignPane","撤退回營");tap("campaignPane","結算今日・進入下一日");assert.equal(state().worldDay,2);p=newPage();assert.match(p.get("campaignPane").textContent,/第 2 \/ 5 日/);
  p.get("navLab").click();p.get("fight").click();p.get("skip").click();assert.ok(["大勝！","戰敗","和局"].includes(p.get("battleTitle").textContent));

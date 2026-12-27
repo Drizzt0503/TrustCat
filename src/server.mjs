@@ -1,3 +1,4 @@
+import {GROWTH_SOURCES,MAX_STATS,AFFINITY,GROWTH_CURVE} from "../data/growth-v1.mjs";
 import {CAMPAIGN_RULES,LANES,FACTIONS,MERIT_RANKS,CAMPAIGN_SOURCES} from "../data/campaign-v1.mjs";
 import {createServer} from "node:http";
 import {readFile} from "node:fs/promises";
@@ -27,7 +28,7 @@ createServer(async(req,res)=>{
   try{
     const path=new URL(req.url,"http://localhost").pathname;
     if(req.method==="GET"){
-      if(path==="/api/campaign/catalog")return json(res,200,{rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:CAMPAIGN_SOURCES});
+      if(path==="/api/campaign/catalog")return json(res,200,{rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:CAMPAIGN_SOURCES,growth:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}});
       if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});
       if(path==="/api/scenario")return json(res,200,example);
       if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_SUMMARY,sources:SOURCES,cards:CARDS,skills:SKILLS,maps:MAPS,formations:FORMATIONS,enemies:ENEMIES,balance:{profiles:[PLAYER_PROFILE,PROTOTYPE_PROFILE],sources:BALANCE_SOURCES,skillEvidence:SKILL_EVIDENCE,ruleEvidence:RULE_EVIDENCE,defaultRules:PLAYER_RULES}});

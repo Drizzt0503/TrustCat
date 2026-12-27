@@ -57,6 +57,7 @@ function simulateValidated(s,seed,trace){
   for(const {u} of order){if(!living(u))continue;ctx.turns++;turn(ctx,u);if(ctx.ended()){winner=living(ctx.captain(0))?0:living(ctx.captain(1))?1:null;reason="captain_ko";break;}}
   if(reason!=="round_limit")break;
  }
+ if(reason==="round_limit"&&s.roundLimitResolution==="survivorCount"){const counts=[0,1].map(side=>ctx.units.filter(u=>u.side===side&&living(u)).length);if(counts[0]!==counts[1]){winner=counts[0]>counts[1]?0:1;reason="survivor_advantage";}}
  ctx.round=Math.min(ctx.round,ctx.r.maxRounds);ctx.emit("end",null,{winner,reason});
  return {engineVersion:s.balanceProfile===PLAYER_PROFILE?ENGINE_VERSION_V3:"0.3.0",...(s.balanceProfile?{balanceProfile:s.balanceProfile}:{}),seed,winner,reason,rounds:ctx.round,turns:ctx.turns,weather:s.weather,teams:s.teams.map((t,side)=>({name:t.name,survivors:ctx.units.filter(u=>u.side===side&&living(u)).length,remainingHp:ctx.units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:ctx.units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})),...(trace?{initial,events:ctx.events,board:ctx.b}:{})};
 }

@@ -3,7 +3,7 @@ import {readFileSync} from "node:fs";
 import {runBattle as simulate,runBatch as batch} from "./dispatch.mjs";
 try {
   const [mode,file="examples/historical.json",seedText="1",countText="100",...rest]=process.argv.slice(2);
-  if(mode==="campaign-new"){console.log(JSON.stringify(createCampaign({seed:Number(process.argv[3]??1)})));}
+  if(mode==="campaign-new"){console.log(JSON.stringify(createCampaign({seed:Number(process.argv[3]??1),starter:process.argv[4]??"3049"})));}
   else if(mode==="campaign-step"){const data=JSON.parse(readFileSync(file,"utf8"));console.log(JSON.stringify(campaignStep(data.state,data.action,{trace:data.trace??false})));}
   else { const scenario=JSON.parse(readFileSync(file,"utf8")),seed=Number(seedText);
   const out=mode==="battle"?simulate(scenario,{seed,trace:countText!=="--no-trace"}):mode==="batch"?batch(scenario,{seed,count:Number(countText)}):null;

@@ -6,7 +6,7 @@ import {cardById,unlocked,meritRank,effectiveStats,trainingCost} from "../src/pr
 import {validateV3} from "../src/skill-schema-v3.mjs";
 const step=(s,type,opts={})=>campaignStep(s,{type,...opts},{trace:false}).state;
 test("campaign state deterministic, cloned, draws cost resources and preserve independent instances",()=>{
- const a=createCampaign({seed:42}),b=createCampaign({seed:42});assert.deepEqual(a,b);
+ const a=createCampaign({seed:42,starter:"tutorial"}),b=createCampaign({seed:42,starter:"tutorial"});assert.deepEqual(a,b);
  const z=step(a,"draw",{count:5});assert.equal(a.owned.length,7);assert.equal(z.owned.length,12);assert.equal(z.wallet.np,0);assert.deepEqual(z,step(b,"draw",{count:5}));assert.throws(()=>step(z,"draw"));assert.equal(new Set(z.owned.map(u=>u.uid)).size,12);
  const t=step(z,"draw",{pool:"ticket"});assert.equal(t.wallet.tickets,0);assert.throws(()=>step(t,"draw",{pool:"ticket"}));
 });
@@ -16,7 +16,7 @@ test("training costs progressively, updates stats, unlocks native skill; rejects
  assert.throws(()=>step(s,"train",{uid:u.uid,element:"火",levels:20}));assert.throws(()=>step(s,"equip",{uid:u.uid,skills:["非技能"]}));assert.throws(()=>step(s,"train",{uid:u.uid,element:"地",levels:20}));
 });
 test("same card not doubled, duplicate can extend capacity once, valid save round-trip",()=>{
- let s=createCampaign({rules:{normalOdds:{普:1,珍:0,稀:0,極:0,寶:0}}});assert.throws(()=>step(s,"setArmy",{ids:["u1","u1"],captain:"u1",formation:"defense"}));
+ let s=createCampaign({starter:"tutorial",rules:{normalOdds:{普:1,珍:0,稀:0,極:0,寶:0}}});assert.throws(()=>step(s,"setArmy",{ids:["u1","u1"],captain:"u1",formation:"defense"}));
  const u=s.owned[5];s.owned.push({...structuredClone(u),uid:"u"+s.nextUid++});const d=s.owned.at(-1);
  s=step(s,"expandCapacity",{uid:u.uid,duplicateUid:d.uid});assert.equal(s.owned.find(x=>x.uid===u.uid).capacity,55);assert.equal(s.owned.length,7);assert.throws(()=>step(s,"expandCapacity",{uid:u.uid,duplicateUid:d.uid}));assert.deepEqual(validateCampaign(JSON.parse(JSON.stringify(s))),s);
 });
@@ -27,7 +27,7 @@ test("all NPC route presets are valid; campaign battle initial HP, trace/headles
  }
 });
 test("campaign joins once, blocks changes during sortie, chain bounded, daily settlement and harvest once",()=>{
- let s=step(createCampaign({seed:42}),"join",{faction:"uesugi"});assert.throws(()=>step(s,"join",{faction:"takeda"}));s=step(s,"harvest");assert.throws(()=>step(s,"harvest"));s=step(s,"startSortie",{lane:"north"});assert.throws(()=>step(s,"draw"));assert.throws(()=>step(s,"settleDay"));s=step(s,"chain");assert.equal(s.sortie,null);assert.ok(s.stats.wins+s.stats.losses+s.stats.draws<=10);assert.ok(s.campaign.points>0);assert.equal(s.campaign.lanes[0].mine,s.campaign.points);s=step(s,"settleDay");assert.equal(s.worldDay,2);assert.equal(s.campaign.day,2);assert.doesNotThrow(()=>step(s,"harvest"));
+ let s=step(createCampaign({seed:42,starter:"tutorial"}),"join",{faction:"uesugi"});assert.throws(()=>step(s,"join",{faction:"takeda"}));s=step(s,"harvest");assert.throws(()=>step(s,"harvest"));s=step(s,"startSortie",{lane:"north"});assert.throws(()=>step(s,"draw"));assert.throws(()=>step(s,"settleDay"));s=step(s,"chain");assert.equal(s.sortie,null);assert.ok(s.stats.wins+s.stats.losses+s.stats.draws<=10);assert.ok(s.campaign.points>0);assert.equal(s.campaign.lanes[0].mine,s.campaign.points);s=step(s,"settleDay");assert.equal(s.worldDay,2);assert.equal(s.campaign.day,2);assert.doesNotThrow(()=>step(s,"harvest"));
 });
 test("merit ranks, victory settlement once and resources persist into next campaign",()=>{
  assert.equal(meritRank(20)[3],100);assert.equal(meritRank(21)[3],140);assert.equal(meritRank(255)[3],820);

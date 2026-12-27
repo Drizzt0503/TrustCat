@@ -41,7 +41,13 @@ export function createCombatState(s,seed,trace){
   if(c.mode&&context.mode!==c.mode)return false;
   return true;
  }
- const skills=(u,trigger)=>u.skills.map(name=>({name,...s.skillDefinitions[name]})).filter(k=>!trigger||k.trigger===trigger);
+ const skills=(u,trigger)=>u.skills.map(name=>{const d={name,...s.skillDefinitions[name]},lv=u.skillLevels?.[name];if(!lv)return d;
+  // Lv5 anchors from player records; interpolated lower levels explicitly experimental.
+  if(name==="早合"){d.weight=-5*lv;d.modifiers=d.modifiers.map(m=>({...m,factor:1+.05*lv}));}
+  if(name==="活法")d.modifiers=d.modifiers.map(m=>({...m,factor:1+.08*lv}));
+  if(name==="守護")d.chance=.1*lv;
+  if(name==="陣中見舞")d.selector={...d.selector,radius:Math.ceil(lv/2)};
+  return d;}).filter(k=>!trigger||k.trigger===trigger);
  function stat(u,name,context={}){
   let v=baseStats.has(name)?u[name]:["healing","receivedHealing","critDamage","statusTaken","damageTaken"].includes(name)?1:0;
   const pass=skills(u).filter(k=>k.modifiers&&condition(u,k.condition,context)).flatMap(k=>k.modifiers.filter(m=>m.stat===name&&condition(u,m.when,context)&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context)))).map(m=>({...m,skill:k.name})));

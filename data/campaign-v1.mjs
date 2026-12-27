@@ -6,10 +6,13 @@ export const ATTRIBUTE={火:"attack",地:"defense",風:"speed",水:"virtue",空:
 export const FACTIONS={takeda:"武田軍",uesugi:"上杉軍"};
 export const CAMPAIGN_NAME="川中島之戰";
 export const STARTER_CARDS=["1003","3027","3014","3002","3015"];
+export const STARTER_CHOICES=["3049","3027","3011"];
+export const HISTORICAL_STARTERS=["4030","4014","4015","4005","4064"];
 export const RESERVE_CARDS=["3046","2002"];
 export const CAMPAIGN_RULES={
  maxDays:5,maxStreak:10,maxOwned:400,maxTraining:20,initialCapacity:50,maxCapacity:80,capacityStep:5,capacityNP:100,
- growthScale:.045,growthFlat:.5,trainingCostBase:20,trainingCostStep:4,
+ growthScale:.045,growthFlat:.5,trainingCostBase:20,trainingCostStep:4,historicalGrowth:1,specialtyLimit:1,trainingMerit:1,battleRounds:10,survivorDecision:1,
+ specialDrawCost:300,transferNP:90,capacityMaterialNP:90,dismissNP:25,convertOrbRice:.4,convertOrbOther:.66,
  startRice:900,startNP:500,startOrbs:180,startTickets:1,harvestRice:450,harvestNP:60,harvestOrbs:35,dailyRecovery:100,restHpPerRice:20,
  riceScale:1,retreatRice:25,normalDrawCost:100,winNP:85,drawNP:40,lossNP:25,winOrbs:15,drawOrbs:8,lossOrbs:5,skillOrbBonus:2,
  winMerit:4,drawMerit:2,lossMerit:1,winScore:20,drawScore:6,lossScore:2,streakScore:2,
