@@ -41,3 +41,5 @@
  .battle-unit-info{width:100%;text-align:center}.battle-unit-info b{font-size:10px}.battle-unit-info small{font-size:9px}
 }
 @media(prefers-reduced-motion:reduce){.battle-unit-card{transition:none}}
+
+.experimentPanel{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.experimentPanel h3{color:var(--gold)}.experimentPanel details{margin:10px 0}.experimentPanel #experimentDetails{overflow-wrap:anywhere}

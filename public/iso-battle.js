@@ -86,9 +86,9 @@ function fxMarkup(ev,state,layout,dur){
  else if(ev.kind==="miss")label="迴避";
  else if(ev.kind==="intercept")label="護衛";
  else if(ev.kind==="ko"){label="退場";color="#edb5a2";}
- else if(ev.kind==="skill"||ev.kind==="reaction")label=ev.skill??"";
+ else if(ev.kind==="skill"||ev.kind==="ultimate"||ev.kind==="reaction")label=ev.skill??"";
  else if(ev.kind==="buff")label="強化";else if(ev.kind==="debuff")label="弱化";else if(ev.kind==="status")label="異常";else if(ev.kind==="dispel")label="解除";
- if(point&&label)s+='<g transform="translate('+point.x+' '+(point.y-47)+')"><text y="-21" text-anchor="middle" font-size="'+(ev.kind==="skill"?15:18)+'" font-weight="900" fill="'+color+'" stroke="#382d26" stroke-width="3.5" paint-order="stroke" opacity="1">'+esc(label)+scalar("y","-21;-47",dur)+scalar("opacity","0;1;1;0",dur)+'</text></g>';
+ if(point&&label)s+='<g transform="translate('+point.x+' '+(point.y-47)+')"><text y="-21" text-anchor="middle" font-size="'+(["skill","ultimate"].includes(ev.kind)?15:18)+'" font-weight="900" fill="'+color+'" stroke="#382d26" stroke-width="3.5" paint-order="stroke" opacity="1">'+esc(label)+scalar("y","-21;-47",dur)+scalar("opacity","0;1;1;0",dur)+'</text></g>';
  return s;
 }
 export function isoBattleMarkup(state,board,event=null,{duration=0,weather="clear",previous=null}={}){

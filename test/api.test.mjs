@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {spawn,execFileSync} from "node:child_process";
 import {once} from "node:events";
+import {runExperiment} from "../src/experiments-v1.mjs";
 import {createCampaign,campaignStep} from "../src/campaign-v1.mjs";
 import {runBattle as simulate,runBatch as batch} from "../src/dispatch.mjs";
 test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>{
@@ -11,7 +12,7 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const base="http://127.0.0.1:18765";
  const get=async(path)=>{const response=await fetch(base+path);assert.equal(response.status,200);return response;};
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
- const campaignCatalog=await (await get("/api/campaign/catalog")).json();assert.equal(campaignCatalog.lanes.length,3);
+ const campaignCatalog=await (await get("/api/campaign/catalog")).json();assert.equal(campaignCatalog.lanes.length,3);assert.equal(Object.keys(campaignCatalog.ultimates).length,6);assert.equal(Object.keys(campaignCatalog.village.facilities).length,12);
  const state=await (await post("/api/campaign/new",{seed:42})).json();assert.deepEqual(state,createCampaign({seed:42}));
  const action={type:"join",faction:"takeda"};const advanced=await (await post("/api/campaign/action",{state,action})).json();assert.deepEqual(advanced,campaignStep(state,action,{trace:false}));
  assert.equal((await post("/api/campaign/action",{state,action:{type:"battle"}})).status,400);
@@ -25,5 +26,10 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const many=await (await post("/api/batch",{scenario,seed:1,count:20})).json();assert.deepEqual(many,batch(scenario,{seed:1,count:20}));
  assert.equal((await post("/api/battle",{scenario,seed:-1})).status,400);
  assert.equal((await post("/api/batch",{scenario,count:10001})).status,400);
+ const changed=structuredClone(scenario);changed.rules.normalDamageMultiplier=1.2;
+ const experiment={variants:[{label:"A",scenario},{label:"B",scenario:changed}],seed:9,count:6};
+ const e=await (await post("/api/experiment",experiment)).json();assert.deepEqual(e,runExperiment(experiment));
+ assert.equal((await post("/api/experiment",{...experiment,count:3001})).status,400);
+ const developed=await (await post("/api/campaign/action",{state,action:{type:"craftUltimate",name:"醫心方",count:2}})).json();assert.equal(developed.state.ultimateStock.醫心方,2);
  for(const p of ["/","/app.js","/style.css"])assert.ok((await (await get(p)).text()).length>100);
 });

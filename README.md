@@ -1,4 +1,4 @@
-# TrustCat v0.5 — 戰國貓武將
+# TrustCat v0.9 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
 ## 網頁遊玩入口
@@ -11,6 +11,11 @@
 - 進階區可固定 seed、匯出配置/結果、編輯任意數值與批次測試（瀏覽器單次 1000 場上限）。
 如果 Android 檔案預覽器不執行 JavaScript，請下載並以支援本機 HTML 的桌面瀏覽器開啟。
 公開試玩由 [獨立部署 repo](https://github.com/drizztA007/TrustCat-playtest) 提供；僅部署靜態 HTML，不提供遠端 REST API。原始碼與測試維護在本 repo。
+
+## v0.9 完整單人體驗與研究入口
+
+先招募、修練及組隊，再參與貓合戰、收取資源、強化技能、開發里設施與奧義；在戰前偵察選擇不同風格對手。45° 斜視戰場重播，自由演武可改數值做同 Seed A/B、對手矩陣或純 headless。
+[五項擴充設計、數值來源、API 與限制](docs/expansion-v09.md)
 
 ## 開發與 API（Node.js 20+）
 無第三方套件。
@@ -32,6 +37,10 @@ node src/cli.mjs batch examples/player-estimates.json 1 1000 > result.json
 | GET | /api/scenario | 完整預設 v3 玩家推估初值 scenario |
 | POST | /api/battle | {scenario,seed,trace:true} |
 | POST | /api/batch | {scenario,seed,count:100} |
+| POST | /api/experiment | {variants:[{label,scenario},...],seed,count,mode} |
+| GET | /api/campaign/catalog | 養成、里設施、奧義、對手與成長資料 |
+| POST | /api/campaign/new | {seed,starter,rules} |
+| POST | /api/campaign/action | {state,action,trace} |
 
 API 預設只綁本機；勿直接公開無驗證的開發伺服器。HTTP 批次最多 10000 場、兩個運算工作、30 秒上限；大實驗建議 CLI 分批。請保存完整 scenario 及 seed，不依賴目前畫面狀態。批次 seed 為 seed+i，32-bit unsigned。結果含勝負、回合、行動、HP、傷害、治療、護衛、閃避、技能使用次數、狀態施加次數、解除次數及每場結果。trace 模式包含每個事件及當下棋盤狀態。
 

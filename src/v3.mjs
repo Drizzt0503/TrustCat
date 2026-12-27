@@ -1,3 +1,4 @@
+import {initUltimates,tryUltimate} from "./ultimates-v1.mjs";
 import {makeScenario as makeScenarioV2} from "./v2.mjs";
 import {CARDS_V3,MAPS_V3,RULES_V3} from "../data/catalog-v3.mjs";
 import {PLAYER_PROFILE,PROTOTYPE_PROFILE,PLAYER_RULES,SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
@@ -39,6 +40,7 @@ function turn(ctx,u){
  const home=ctx.captain(u.side);
  let positions=allPositions;
  if(guarding){const near=allPositions.filter(p=>distance(p,home)<=1);positions=near.length?near:allPositions.filter(p=>distance(p,home)<=distance(u,home));}
+ if(tryUltimate(ctx,u,positions))return;
  const active=ctx.skills(u,"turn").filter(k=>!ctx.hasStatus(u,"confused")||k.effects.some(e=>e.type==="heal"));
  // Plan then test activation. A selected-but-unreachable short-range skill never consumes a turn.
  const plans=active.map(k=>planAction(ctx,u,k,positions)).filter(Boolean).sort((a,b)=>(b.k.priority??10)-(a.k.priority??10)||b.score-a.score||stable(a.k.name,b.k.name));
@@ -48,7 +50,7 @@ function turn(ctx,u){
  if(!advance(ctx,u,allPositions,guarding))ctx.emit("wait",u,{reason:ctx.hasStatus(u,"confused")?"confused_no_target":"no_legal_target"});
 }
 function simulateValidated(s,seed,trace){
- const ctx=createCombatState(s,seed,trace),initial=trace?ctx.snap():undefined;
+ const ctx=createCombatState(s,seed,trace),initial=trace?ctx.snap():undefined;initUltimates(ctx);
  let winner=null,reason="round_limit";
  for(ctx.round=1;ctx.round<=ctx.r.maxRounds;ctx.round++){
   ctx.expire();
@@ -59,16 +61,17 @@ function simulateValidated(s,seed,trace){
  }
  if(reason==="round_limit"&&s.roundLimitResolution==="survivorCount"){const counts=[0,1].map(side=>ctx.units.filter(u=>u.side===side&&living(u)).length);if(counts[0]!==counts[1]){winner=counts[0]>counts[1]?0:1;reason="survivor_advantage";}}
  ctx.round=Math.min(ctx.round,ctx.r.maxRounds);ctx.emit("end",null,{winner,reason});
- return {engineVersion:s.balanceProfile===PLAYER_PROFILE?ENGINE_VERSION_V3:"0.3.0",...(s.balanceProfile?{balanceProfile:s.balanceProfile}:{}),seed,winner,reason,rounds:ctx.round,turns:ctx.turns,weather:s.weather,teams:s.teams.map((t,side)=>({name:t.name,survivors:ctx.units.filter(u=>u.side===side&&living(u)).length,remainingHp:ctx.units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:ctx.units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})),...(trace?{initial,events:ctx.events,board:ctx.b}:{})};
+ return {engineVersion:s.balanceProfile===PLAYER_PROFILE?ENGINE_VERSION_V3:"0.3.0",...(s.balanceProfile?{balanceProfile:s.balanceProfile}:{}),seed,winner,reason,rounds:ctx.round,turns:ctx.turns,weather:s.weather,...(ctx.ultimateSlots.length?{ultimateUses:ctx.ultimateUses}:{}),teams:s.teams.map((t,side)=>({name:t.name,survivors:ctx.units.filter(u=>u.side===side&&living(u)).length,remainingHp:ctx.units.filter(u=>u.side===side).reduce((sum,u)=>sum+u.hp,0)})),metrics:ctx.units.map(({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})=>({id,cardId,side,name,hp,maxHp,damage,healing,actions,moves,intercepts,misses,skillActivations,skillCounts,statusApplied,cleanses})),...(trace?{initial,events:ctx.events,board:ctx.b}:{})};
 }
 export function simulateV3(raw,{seed=1,trace=true}={}){numeric(seed,0,4294967295,"seed",true);ensure(typeof trace==="boolean","trace 無效");return simulateValidated(validateV3(raw),seed,trace);}
 export function batchV3(raw,{seed=1,count=100}={}){
  numeric(seed,0,4294967295,"seed",true);numeric(count,1,10000,"count",true);const s=validateV3(raw),wins=[0,0],outcomes=[];let draws=0,rounds=0;
- const fields=["damage","healing","intercepts","misses","skillActivations","statusApplied","cleanses"];
+ const fields=["damage","healing","actions","moves","intercepts","misses","skillActivations","statusApplied","cleanses"];const ultimateCounts=[{},{}];
  const totals=s.teams.flatMap((t,side)=>t.units.map(u=>({id:u.id,side,name:u.name,...Object.fromEntries(fields.map(f=>[f,0])),survives:0,skillCounts:{}})));
  for(let i=0;i<count;i++){
   const a=simulateValidated(s,(seed+i)>>>0,false);if(a.winner===null)draws++;else wins[a.winner]++;rounds+=a.rounds;outcomes.push({seed:a.seed,winner:a.winner,rounds:a.rounds,reason:a.reason});
+  for(const u of a.ultimateUses??[])ultimateCounts[u.side][u.name]=(ultimateCounts[u.side][u.name]??0)+1;
   a.metrics.forEach((m,j)=>{const t=totals[j];for(const f of fields)t[f]+=m[f];t.survives+=Number(m.hp>0);for(const [k,n] of Object.entries(m.skillCounts))t.skillCounts[k]=(t.skillCounts[k]??0)+n;});
  }
- return {engineVersion:s.balanceProfile===PLAYER_PROFILE?ENGINE_VERSION_V3:"0.3.0",...(s.balanceProfile?{balanceProfile:s.balanceProfile}:{}),seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
+ return {engineVersion:s.balanceProfile===PLAYER_PROFILE?ENGINE_VERSION_V3:"0.3.0",...(s.balanceProfile?{balanceProfile:s.balanceProfile}:{}),seed,count,wins,draws,winRates:wins.map(n=>n/count),drawRate:draws/count,meanRounds:rounds/count,ultimateCounts,units:totals.map(t=>({...t,meanDamage:t.damage/count,meanHealing:t.healing/count,survivalRate:t.survives/count})),outcomes};
 }

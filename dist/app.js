@@ -1,3 +1,4 @@
+import {runExperiment} from "../src/experiments-v1.mjs";
 import {isoBattleMarkup} from "./iso-battle.js";
 import {mountCampaignUI} from "./campaign-ui.js";
 import {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES} from "../data/cards.mjs";
@@ -6,6 +7,7 @@ import {SKILLS_V3 as LEGACY_SKILLS} from "../data/skills-v3.mjs";
 import {SKILLS_PLAYER as SKILLS,CATALOG_PLAYER as CATALOG_SUMMARY,BALANCE_SOURCES,SKILL_EVIDENCE,PLAYER_PROFILE,PROTOTYPE_PROFILE} from "../data/player-balance-v1.mjs";
 import {simulateV2,batchV2} from "../src/v2.mjs";
 import {makeScenarioV3 as makeScenario,simulateV3,batchV3} from "../src/v3.mjs";
+let experimentBaseline=null;
 const simulateBattle=(s,o)=>s.version===2?simulateV2(s,o):simulateV3(s,o),batchBattle=(s,o)=>s.version===2?batchV2(s,o):batchV3(s,o);
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
@@ -121,7 +123,7 @@ const labelEffect=n=>statusLabels[n]??n;
 function describe(e){
  if(!e)return "部隊就位。";
  const a=name(e.actor),t=name(e.target);
- switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return (t||a)+" 強化 "+(e.fields??[]).map(labelEffect).join("、");case"debuff":return t+" 弱化 "+(e.fields??[]).map(labelEffect).join("、");case"status":return t+" 陷入／進入【"+labelEffect(e.status)+"】";case"dispel":return t+" 解除 "+(e.removed??[]).map(labelEffect).join("、");case"expire":return a+" 的 "+(e.status?labelEffect(e.status):(e.fields??[]).map(labelEffect).join("、"))+" 到期";case"resist":return a+" 抵抗 "+labelEffect(e.status);case"reaction":return a+" 反應【"+e.skill+"】";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":if(e.reason==="survivor_advantage")return e.winner===0?"勝利！存活武將較多":"戰敗：敵方存活武將較多";return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
+ switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"ultimate":return a+" 與 "+name(e.linker)+" 發動五輪奧義【"+e.skill+"】";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return (t||a)+" 強化 "+(e.fields??[]).map(labelEffect).join("、");case"debuff":return t+" 弱化 "+(e.fields??[]).map(labelEffect).join("、");case"status":return t+" 陷入／進入【"+labelEffect(e.status)+"】";case"dispel":return t+" 解除 "+(e.removed??[]).map(labelEffect).join("、");case"expire":return a+" 的 "+(e.status?labelEffect(e.status):(e.fields??[]).map(labelEffect).join("、"))+" 到期";case"resist":return a+" 抵抗 "+labelEffect(e.status);case"reaction":return a+" 反應【"+e.skill+"】";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":if(e.reason==="survivor_advantage")return e.winner===0?"勝利！存活武將較多":"戰敗：敵方存活武將較多";return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
 }
 function flatBoard(state,board,active){
  const grid=$("board");grid.style.gridTemplateColumns="repeat("+board.width+",minmax(0,1fr))";grid.replaceChildren();
@@ -177,12 +179,34 @@ $("resetFilters").onclick=()=>{for(const id of ["filter","rarityFilter","element
 $("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay(false);};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay(false);};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay(false);};$("speed").onchange=()=>{if(timer){pause();play();}};
 $("viewIso").onclick=()=>{battleView="iso";if(result)renderReplay(false);};$("viewFlat").onclick=()=>{battleView="flat";if(result)renderReplay(false);};
 $("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
-$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchBattle(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
+$("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchBattle(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;renderBatchDetails(b,$("batchDetails"));$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
+
+function statsTable(headers,rows){const w=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of headers)h.append(elem("th","",n));t.append(h);for(const row of rows){const tr=elem("tr");for(const value of row)tr.append(elem("td","",String(value)));t.append(tr);}w.append(t);return w;}
+const fmt=n=>Number(n??0).toFixed(2);
+function renderBatchDetails(b,el){
+ el.replaceChildren(statsTable(["武將","平均傷害","平均治療","生存率","技能／場"],b.units.map(u=>[(u.side?"敵 ":"我 ")+u.name,fmt(u.meanDamage),fmt(u.meanHealing),pct(u.survivalRate),fmt(u.skillActivations/b.count)])));
+ for(const u of b.units){const skills=Object.entries(u.skillCounts).sort((a,b)=>b[1]-a[1]);if(skills.length)el.append(elem("p","",u.name+"："+skills.map(([k,n])=>k+" "+fmt(n/b.count)+"/場").join("、")));}
+}
+function capture(s){if(s.version!==3)throw new Error("實驗需要 v3 情境");experimentBaseline=JSON.parse(JSON.stringify(s));$("baselineStatus").textContent="A 組已保存："+s.teams[0].name+" vs "+s.teams[1].name;}
+$("captureBaseline").onclick=()=>{try{capture(JSON.parse($("scenario").value));}catch(e){$("baselineStatus").textContent=e.message;}};
+$("restoreBaseline").onclick=()=>{if(experimentBaseline)$("scenario").value=JSON.stringify(experimentBaseline,null,2);};
+function executeExperiment(mode){
+ if(busy)return;busy=true;$("compareExperiment").disabled=$("matrixExperiment").disabled=true;$("experimentResult").textContent="模擬中…";$("experimentDetails").replaceChildren();
+ setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("網頁版每組限 1–1000 場");
+ const a=experimentBaseline??JSON.parse($("scenario").value);if(mode==="compare"&&!experimentBaseline)throw new Error("先保存 A 組，再修改目前 JSON");
+ const variants=mode==="compare"?[{label:"A 基準",scenario:a},{label:"B 候選",scenario:JSON.parse($("scenario").value)}]:ENEMIES.map((enemy,i)=>{const sc=JSON.parse(JSON.stringify(a));const foe=makeScenario({enemy:i,map:"plain",weather:sc.weather}).teams[1];for(const u of foe.units)u.x=sc.board.width-1-(8-u.x);sc.teams[1]=foe;return {label:enemy.name,scenario:sc};});
+ const result=runExperiment({variants,seed:seed(),count,mode});lastResult=result;$("exportResult").disabled=false;$("experimentResult").textContent="完成 "+result.totalBattles+" 場 · Seed "+result.seed+" · 每組 "+count+" 場";
+ const details=$("experimentDetails");details.append(statsTable(["情境","我勝率","和局","勝率 95% 區間","平均回合","我方傷害","我方治療","勝率差"],result.variants.map(v=>[v.label,pct(v.winRates[0]),pct(v.drawRate),v.win95.map(pct).join("–"),fmt(v.meanRounds),fmt(v.sides[0].meanDamage),fmt(v.sides[0].meanHealing),v.paired?(v.paired.deltaWinRate>=0?"+":"")+(100*v.paired.deltaWinRate).toFixed(1)+" pp":"—"])));
+ for(const v of result.variants){const d=elem("details"),summary=elem("summary","",v.label+"・武將技能統計");d.append(summary);const inner=elem("div");renderBatchDetails({units:v.units,count},inner);d.append(inner);details.append(d);}
+ details.append(elem("p","","技能次數／場並非符合觸發條件時的機率。A/B 使用同一組 seed；差異不是原版公式的證明。"));
+ }catch(e){$("experimentResult").textContent=e.message;}finally{busy=false;$("compareExperiment").disabled=$("matrixExperiment").disabled=false;}},30);
+}
+$("compareExperiment").onclick=()=>executeExperiment("compare");$("matrixExperiment").onclick=()=>executeExperiment("matrix");
 $("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario.json");}catch(e){$("batchResult").textContent=e.message;}};
 $("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-result.json");};
 $("resetPosition").onclick=()=>{resetPositions();renderDeployment();syncJSON();say("站位已恢復陣形預設。");};
 $("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v5-record",JSON.stringify(record));}catch{}drawRecord();};
 renderSetup();
 
-const campaignUI=mountCampaignUI({replay:(s,r)=>showBattle(s,r,true),download});
+const campaignUI=mountCampaignUI({replay:(s,r)=>showBattle(s,r,true),download,research:s=>{switchMode("lab");$("scenario").value=JSON.stringify(s,null,2);capture(s);$("researchPanel").scrollIntoView({block:"start"});}});
 $("navCampaign").onclick=()=>switchMode("campaign");$("navGrowth").onclick=()=>switchMode("growth");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");

@@ -1,3 +1,6 @@
+import {ULTIMATES,ULTIMATE_RULES,ULTIMATE_SOURCES} from "../data/ultimates-v1.mjs";
+import {FACILITIES,VILLAGE_RULES} from "../data/village-v1.mjs";
+import {NPC_STYLES,NPC_TIER_RULES} from "../data/opponents-v1.mjs";
 import {GROWTH_SOURCES,MAX_STATS,AFFINITY,GROWTH_CURVE} from "../data/growth-v1.mjs";
 import {CAMPAIGN_RULES,LANES,FACTIONS,MERIT_RANKS,CAMPAIGN_SOURCES} from "../data/campaign-v1.mjs";
 import {createServer} from "node:http";
@@ -28,7 +31,7 @@ createServer(async(req,res)=>{
   try{
     const path=new URL(req.url,"http://localhost").pathname;
     if(req.method==="GET"){
-      if(path==="/api/campaign/catalog")return json(res,200,{rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:CAMPAIGN_SOURCES,growth:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}});
+      if(path==="/api/campaign/catalog")return json(res,200,{rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:CAMPAIGN_SOURCES,ultimates:ULTIMATES,ultimateRules:ULTIMATE_RULES,ultimateSources:ULTIMATE_SOURCES,village:{facilities:FACILITIES,rules:VILLAGE_RULES},opponents:{styles:NPC_STYLES,tiers:NPC_TIER_RULES},growth:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}});
       if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});
       if(path==="/api/scenario")return json(res,200,example);
       if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_SUMMARY,sources:SOURCES,cards:CARDS,skills:SKILLS,maps:MAPS,formations:FORMATIONS,enemies:ENEMIES,balance:{profiles:[PLAYER_PROFILE,PROTOTYPE_PROFILE],sources:BALANCE_SOURCES,skillEvidence:SKILL_EVIDENCE,ruleEvidence:RULE_EVIDENCE,defaultRules:PLAYER_RULES}});
@@ -37,14 +40,14 @@ createServer(async(req,res)=>{
       }
       return json(res,404,{error:"not found"});
     }
-    if(req.method!=="POST"||!["/api/battle","/api/batch","/api/campaign/new","/api/campaign/action"].includes(path))return json(res,404,{error:"not found"});
+    if(req.method!=="POST"||!["/api/battle","/api/batch","/api/experiment","/api/campaign/new","/api/campaign/action"].includes(path))return json(res,404,{error:"not found"});
     if(active>=2)return json(res,429,{error:"simulation busy; retry later"});
     let size=0;const chunks=[];
-    for await(const chunk of req){size+=chunk.length;if(size>256*1024){return json(res,413,{error:"request too large"});}chunks.push(chunk);}
+    for await(const chunk of req){size+=chunk.length;if(size>(path==="/api/experiment"?1024:256)*1024){return json(res,413,{error:"request too large"});}chunks.push(chunk);}
     const data=JSON.parse(Buffer.concat(chunks).toString("utf8"));
-    if(!data||typeof data!=="object"||Array.isArray(data)||(!path.startsWith("/api/campaign/")&&!data.scenario))throw new Error("request.scenario is required");
+    if(!data||typeof data!=="object"||Array.isArray(data)||(!path.startsWith("/api/campaign/")&&path!=="/api/experiment"&&!data.scenario))throw new Error("request.scenario is required");
     if(active>=2)return json(res,429,{error:"simulation busy; retry later"});
     active++;
-    try{const result=await compute(path==="/api/campaign/new"?"campaign-new":path==="/api/campaign/action"?"campaign-action":path==="/api/battle"?"battle":"batch",data);json(res,200,result);}finally{active--;}
+    try{const result=await compute(path==="/api/campaign/new"?"campaign-new":path==="/api/campaign/action"?"campaign-action":path==="/api/battle"?"battle":path==="/api/experiment"?"experiment":"batch",data);json(res,200,result);}finally{active--;}
   }catch(e){if(!res.headersSent)json(res,400,{error:e.message});else res.end();}
 }).listen(port,host,()=>console.log("TrustCat "+ENGINE_VERSION+" http://"+host+":"+port));

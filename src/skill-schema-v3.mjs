@@ -1,8 +1,9 @@
+import {ULTIMATES,ULTIMATE_RULES} from "../data/ultimates-v1.mjs";
 import {validate as validateV2} from "./v2.mjs";
 import {RULES_V3} from "../data/catalog-v3.mjs";
 import {PLAYER_PROFILE,PLAYER_RULES,SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
 import {SKILLS_V3} from "../data/skills-v3.mjs";
-export const STATS=["attack","defense","speed","virtue","strategy","move","healing","receivedHealing","statusChance","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance"];
+export const STATS=["attack","defense","speed","virtue","strategy","move","healing","receivedHealing","statusChance","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance","ultimateCharge"];
 export const STATUS_NAMES=["hidden","taunted","confused","charmed","guardVulnerable"];
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function ensure(ok,msg){if(!ok)throw new Error(msg);}
@@ -76,11 +77,14 @@ export function validateSkillV3(name,s){
 }
 export function validateV3(raw){
  ensure(raw&&raw.version===3,"需要 scenario version:3");const s=clone(raw);ensure(s.balanceProfile===undefined||s.balanceProfile===PLAYER_PROFILE,"未知 balanceProfile");const player=s.balanceProfile===PLAYER_PROFILE;
+ ensure(s.skillGrowthProfile===undefined||s.skillGrowthProfile==="growth-v1","技能成長方案無效");
  ensure(s.roundLimitResolution===undefined||["draw","survivorCount"].includes(s.roundLimitResolution),"勝負判定無效");
  ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
  const extra=s.board.tiles.filter(t=>["water","grass","rock"].includes(t.kind));
  const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>!["water","grass","rock"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
- const checked=validateV2(baseline);s.rules={...checked.rules,...RULES_V3,...(player?PLAYER_RULES:{}),...s.rules};
+ const checked=validateV2(baseline);
+ if(s.ultimateRules!==undefined){obj(s.ultimateRules,"ultimateRules");for(const [k,v] of Object.entries(s.ultimateRules)){ensure(Object.hasOwn(ULTIMATE_RULES,k),"未知奧義規則");numeric(v,k==="threshold"?1:0,k==="activationChance"?1:k==="linkRange"?20:1000,k);}}
+ for(const t of s.teams)if(t.ultimates!==undefined){ensure(Array.isArray(t.ultimates)&&t.ultimates.length<=3,"最多三種奧義");const used=new Set(),ids=t.units.map(u=>u.id);for(const a of t.ultimates){keys(a,["name","casterId","linkerId","linkBonus"],"ultimates");ensure(Object.hasOwn(ULTIMATES,a.name)&&!used.has(a.name)&&ids.includes(a.casterId)&&ids.includes(a.linkerId)&&a.casterId!==a.linkerId,"奧義配置無效");if(a.linkBonus!==undefined)numeric(a.linkBonus,0,100,"連攜加成");used.add(a.name);}}s.rules={...checked.rules,...RULES_V3,...(player?PLAYER_RULES:{}),...s.rules};
  if(player){for(const k of ["attackKnee","attackIntercept","healStrategyCap"])numeric(s.rules[k],0,1000,k);for(const k of ["attackLowSlope","attackHighSlope","defenseRatio","normalDamageMultiplier","attackTrainingFactor","defenseTrainingFactor","physicalSkillMin","physicalSkillFireMin","physicalSkillMax","rainSafeFactor"])numeric(s.rules[k],k==="defenseRatio"?.001:0,10,k);for(const k of ["initiativeCavalry","initiativeInfantry","initiativeRanged","initiativeWind","initiativeWater","initiativeVoid","initiativeFire","initiativeEarth"])numeric(s.rules[k],-1000,1000,k);numeric(s.rules.initiativeDivisor,1,100,"initiativeDivisor");numeric(s.rules.attackerTiePenalty,0,.99,"attackerTiePenalty");numeric(s.rules.defaultSkillWeight,-100,100,"defaultSkillWeight",true);numeric(s.rules.healTargetVirtueFactor,0,1,"healTargetVirtueFactor");numeric(s.rules.physicalSkillSlope,0,1,"physicalSkillSlope");ensure(s.rules.physicalSkillMin<=s.rules.physicalSkillMax&&s.rules.physicalSkillFireMin<=s.rules.physicalSkillMax,"skill multiplier bounds");}
  for(const k of ["strategyChanceFactor","windHitBonus","windCritBonus","voidSkillChanceBonus","waterHealChanceBonus","confusionAccuracyPenalty","actionMovePenalty","maxCritChance","coverHpThreshold"])numeric(s.rules[k],0,1,k);
  for(const k of ["skillStrategyDamageFactor","guardVulnerableMultiplier"])numeric(s.rules[k],0,10,k);
