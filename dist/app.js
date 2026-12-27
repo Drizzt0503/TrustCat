@@ -1,3 +1,4 @@
+import {isoBattleMarkup} from "./iso-battle.js";
 import {mountCampaignUI} from "./campaign-ui.js";
 import {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES} from "../data/cards.mjs";
 import {CARDS_V3 as CARDS,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
@@ -8,7 +9,7 @@ import {makeScenarioV3 as makeScenario,simulateV3,batchV3} from "../src/v3.mjs";
 const simulateBattle=(s,o)=>s.version===2?simulateV2(s,o):simulateV3(s,o),batchBattle=(s,o)=>s.version===2?batchV2(s,o):batchV3(s,o);
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
-let mode="campaign";
+let mode="campaign",battleView="iso";
 let team=[...DEFAULT_TEAM],captain=team[0],loadouts={},placements={},stationId=null,detailId=null,result=null,lastResult=null,battleScenario=null,index=0,timer=null,counted=false,busy=false,record={wins:0,losses:0,draws:0};
 try{const saved=JSON.parse(localStorage.getItem("trustcat-v5-record")??"null");if(saved)record=saved;}catch{}
 function drawRecord(){$("record").textContent="戰績 "+record.wins+"勝 "+record.losses+"敗 "+record.draws+"和";}drawRecord();
@@ -122,28 +123,41 @@ function describe(e){
  const a=name(e.actor),t=name(e.target);
  switch(e.kind){case"round":return "第 "+e.round+" 回合";case"move":return a+" 移動";case"skill":return a+" 發動【"+e.skill+"】";case"attack":return a+" → "+t+"　"+(e.critical?"暴擊！ ":"")+"-"+e.amount;case"magic":return a+" 術攻 "+t+"　-"+e.amount;case"heal":return a+" 治療 "+t+"　+"+e.amount;case"intercept":return a+" 替 "+t+" 擋下攻擊";case"buff":return (t||a)+" 強化 "+(e.fields??[]).map(labelEffect).join("、");case"debuff":return t+" 弱化 "+(e.fields??[]).map(labelEffect).join("、");case"status":return t+" 陷入／進入【"+labelEffect(e.status)+"】";case"dispel":return t+" 解除 "+(e.removed??[]).map(labelEffect).join("、");case"expire":return a+" 的 "+(e.status?labelEffect(e.status):(e.fields??[]).map(labelEffect).join("、"))+" 到期";case"resist":return a+" 抵抗 "+labelEffect(e.status);case"reaction":return a+" 反應【"+e.skill+"】";case"miss":return t+" 閃避了 "+a+" 的攻擊";case"ko":return a+" 退場！";case"wait":return a+" 等待";case"end":if(e.reason==="survivor_advantage")return e.winner===0?"勝利！存活武將較多":"戰敗：敵方存活武將較多";return e.winner===0?"勝利！敵方主將退場":e.winner===1?"戰敗！我方主將退場":"平手 · 回合上限";default:return e.kind;}
 }
-function board(state,board,active){
+function flatBoard(state,board,active){
  const grid=$("board");grid.style.gridTemplateColumns="repeat("+board.width+",minmax(0,1fr))";grid.replaceChildren();
  for(let y=0;y<board.height;y++)for(let x=0;x<board.width;x++){
   const at=state.filter(u=>u.x===x&&u.y===y),u=at.find(u=>u.hp>0)??at[0],kind=board.tiles.find(t=>t.x===x&&t.y===y)?.kind??"";
   const c=elem("div","cell "+kind+(u?.id===active?" active":""));if(u){const tk=elem("div","token "+(u.side?"red":"")+(u.hp?"":" dead"));tk.append(face(u),elem("b","",(u.captain?"♛":"")+u.name));const hp=elem("div","hp"),i=elem("i");i.style.width=(100*u.hp/u.maxHp)+"%";hp.append(i);tk.append(hp,elem("small","",u.hp+"/"+u.maxHp));const labels=[...Object.keys(u.statuses??{}).map(labelEffect),...(Array.isArray(u.buffs)?[...new Set(u.buffs.map(m=>labelEffect(m.stat)))]:[])];if(labels.length)tk.append(elem("small","effectBadge",labels.join("·")));c.append(tk);c.setAttribute("aria-label",u.name+" 兵力 "+u.hp+(labels.length?" "+labels.join("、"):""));}
   grid.append(c);
  }
- for(const [side,id] of [[0,"leftScore"],[1,"rightScore"]]){const us=state.filter(u=>u.side===side);$(id).textContent=(side===0?"我方":"敵方")+" "+us.filter(u=>u.hp>0).length+" 人 · "+us.reduce((n,u)=>n+u.hp,0)+"兵";}
 }
-function pause(){clearInterval(timer);timer=null;$("play").textContent="播放";}
-function play(){if(!result)return;if(index>=result.events.length)index=0;renderReplay();$("play").textContent="暫停";timer=setInterval(()=>{if(index>=result.events.length){pause();return;}index++;renderReplay();},Number($("speed").value));}
+function renderArmy(state,e){
+ for(const [side,id,panel] of [[0,"leftScore","leftArmy"],[1,"rightScore","rightArmy"]]){
+  const us=state.filter(u=>u.side===side),target=$(panel);$(id).textContent=(side===0?"我方":"敵方")+" "+us.filter(u=>u.hp>0).length+" 人 · "+us.reduce((n,u)=>n+u.hp,0)+"兵";
+  target.replaceChildren();for(const u of us){const item=elem("div","battle-unit-card"+(u.hp<=0?" fallen":"")+(u.id===e?.actor?" acting":"")+(u.id===e?.target?" targeted":""));
+   const portrait=face(u),detail=elem("div","battle-unit-info");detail.append(elem("b","", (u.captain?"★ ":"")+u.name));const hp=elem("div","battle-unit-hp"),fill=elem("i");fill.style.width=Math.max(0,Math.min(100,100*u.hp/u.maxHp))+"%";hp.append(fill);detail.append(hp,elem("small","",u.hp+"/"+u.maxHp));item.append(portrait,detail);target.append(item);
+  }
+ }
+}
+function replayBoard(state,e,previous,animate){
+ const grid=$("board");grid.className=battleView==="iso"?"iso-board":"board";if(battleView==="iso"){grid.style.gridTemplateColumns="";const reduced=typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+ grid.innerHTML=isoBattleMarkup(state,result.board,e,{duration:animate&&!reduced?Math.max(0,Number($("speed").value)*.88):0,weather:battleScenario?.weather??"clear",previous});}
+ else flatBoard(state,result.board,e?.actor);
+ renderArmy(state,e);$("viewIso").classList.toggle("primary",battleView==="iso");$("viewFlat").classList.toggle("primary",battleView==="flat");
+}
+function pause(){clearInterval(timer);timer=null;$("play").textContent="播放";$("board").querySelector?.("svg")?.pauseAnimations?.();}
+function play(){if(!result)return;if(index>=result.events.length){index=0;renderReplay(false);}else $("board").querySelector?.("svg")?.unpauseAnimations?.();$("play").textContent="暫停";timer=setInterval(()=>{if(index>=result.events.length){pause();return;}index++;renderReplay(true);},Number($("speed").value));}
 function table(rows){const wrap=elem("div","tableWrap"),t=elem("table"),h=elem("tr");for(const n of ["武將","兵力","傷害","治療","技能","護衛","狀態","解除"])h.append(elem("th","",n));t.append(h);for(const m of rows){const tr=elem("tr");for(const v of [m.name,m.hp+"/"+m.maxHp,m.damage,m.healing,m.skillActivations,m.intercepts,m.statusApplied??0,m.cleanses??0])tr.append(elem("td","",String(v)));t.append(tr);}wrap.append(t);return wrap;}
-function renderReplay(){
+function renderReplay(animate=true){
  const e=index?result.events[index-1]:null,final=index===result.events.length;
- board(e?e.state:result.initial,result.board,e?.actor);$("seek").value=index;$("round").textContent="回合 "+(e?.round??0)+" · "+index+"/"+result.events.length;$("event").textContent=describe(e);
+ const previous=index>1?result.events[index-2].state:result.initial;replayBoard(e?e.state:result.initial,e,previous,animate);$("seek").value=index;$("round").textContent="回合 "+(e?.round??0)+" · "+index+"/"+result.events.length;$("event").textContent=describe(e);
  $("battleSummary").hidden=!final;
  if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v5-record",JSON.stringify(record));}catch{}drawRecord();}}
  else $("battleTitle").textContent="交鋒中";
 }
 function showBattle(s,r,campaign=false){
  pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?"返回合戰":"重新布陣";$("exportResult").disabled=false;
- $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay();};$("log").append(n);}
+ $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay(false);};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
 }
@@ -160,7 +174,8 @@ $("searchCard").oninput=applyRosterFilter;
 $("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};
 $("rosterNext").onclick=()=>{rosterPage++;renderRoster();};
 $("resetFilters").onclick=()=>{for(const id of ["filter","rarityFilter","elementFilter","skillFilter"])$(id).value="all";$("sortCards").value="id";$("searchCard").value="";applyRosterFilter();};$("closeDetail").onclick=closeDetails;
-$("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay();};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay();};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay();};$("speed").onchange=()=>{if(timer){pause();play();}};
+$("back").onclick=goBack;$("rematch").onclick=()=>battle(battleScenario);$("play").onclick=()=>timer?pause():play();$("prev").onclick=()=>{pause();index=Math.max(0,index-1);renderReplay(false);};$("next").onclick=()=>{pause();index=Math.min(result.events.length,index+1);renderReplay();};$("skip").onclick=()=>{pause();index=result.events.length;renderReplay(false);};$("seek").oninput=()=>{pause();index=Number($("seek").value);renderReplay(false);};$("speed").onchange=()=>{if(timer){pause();play();}};
+$("viewIso").onclick=()=>{battleView="iso";if(result)renderReplay(false);};$("viewFlat").onclick=()=>{battleView="flat";if(result)renderReplay(false);};
 $("refresh").onclick=syncJSON;$("custom").onclick=()=>{try{battle(JSON.parse($("scenario").value));}catch(e){$("batchResult").textContent=e.message;}};
 $("batch").onclick=()=>{if(busy)return;busy=true;$("batch").disabled=true;$("batchResult").textContent="模擬中…";setTimeout(()=>{try{const count=Number($("count").value);if(!Number.isInteger(count)||count<1||count>1000)throw new Error("請輸入 1–1000 場");const b=batchBattle(JSON.parse($("scenario").value),{seed:seed(),count});lastResult=b;$("exportResult").disabled=false;$("batchResult").textContent="完成 "+b.count+" 場 · 我方勝 "+pct(b.winRates[0])+" · 敵方勝 "+pct(b.winRates[1])+" · 和局 "+pct(b.drawRate)+" · 平均 "+b.meanRounds.toFixed(1)+" 回合";}catch(e){$("batchResult").textContent=e.message;}finally{busy=false;$("batch").disabled=false;}},30);};
 $("exportScenario").onclick=()=>{try{download(JSON.parse($("scenario").value),"trustcat-scenario.json");}catch(e){$("batchResult").textContent=e.message;}};
