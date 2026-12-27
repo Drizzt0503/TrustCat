@@ -54,15 +54,16 @@ export function transferQuote(target,donor,name,mode){
  return {level:LEVEL_SKILLS.includes(name)?Math.max(level,current):1,chance:Math.min(.95,base*Math.pow(.8,level-1)*affinity*rankFactor*rarity)};
 }
 export function trainingCost(s,u,e,levels=1){return Array.from({length:levels},(_,i)=>Math.ceil((s.rules.trainingCostBase+(u.training[e]+i)*s.rules.trainingCostStep)*trainFactor(s,e))).reduce((a,b)=>a+b,0);}
-export function drawProbability(s,cardId,pool="normal",element=null){
- const c=cardById(cardId);ensure(c&&(!element||ELEMENTS.includes(element)),"抽卡條件無效");if(element&&c.element!==element)return 0;
- const odds=["ticket","special"].includes(pool)?s.rules.ticketOdds:s.rules.normalOdds,poolCards=CARDS_V3.filter(x=>!element||x.element===element);
- const n=poolCards.filter(x=>x.rarity===c.rarity).length,total=RARITIES.reduce((sum,r)=>sum+(poolCards.some(x=>x.rarity===r)?odds[r]:0),0);return n&&total?odds[c.rarity]/total/n:0;
+// Single game-earned gem pool: choose rarity first, then uniformly choose
+// among all cards within that rarity. No paid, targeted or alternate pool.
+export function drawProbability(s,cardId,pool="gem",element=null){
+ const c=cardById(cardId);ensure(c&&pool==="gem"&&element===null,"僅支援單一寶石卡池");
+ const n=CARDS_V3.filter(x=>x.rarity===c.rarity).length;
+ return n?s.rules.gemOdds[c.rarity]/n:0;
 }
 export function drawCards(s,pool,count,element=null){
- ensure(["normal","ticket","daily","special"].includes(pool)&&(!element||(["ticket","special"].includes(pool)&&ELEMENTS.includes(element))),"抽卡池無效");numeric(count,1,10,"抽卡數",true);ensure(s.owned.length+count<=s.rules.maxOwned,"武將欄已滿");
- if(pool==="daily"){ensure(count===1&&s.freeDrawDay!==s.worldDay,"今日已抽免費普通籤");s.freeDrawDay=s.worldDay;}
- else {const currency=pool==="ticket"?"tickets":"np",cost=count*(pool==="normal"?s.rules.normalDrawCost:pool==="special"?s.rules.specialDrawCost:1);ensure(s.wallet[currency]>=cost,"資源不足");s.wallet[currency]-=cost;}
- const odds=["ticket","special"].includes(pool)?s.rules.ticketOdds:s.rules.normalOdds,eligible=CARDS_V3.filter(c=>!element||c.element===element),tiers=RARITIES.filter(r=>eligible.some(c=>c.rarity===r)&&odds[r]>0),total=tiers.reduce((n,r)=>n+odds[r],0);ensure(total>0,"抽卡池沒有可抽取卡片");
- return Array.from({length:count},()=>{let x=nextRandom(s,"drawRngState")*total,rarity=tiers.at(-1);for(const k of tiers){x-=odds[k];if(x<0){rarity=k;break;}}const cards=eligible.filter(c=>c.rarity===rarity);return createOwned(s,cards[Math.floor(nextRandom(s,"drawRngState")*cards.length)].id);});
+ ensure(pool==="gem"&&element===null,"僅支援單一寶石卡池");numeric(count,1,10,"抽卡數",true);ensure(s.owned.length+count<=s.rules.maxOwned,"武將欄已滿");
+ const cost=count*s.rules.gemDrawCost;ensure(s.wallet.gems>=cost,"寶石不足");s.wallet.gems-=cost;
+ const odds=s.rules.gemOdds,tiers=RARITIES.filter(r=>odds[r]>0);
+ return Array.from({length:count},()=>{let x=nextRandom(s,"drawRngState"),rarity=tiers.at(-1);for(const k of tiers){x-=odds[k];if(x<0){rarity=k;break;}}const cards=CARDS_V3.filter(c=>c.rarity===rarity);return createOwned(s,cards[Math.floor(nextRandom(s,"drawRngState")*cards.length)].id);});
 }

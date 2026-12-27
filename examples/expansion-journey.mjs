@@ -4,7 +4,7 @@ import {cardById,trainingCost,skillLevel} from "../src/progression-v1.mjs";
 import {runExperiment} from "../src/experiments-v1.mjs";
 let state=createCampaign({seed:42}),log=[];
 const act=(type,p={})=>{const r=campaignStep(state,{type,...p},{trace:false});state=r.state;log.push(r.event);return r;};
-act("join",{faction:"takeda"});act("harvest");act("upgradeVillage",{id:"rice"});act("draw",{pool:"daily"});act("craftUltimate",{name:"醫心方",count:3});
+act("join",{faction:"takeda"});act("harvest");act("upgradeVillage",{id:"rice"});act("draw",{count:1});act("craftUltimate",{name:"醫心方",count:3});
 const healer=state.owned.find(u=>u.cardId==="4030"),captain=state.army.captain;
 act("train",{uid:healer.uid,element:"水"});act("equipUltimate",{name:"醫心方",caster:healer.uid,linker:captain});
 act("startSortie",{lane:"north"});const sc=campaignScenario(state);

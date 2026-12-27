@@ -17,8 +17,10 @@ test("new player original starter options and specialty training constraint",()=
  for(const starter of ["3049","3027","3011"]){const s=createCampaign({starter});assert.equal(s.owned.length,6);assert.equal(s.owned[0].cardId,starter);assert.equal(s.owned[0].training[cardById(starter).element],0);}
  let s=createCampaign();assert.throws(()=>step(s,"train",{uid:"u1",element:"地"}));s=step(s,"train",{uid:"u1",element:"火",levels:4});s=step(s,"train",{uid:"u1",element:"地",levels:4});assert.equal(s.owned[0].merit,8);assert.throws(()=>step(s,"train",{uid:"u1",element:"地"}));
 });
-test("daily draw, focused tickets, probabilities normalize and resources/space can recover",()=>{
- let s=createCampaign({seed:42});s=step(s,"draw",{pool:"daily"});assert.equal(s.wallet.np,500);assert.throws(()=>step(s,"draw",{pool:"daily"}));s=step(s,"draw",{pool:"ticket",element:"水"});assert.equal(cardById(s.owned.at(-1).cardId).element,"水");for(const e of ["火","地","風","水","空"])assert.ok(Math.abs(CARDS_V3.reduce((n,c)=>n+drawProbability(s,c.id,"ticket",e),0)-1)<1e-9);
+test("single gem pool, probabilities normalize and all cards have positive probability; old pools rejected",()=>{
+ let s=createCampaign({seed:42});const before=structuredClone(s.wallet);s=step(s,"draw",{count:2});assert.equal(s.wallet.np,before.np);assert.equal(s.wallet.gems,before.gems-200);assert.deepEqual(s.wallet.orbs,before.orbs);
+ assert.throws(()=>step(s,"draw",{pool:"daily"}));assert.throws(()=>step(s,"draw",{pool:"ticket",element:"水"}));assert.throws(()=>step(s,"draw",{element:"水"}));
+ assert.ok(Math.abs(CARDS_V3.reduce((n,c)=>n+drawProbability(s,c.id),0)-1)<1e-9);for(const c of CARDS_V3)assert.ok(drawProbability(s,c.id)>0);
  const d=s.owned.at(-1);s=step(s,"dismiss",{uid:d.uid});assert.equal(s.wallet.np,525);assert.throws(()=>step(s,"dismiss",{uid:s.army.captain}));const rice=s.wallet.rice;s=step(s,"convert",{from:"火",to:"rice",amount:100});assert.equal(s.wallet.rice,rice+40);
 });
 test("round limit survivor count and legacy result unchanged",()=>{
@@ -28,7 +30,7 @@ test("round limit survivor count and legacy result unchanged",()=>{
  const state=step(step(createCampaign(),"join",{faction:"takeda"}),"startSortie",{lane:"north"});assert.equal(campaignScenario(state).rules.maxRounds,10);
 });
 test("v0.6 save migration retains cards and resources, old rule explicitly switchable",()=>{
- let s=createCampaign({starter:"tutorial"});const old=structuredClone(s);delete old.freeDrawDay;delete old.enhanceRngState;for(const k of ["historicalGrowth","specialtyLimit","trainingMerit","battleRounds","survivorDecision","specialDrawCost","transferNP","capacityMaterialNP","dismissNP","convertOrbRice","convertOrbOther"])delete old.rules[k];const valid=validateCampaign(old);assert.deepEqual(valid.owned,s.owned);assert.deepEqual(valid.wallet,s.wallet);assert.equal(valid.rules.battleRounds,10);
+ let s=createCampaign({starter:"tutorial"});const old=structuredClone(s);delete old.freeDrawDay;delete old.enhanceRngState;delete old.wallet.gems;old.wallet.tickets=2;old.rules.normalOdds={普:.68,珍:.29,稀:.027,極:.003,寶:0};for(const k of ["historicalGrowth","specialtyLimit","trainingMerit","battleRounds","survivorDecision","gemDrawCost","transferNP","capacityMaterialNP","dismissNP","convertOrbRice","convertOrbOther"])delete old.rules[k];const valid=validateCampaign(old);assert.deepEqual(valid.owned,s.owned);assert.equal(valid.wallet.gems,600);assert.equal(valid.wallet.np,s.wallet.np);assert.deepEqual(valid.wallet.orbs,s.wallet.orbs);assert.equal(valid.wallet.tickets,undefined);assert.deepEqual(validateCampaign(valid),valid);assert.equal(valid.rules.battleRounds,10);
 });
 test("skill transfer consumes non-active trainer, actual success and failure seeded; transferred skill goes into combat",()=>{
  let successes=0,failures=0;

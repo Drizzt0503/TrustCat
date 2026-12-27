@@ -12,12 +12,12 @@ export const RESERVE_CARDS=["3046","2002"];
 export const CAMPAIGN_RULES={
  maxDays:5,maxStreak:10,maxOwned:400,maxTraining:20,initialCapacity:50,maxCapacity:80,capacityStep:5,capacityNP:100,
  growthScale:.045,growthFlat:.5,trainingCostBase:20,trainingCostStep:4,historicalGrowth:1,specialtyLimit:1,trainingMerit:1,battleRounds:10,survivorDecision:1,
- skillGrowth:1,opponentStyles:1,specialDrawCost:300,transferNP:90,capacityMaterialNP:90,dismissNP:25,convertOrbRice:.4,convertOrbOther:.66,
- startRice:900,startNP:500,startOrbs:180,startTickets:1,harvestRice:450,harvestNP:60,harvestOrbs:35,dailyRecovery:100,restHpPerRice:20,
- riceScale:1,retreatRice:25,normalDrawCost:100,winNP:85,drawNP:40,lossNP:25,winOrbs:15,drawOrbs:8,lossOrbs:5,skillOrbBonus:2,
+ skillGrowth:1,opponentStyles:1,gemDrawCost:100,legacyTicketGems:300,transferNP:90,capacityMaterialNP:90,dismissNP:25,convertOrbRice:.4,convertOrbOther:.66,
+ startRice:900,startNP:500,startOrbs:180,startGems:1000,harvestGems:100,harvestRice:450,harvestNP:60,harvestOrbs:35,dailyRecovery:100,restHpPerRice:20,
+ riceScale:1,retreatRice:25,winGems:100,drawGems:60,lossGems:40,endWinGems:300,winNP:85,drawNP:40,lossNP:25,winOrbs:15,drawOrbs:8,lossOrbs:5,skillOrbBonus:2,
  winMerit:4,drawMerit:2,lossMerit:1,winScore:20,drawScore:6,lossScore:2,streakScore:2,
  allyMin:8,allyMax:22,rivalMin:10,rivalMax:23,frontLimit:3,dayRewardNP:45,endWinNP:250,endDrawNP:140,endLossNP:100,
- normalOdds:{普:.68,珍:.29,稀:.027,極:.003,寶:0},ticketOdds:{普:0,珍:.60,稀:.30,極:.07,寶:.03},
+ gemOdds:{普:.60,珍:.30,稀:.08,極:.015,寶:.005},
 };
 export const RARITIES=["普","珍","稀","極","寶"];
 // 2011 strategy-guide community transcription; food cost changed in later patches.
