@@ -1,0 +1,28 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import vm from "node:vm";
+// Lightweight DOM harness: exercises the exact standalone bundle without a browser dependency.
+class El{
+ constructor(tag="div"){this.tagName=tag;this.children=[];this.style={};this.classList={toggle(){}};this._text="";this._value="";this.hidden=false;}
+ append(...items){this.children.push(...items);if(this.tagName==="select"&&this._value===""&&items[0]?.tagName==="option")this.value=items[0].value;}
+ replaceChildren(...items){this.children=[];this.append(...items);}
+ get textContent(){return this._text+this.children.map(n=>n.textContent??"").join("");}
+ set textContent(x){this._text=String(x);this.children=[];}
+ set value(v){this._value=String(v);}get value(){return this._value;}
+ setAttribute(){} scrollIntoView(){} click(){this.onclick?.();}
+}
+const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
+test("built UI executes campaign, training, battle replay, day settlement, reload and old lab",{timeout:15000},()=>{
+ const html=readFileSync("dist/index.html","utf8"),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1],saved=new Map();
+ const newPage=()=>{const byId=new Map();for(const [,tag,id] of html.matchAll(/<(\w+)\b[^<>]*\bid="([^"]+)"[^<>]*>/g))byId.set(id,new El(tag));
+ for(const id of ["filter","rarityFilter","elementFilter","skillFilter"])byId.get(id).value="all";byId.get("sortCards").value="id";byId.get("balanceProfile").value="player-estimates-v1";byId.get("weather").value="clear";byId.get("speed").value="220";
+ const ctx={document:{getElementById:id=>byId.get(id),createElement:t=>new El(t)},localStorage:{getItem:k=>saved.get(k)??null,setItem:(k,v)=>saved.set(k,v)},setInterval:()=>1,clearInterval(){},setTimeout,confirm:()=>true,prompt:()=>null,console};vm.runInNewContext(script,ctx);return byId;};
+ let p=newPage();
+ const tap=(parent,label)=>{const b=find(p.get(parent),n=>n.tagName==="button"&&n.textContent===label);assert.ok(b,label);assert.ok(!b.disabled,label);b.click();};
+ const state=()=>JSON.parse(saved.get("trustcat-campaign-v1"));
+ tap("campaignPane","加入武田軍");tap("campaignPane","收成");p.get("navGrowth").click();tap("growthPane","抽 1 張");assert.equal(state().owned.length,8);const old=state().owned[0].training.火;
+ const train=find(p.get("growthPane"),n=>n.tagName==="button"&&/^修練 \+1/.test(n.textContent)&&!n.disabled);assert.ok(train);train.click();assert.equal(state().owned[0].training.火,old+1);
+ p.get("navCampaign").click();tap("campaignPane","前往此路");tap("campaignPane","下一戰・觀看");const after=state();assert.equal(after.stats.wins+after.stats.losses+after.stats.draws,1);p.get("skip").click();assert.deepEqual(state(),after);p.get("back").click();if(state().sortie)tap("campaignPane","撤退回營");tap("campaignPane","結算今日・進入下一日");assert.equal(state().worldDay,2);p=newPage();assert.match(p.get("campaignPane").textContent,/第 2 \/ 5 日/);
+ p.get("navLab").click();p.get("fight").click();p.get("skip").click();assert.ok(["大勝！","戰敗","和局"].includes(p.get("battleTitle").textContent));
+});

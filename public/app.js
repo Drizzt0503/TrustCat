@@ -1,3 +1,4 @@
+import {mountCampaignUI} from "./campaign-ui.js";
 import {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES} from "../data/cards.mjs";
 import {CARDS_V3 as CARDS,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
 import {SKILLS_V3 as LEGACY_SKILLS} from "../data/skills-v3.mjs";
@@ -7,6 +8,7 @@ import {makeScenarioV3 as makeScenario,simulateV3,batchV3} from "../src/v3.mjs";
 const simulateBattle=(s,o)=>s.version===2?simulateV2(s,o):simulateV3(s,o),batchBattle=(s,o)=>s.version===2?batchV2(s,o):batchV3(s,o);
 const $=id=>document.getElementById(id),elem=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;};
 const lookup=id=>CARDS.find(c=>c.id===id),costOf=ids=>ids.reduce((n,id)=>n+lookup(id).cost,0);
+let mode="campaign";
 let team=[...DEFAULT_TEAM],captain=team[0],loadouts={},placements={},stationId=null,detailId=null,result=null,lastResult=null,battleScenario=null,index=0,timer=null,counted=false,busy=false,record={wins:0,losses:0,draws:0};
 try{const saved=JSON.parse(localStorage.getItem("trustcat-v5-record")??"null");if(saved)record=saved;}catch{}
 function drawRecord(){$("record").textContent="戰績 "+record.wins+"勝 "+record.losses+"敗 "+record.draws+"和";}drawRecord();
@@ -139,13 +141,16 @@ function renderReplay(){
  if(final){pause();$("battleTitle").textContent=result.winner===0?"大勝！":result.winner===1?"戰敗":"和局";$("summary").replaceChildren(table(result.metrics));if(!counted){counted=true;record[result.winner===0?"wins":result.winner===1?"losses":"draws"]++;try{localStorage.setItem("trustcat-v5-record",JSON.stringify(record));}catch{}drawRecord();}}
  else $("battleTitle").textContent="交鋒中";
 }
-function battle(s){
- pause();try{const v=seed();result=simulateBattle(s,{seed:v,trace:true});battleScenario=s;lastResult=result;counted=false;index=0;$("exportResult").disabled=false;
+function showBattle(s,r,campaign=false){
+ pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?"返回合戰":"重新布陣";$("exportResult").disabled=false;
  $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay();};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
 }
-function goBack(){pause();$("battle").hidden=true;$("setup").hidden=false;$("rosterPanel").hidden=false;renderSetup();$("setup").scrollIntoView({block:"start"});}
+function battle(s){try{showBattle(s,simulateBattle(s,{seed:seed(),trace:true}));}catch(e){say(e.message,true);}}
+function goBack(){switchMode(mode);}
+function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id of ["setup","rosterPanel","researchPanel"])$(id).hidden=next!=="lab";closeDetails();$("campaignHud").hidden=next==="lab";$("campaignPane").hidden=next!=="campaign";$("growthPane").hidden=next!=="growth";for(const [id,m] of [["navCampaign","campaign"],["navGrowth","growth"],["navLab","lab"]])$(id).classList.toggle("primary",m===next);if(next==="lab")renderSetup();else campaignUI.render();}
+
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
@@ -163,3 +168,6 @@ $("exportResult").onclick=()=>{if(lastResult)download(lastResult,"trustcat-resul
 $("resetPosition").onclick=()=>{resetPositions();renderDeployment();syncJSON();say("站位已恢復陣形預設。");};
 $("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.setItem("trustcat-v5-record",JSON.stringify(record));}catch{}drawRecord();};
 renderSetup();
+
+const campaignUI=mountCampaignUI({replay:(s,r)=>showBattle(s,r,true),download});
+$("navCampaign").onclick=()=>switchMode("campaign");$("navGrowth").onclick=()=>switchMode("growth");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");

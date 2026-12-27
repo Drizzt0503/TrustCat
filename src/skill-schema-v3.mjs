@@ -89,7 +89,7 @@ export function validateV3(raw){
  s.skillDefinitions={...clone(player?SKILLS_PLAYER:SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
  for(const [name,k] of Object.entries(s.skillDefinitions))validateSkillV3(name,k);
  for(let i=0;i<s.teams.length;i++)for(let j=0;j<s.teams[i].units.length;j++){
-  const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;
+  const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;if(u.initialHp!==undefined)numeric(u.initialHp,1,u.maxHp,"initialHp",true);
   ensure(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(s.skillDefinitions,n)&&s.skillDefinitions[n].trigger!=="pending"),"只能配置 0–3 個不同可執行技能");
   if(u.job!==undefined)ensure(typeof u.job==="string","job 無效");
   if(extra.some(t=>t.kind==="water"&&t.x===u.x&&t.y===u.y))ensure(u.skills.some(n=>s.skillDefinitions[n].modifiers?.some(m=>m.stat==="waterWalk"&&m.add>0&&!m.when)),"起點在水域但沒有水上移動能力");

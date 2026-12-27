@@ -1,0 +1,85 @@
+import {CAMPAIGN_VERSION,ELEMENTS,FACTIONS,STARTER_CARDS,RESERVE_CARDS,CAMPAIGN_RULES,LANES,RARITIES} from "../data/campaign-v1.mjs";
+import {FORMATIONS} from "../data/cards.mjs";
+import {makeScenarioV3,simulateV3} from "./v3.mjs";
+import {ensure,numeric,clone} from "./skill-schema-v3.mjs";
+import {cardById,emptyElements,sumTraining,meritRank,nextRandom,ownedById,unlocked,createOwned,effectiveStats,trainingCost,drawCards} from "./progression-v1.mjs";
+const checkInt=(n,min,max,label)=>numeric(n,min,max,label,true);
+const freshCampaign=number=>({number,faction:null,day:1,status:"open",lanes:LANES.map(l=>({id:l.id,progress:0,today:0,mine:0,allied:0,enemy:0})),points:0});
+function checkedRules(raw={}){
+ ensure(raw&&typeof raw==="object"&&!Array.isArray(raw),"規則無效");const r=clone(CAMPAIGN_RULES);
+ for(const [k,v] of Object.entries(raw)){
+  ensure(Object.hasOwn(r,k),"未知規則 "+k);
+  if(k.endsWith("Odds")){ensure(v&&Object.keys(v).length===5,"機率欄位無效");for(const e of RARITIES)numeric(v[e],0,1,k+e);ensure(Math.abs(RARITIES.reduce((a,e)=>a+v[e],0)-1)<1e-8,"機率總和必須為 1");}
+  else numeric(v,["maxDays","maxStreak","maxOwned","maxTraining","initialCapacity","maxCapacity","capacityStep","restHpPerRice","normalDrawCost","frontLimit"].includes(k)?1:0,["maxDays","maxStreak"].includes(k)?10:k==="maxOwned"?400:k==="maxTraining"?20:["initialCapacity","maxCapacity"].includes(k)?80:["growthScale","growthFlat","riceScale"].includes(k)?10:100000,k,!["growthScale","growthFlat","riceScale"].includes(k));
+  r[k]=clone(v);
+ }
+ ensure(r.maxOwned>=7&&r.initialCapacity>=50&&r.maxCapacity>=r.initialCapacity&&r.maxTraining===20&&r.allyMin<=r.allyMax&&r.rivalMin<=r.rivalMax&&r.maxStreak<=10,"規則範圍不相容");return r;
+}
+export function createCampaign({seed=1,rules={}}={}){
+ checkInt(seed,0,4294967295,"seed");const r=checkedRules(rules),s={version:CAMPAIGN_VERSION,seed,rngState:seed,drawRngState:(seed^0x9e3779b9)>>>0,frontRngState:(seed^0x85ebca6b)>>>0,rules:r,nextUid:1,owned:[],wallet:{rice:r.startRice,np:r.startNP,tickets:r.startTickets,orbs:emptyElements(r.startOrbs)},worldDay:1,harvestDay:0,campaign:freshCampaign(1),sortie:null,army:{ids:[],captain:null,formation:"defense"},history:[],lastBattle:null,lastSortie:null,stats:{wins:0,losses:0,draws:0}};
+ s.army.ids=STARTER_CARDS.map(id=>createOwned(s,id,true).uid);s.army.captain=s.army.ids[0];RESERVE_CARDS.forEach(id=>createOwned(s,id));return s;
+}
+function validateArmy(s,a){
+ ensure(a&&Array.isArray(a.ids)&&a.ids.length>=1&&a.ids.length<=5&&a.ids.includes(a.captain)&&Object.hasOwn(FORMATIONS,a.formation),"隊伍無效");
+ const units=a.ids.map(id=>ownedById(s,id));ensure(new Set(units.map(u=>u.cardId)).size===units.length,"同卡不能同時出戰");ensure(units.reduce((n,u)=>n+cardById(u.cardId).cost,0)<=10,"Cost 不得超過 10");return units;
+}
+export function validateCampaign(s){
+ ensure(s&&s.version===CAMPAIGN_VERSION,"存檔版本無效");ensure(s.rules&&Object.keys(s.rules).length===Object.keys(CAMPAIGN_RULES).length,"缺少規則欄位");checkedRules(s.rules);checkInt(s.seed,0,4294967295,"seed");for(const k of ["rngState","drawRngState","frontRngState"])checkInt(s[k],0,4294967295,k);checkInt(s.nextUid,1,1000000000,"nextUid");checkInt(s.worldDay,1,1000000,"worldDay");checkInt(s.harvestDay,0,s.worldDay,"harvestDay");
+ ensure(Array.isArray(s.owned)&&s.owned.length>=1&&s.owned.length<=s.rules.maxOwned,"持有武將無效");const ids=new Set();
+ for(const u of s.owned){ensure(typeof u.uid==="string"&&/^u[1-9][0-9]*$/.test(u.uid)&&Number(u.uid.slice(1))<s.nextUid&&!ids.has(u.uid)&&cardById(u.cardId),"武將資料無效");ids.add(u.uid);checkInt(u.capacity,s.rules.initialCapacity,s.rules.maxCapacity,"容量");for(const e of ELEMENTS)checkInt(u.training?.[e],0,s.rules.maxTraining,"修練");ensure(sumTraining(u)<=u.capacity,"修練超過容量");checkInt(u.hp,0,1000,"兵力");checkInt(u.merit,0,255,"功勳");ensure(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>unlocked(u).includes(n)),"技能未習得");}
+ for(const k of ["rice","np","tickets"])checkInt(s.wallet?.[k],0,1e9,k);for(const e of ELEMENTS)checkInt(s.wallet?.orbs?.[e],0,1e9,e);validateArmy(s,s.army);
+ const c=s.campaign;ensure(c&&(c.faction===null||Object.hasOwn(FACTIONS,c.faction))&&["open","won","lost","draw"].includes(c.status),"合戰狀態無效");checkInt(c.number,1,1000000,"合戰編號");checkInt(c.day,1,s.rules.maxDays,"日期");checkInt(c.points,0,1e9,"戰功");ensure(Array.isArray(c.lanes)&&c.lanes.length===LANES.length,"戰線無效");for(let i=0;i<LANES.length;i++){const l=c.lanes[i];ensure(l.id===LANES[i].id,"戰線順序無效");checkInt(l.progress,-s.rules.frontLimit,s.rules.frontLimit,"戰線");for(const k of ["today","mine","allied","enemy"])checkInt(l[k],0,1e9,k);}
+ if(s.sortie){const t=s.sortie;ensure(c.faction&&c.status==="open"&&LANES.some(l=>l.id===t.lane),"出征無效");validateArmy(s,t);ensure(JSON.stringify(t.ids)===JSON.stringify(s.army.ids)&&t.captain===s.army.captain&&t.formation===s.army.formation,"出征隊伍已變更");checkInt(t.wins,0,s.rules.maxStreak-1,"連勝");checkInt(t.seed,0,4294967295,"戰鬥 seed");}
+ ensure(Array.isArray(s.history)&&s.history.length<=40&&s.history.every(h=>typeof h==="string"&&h.length<=500),"歷史紀錄無效");for(const k of ["wins","losses","draws"])checkInt(s.stats?.[k],0,1e9,k);
+ return s;
+}
+export function sortieRice(s,army=s.army){const us=validateArmy(s,army);return Math.ceil(us.reduce((n,u)=>n+meritRank(u.merit)[3],0)/us.length*s.rules.riceScale);}
+function requireIdle(s){ensure(!s.sortie,"出征中不能變更隊伍或養成");}
+function stopSortie(s,reason){s.lastSortie={lane:s.sortie.lane,wins:s.sortie.wins,reason};s.sortie=null;}
+function laneOf(s,id){const l=s.campaign.lanes.find(l=>l.id===id);ensure(l,"戰線不存在");return l;}
+export function campaignScenario(s){
+ ensure(s.sortie,"尚未出征");const t=s.sortie,l=LANES.find(l=>l.id===t.lane),us=validateArmy(s,t),ids=us.map(u=>u.cardId),captain=ownedById(s,t.captain).cardId;
+ const scenario=makeScenarioV3({team:ids,captain,formation:t.formation,map:l.map,weather:l.weather,loadouts:Object.fromEntries(us.map(u=>[u.cardId,u.skills]))});
+ scenario.teams[0].name=FACTIONS[s.campaign.faction]+"・我方";
+ for(const u of scenario.teams[0].units){const own=us.find(c=>c.cardId===u.cardId);Object.assign(u,effectiveStats(own,s.rules));u.initialHp=own.hp;}
+ const tier=Math.min(2,Math.floor((s.campaign.day-1)/2)+Math.floor(t.wins/3)),opponent=l.opponents[tier][t.seed%l.opponents[tier].length];
+ const foe=makeScenarioV3({team:opponent,captain:opponent[0],formation:"defense",map:l.map,weather:l.weather}).teams[0];
+ foe.name="敵方"+["先遣隊","本隊","精銳隊"][tier];for(const u of foe.units){u.id="b"+u.cardId;u.x=scenario.board.width-1-u.x;if(tier===0){u.initialHp=850;u.skills=u.skills.slice(0,1);}else if(tier===1)u.skills=u.skills.slice(0,2);}
+ scenario.teams[1]=foe;return scenario;
+}
+function battleOnce(s,trace){
+ ensure(s.sortie,"尚未出征");const t=s.sortie,cost=sortieRice(s,t),us=validateArmy(s,t);ensure(s.wallet.rice>=cost&&us.every(u=>u.hp>0),"糧食或兵力不足");const scenario=campaignScenario(s),seed=t.seed;
+ const result=simulateV3(scenario,{seed,trace});s.wallet.rice-=cost;const r=s.rules,outcome=result.winner===0?"win":result.winner===1?"loss":"draw";
+ s.stats[outcome==="win"?"wins":outcome==="loss"?"losses":"draws"]++;
+ const title=outcome==="win"?"勝利":outcome==="loss"?"戰敗":"和局",score=r[outcome+"Score"]+(outcome==="win"?t.wins*r.streakScore:0),l=laneOf(s,t.lane);l.today+=score;l.mine+=score;s.campaign.points+=score;s.wallet.np+=r[outcome+"NP"];
+ for(const u of us){const m=result.metrics.find(m=>m.side===0&&m.cardId===u.cardId),rank=meritRank(u.merit);u.hp=Math.max(0,Math.min(1000,Math.round(u.hp-Math.max(0,u.hp-m.hp)*rank[4]+Math.max(0,m.hp-u.hp))));u.merit=Math.min(255,u.merit+r[outcome+"Merit"]);s.wallet.orbs[cardById(u.cardId).element]+=Math.round(r[outcome+"Orbs"]*rank[2])+r.skillOrbBonus*m.skillActivations;}
+ if(outcome==="win")t.wins++;
+ s.lastBattle={title,seed,lane:t.lane,rounds:result.rounds,winner:result.winner,score,cost,enemy:scenario.teams[1].name,sequence:s.stats.wins+s.stats.losses+s.stats.draws};
+ if(outcome!=="win"||t.wins>=r.maxStreak||us.some(u=>u.hp===0)||s.wallet.rice<sortieRice(s,t))stopSortie(s,outcome!=="win"?title:t.wins>=r.maxStreak?"連勝上限":"兵力／糧食不足");
+ else t.seed=Math.floor(nextRandom(s)*4294967296);
+ return {scenario,result,summary:s.lastBattle};
+}
+export function campaignStep(raw,action,{trace=true}={}){
+ validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
+ switch(action.type){
+ case "join":ensure(c.status==="open"&&!c.faction&&Object.hasOwn(FACTIONS,action.faction),"本合戰已選邊或已結束");c.faction=action.faction;event="加入"+FACTIONS[c.faction];break;
+ case "setArmy":requireIdle(s);{const a={ids:action.ids,captain:action.captain,formation:action.formation};validateArmy(s,a);s.army=clone(a);event="已更新出戰隊伍";}break;
+ case "harvest":requireIdle(s);ensure(s.harvestDay!==s.worldDay,"今天已收成");s.harvestDay=s.worldDay;s.wallet.rice+=r.harvestRice;s.wallet.np+=r.harvestNP;for(const e of ELEMENTS)s.wallet.orbs[e]+=r.harvestOrbs;event="收成：糧 "+r.harvestRice+"、NP "+r.harvestNP+"、各五輪 "+r.harvestOrbs;break;
+ case "draw":requireIdle(s);drawn=drawCards(s,action.pool??"normal",action.count??1);event="招募："+drawn.map(u=>cardById(u.cardId).name+"("+cardById(u.cardId).rarity+")").join("、");break;
+ case "train":requireIdle(s);{const u=ownedById(s,action.uid),e=action.element,n=action.levels??1;ensure(ELEMENTS.includes(e),"五輪無效");checkInt(n,1,20,"修練次數");ensure(u.training[e]+n<=r.maxTraining&&sumTraining(u)+n<=u.capacity,"已達修練上限");const cost=trainingCost(s,u,e,n);ensure(s.wallet.orbs[e]>=cost,"五輪玉不足");const before=unlocked(u);s.wallet.orbs[e]-=cost;u.training[e]+=n;const newly=unlocked(u).filter(n=>!before.includes(n));u.skills.push(...newly.slice(0,3-u.skills.length));event=cardById(u.cardId).name+" "+e+" Lv."+u.training[e]+(newly.length?"・習得 "+newly.join("、"):"");}break;
+ case "equip":requireIdle(s);{const u=ownedById(s,action.uid);ensure(Array.isArray(action.skills)&&action.skills.length<=3&&new Set(action.skills).size===action.skills.length&&action.skills.every(n=>unlocked(u).includes(n)),"最多三個已習得技能");u.skills=[...action.skills];event="已更新技能";}break;
+ case "expandCapacity":requireIdle(s);{const u=ownedById(s,action.uid),d=ownedById(s,action.duplicateUid);ensure(u!==d&&u.cardId===d.cardId&&!s.army.ids.includes(d.uid)&&sumTraining(d)===0&&d.merit===0&&d.capacity===r.initialCapacity,"材料須為同卡、未養成且未上陣");ensure(u.capacity<r.maxCapacity&&s.wallet.np>=r.capacityNP,"容量已滿或 NP 不足");s.wallet.np-=r.capacityNP;u.capacity=Math.min(r.maxCapacity,u.capacity+r.capacityStep);s.owned=s.owned.filter(x=>x.uid!==d.uid);event="修練容量擴充至 "+u.capacity;}break;
+ case "rest":requireIdle(s);{const us=action.uid?[ownedById(s,action.uid)]:validateArmy(s,s.army);const cost=Math.ceil(us.reduce((n,u)=>n+1000-u.hp,0)/r.restHpPerRice);ensure(s.wallet.rice>=cost,"糧食不足");s.wallet.rice-=cost;us.forEach(u=>u.hp=1000);event="修整完成，消耗糧 "+cost;}break;
+ case "startSortie":requireIdle(s);ensure(c.status==="open"&&c.faction,"先選擇參戰陣營");laneOf(s,action.lane);ensure(validateArmy(s,s.army).every(u=>u.hp>0)&&s.wallet.rice>=sortieRice(s),"兵力或糧食不足");s.sortie={...clone(s.army),lane:action.lane,wins:0,seed:Math.floor(nextRandom(s)*4294967296)};event="出征，準備交鋒";break;
+ case "battle":battle=battleOnce(s,trace);event=battle.summary.title+"・戰功 +"+battle.summary.score;break;
+ case "chain":{ensure(s.sortie,"尚未出征");let n=0;while(s.sortie&&n<r.maxStreak){battle=battleOnce(s,trace);n++;}event="連續出征 "+n+" 場，"+s.lastSortie?.reason;}break;
+ case "retreat":ensure(s.sortie,"尚未出征");s.wallet.rice=Math.max(0,s.wallet.rice-r.retreatRice);stopSortie(s,"撤退");event="撤退回營";break;
+ case "settleDay":requireIdle(s);ensure(c.status==="open"&&c.faction,"無進行中的合戰");{let played=false;for(const l of c.lanes){played||=l.today>0;const a=r.allyMin+Math.floor(nextRandom(s,"frontRngState")*(r.allyMax-r.allyMin+1))+l.today,b=r.rivalMin+Math.floor(nextRandom(s,"frontRngState")*(r.rivalMax-r.rivalMin+1));l.allied+=a;l.enemy+=b;l.progress=Math.max(-r.frontLimit,Math.min(r.frontLimit,l.progress+Math.sign(a-b)));l.today=0;}
+ const total=c.lanes.reduce((n,l)=>n+l.progress,0),advance=c.lanes.filter(l=>l.progress===r.frontLimit).length,fall=c.lanes.filter(l=>l.progress===-r.frontLimit).length;
+ if(played)s.wallet.np+=r.dayRewardNP;if(advance>=2)c.status="won";else if(fall>=2)c.status="lost";else if(c.day>=r.maxDays)c.status=total>0?"won":total<0?"lost":"draw";else c.day++;
+ s.worldDay++;s.owned.forEach(u=>u.hp=Math.min(1000,u.hp+r.dailyRecovery));if(c.status!=="open"&&c.points>0){s.wallet.np+=r[c.status==="won"?"endWinNP":c.status==="lost"?"endLossNP":"endDrawNP"];if(c.status==="won")s.wallet.tickets++;}event=c.status==="open"?"新的一日：第 "+c.day+" 日":"合戰結束："+({won:"勝利",lost:"戰敗",draw:"和局"}[c.status]);}break;
+ case "newCampaign":requireIdle(s);ensure(c.status!=="open","合戰尚未結束");s.campaign=freshCampaign(c.number+1);event="新一輪川中島之戰";break;
+ default:throw new Error("未知行動 "+action.type);
+ }
+ s.history=[event.slice(0,500),...s.history].slice(0,40);validateCampaign(s);return {state:s,event,...(battle?{battle}:{}),...(drawn?{drawn:clone(drawn)}:{})};
+}

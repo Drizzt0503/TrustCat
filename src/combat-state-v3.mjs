@@ -15,7 +15,7 @@ const addOf=m=>(m.add??0)*(m.layers??1);
 export const beneficial=m=>lowGood.has(m.stat)?(m.factor!==undefined?m.factor<1:m.add<0):(m.factor!==undefined?m.factor>1:m.add>0);
 export function createCombatState(s,seed,trace){
  const r=s.rules,b=s.board,player=s.balanceProfile===PLAYER_PROFILE,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
- const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.maxHp,modifiers:[],statuses:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{},statusApplied:0,cleanses:0})));
+ const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.initialHp??u.maxHp,modifiers:[],statuses:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{},statusApplied:0,cleanses:0})));
  const events=trace?[]:undefined;
  const state={s,r,b,player,units,events,random,round:0,turns:0};
  const snap=()=>units.map(({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,modifiers,statuses})=>({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs:clone(modifiers),statuses:clone(statuses)}));

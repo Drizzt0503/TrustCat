@@ -2,6 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {spawn,execFileSync} from "node:child_process";
 import {once} from "node:events";
+import {createCampaign,campaignStep} from "../src/campaign-v1.mjs";
 import {runBattle as simulate,runBatch as batch} from "../src/dispatch.mjs";
 test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>{
  const child=spawn(process.execPath,["src/server.mjs"],{env:{...process.env,PORT:"18765"},stdio:["ignore","pipe","pipe"]});
@@ -10,6 +11,11 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const base="http://127.0.0.1:18765";
  const get=async(path)=>{const response=await fetch(base+path);assert.equal(response.status,200);return response;};
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const campaignCatalog=await (await get("/api/campaign/catalog")).json();assert.equal(campaignCatalog.lanes.length,3);
+ const state=await (await post("/api/campaign/new",{seed:42})).json();assert.deepEqual(state,createCampaign({seed:42}));
+ const action={type:"join",faction:"takeda"};const advanced=await (await post("/api/campaign/action",{state,action})).json();assert.deepEqual(advanced,campaignStep(state,action,{trace:false}));
+ assert.equal((await post("/api/campaign/action",{state,action:{type:"battle"}})).status,400);
+ const campaignCli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","campaign-new","42"],{encoding:"utf8"}));assert.deepEqual(campaignCli,state);
  const health=await (await get("/api/health")).json();assert.equal(health.status,"ok");
  const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.5.0");assert.ok(catalog.sources.cards);
  const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(scenario.balanceProfile,"player-estimates-v1");assert.equal(catalog.balance.skillEvidence["智勇兼備"].find(x=>x.field==="modifiers").value[0].factor,1.3);assert.equal(catalog.catalog.skillsImplemented,111);
