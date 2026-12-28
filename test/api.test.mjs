@@ -15,6 +15,11 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const campaignCatalog=await (await get("/api/campaign/catalog")).json();assert.equal(campaignCatalog.lanes.length,3);assert.equal(campaignCatalog.rules.gemDrawCost,100);assert.equal(campaignCatalog.skillBookLimit,10);assert.equal(campaignCatalog.activeSkillLimit,3);assert.equal(campaignCatalog.rules.gemOdds.寶,.005);assert.equal(Object.keys(campaignCatalog.ultimates).length,6);assert.equal(Object.keys(campaignCatalog.village.facilities).length,12);
  const state=await (await post("/api/campaign/new",{seed:42})).json();assert.deepEqual(state,createCampaign({seed:42}));
+ const modes=await (await get("/api/modes/catalog")).json();assert.ok(modes.bandit&&modes.story);
+ const move={type:"banditTravel",daimyo:"takeda"};
+ const moved=await (await post("/api/modes/action",{state,action:move})).json();assert.deepEqual(moved,campaignStep(state,move,{trace:false}));
+ assert.equal((await post("/api/modes/action",{state,action:{type:"banditUnknown"}})).status,400);
+
  const draw=await (await post("/api/campaign/action",{state,action:{type:"draw",count:10}})).json();assert.equal(draw.state.wallet.gems,0);assert.equal(draw.drawn.length,10);assert.equal(draw.state.wallet.np,state.wallet.np);assert.equal((await post("/api/campaign/action",{state,action:{type:"draw",pool:"ticket"}})).status,400);
  const action={type:"join",faction:"takeda"};const advanced=await (await post("/api/campaign/action",{state,action})).json();assert.deepEqual(advanced,campaignStep(state,action,{trace:false}));
  assert.equal((await post("/api/campaign/action",{state,action:{type:"battle"}})).status,400);

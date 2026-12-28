@@ -1,3 +1,5 @@
+import {renderBandit} from "./bandit-ui.js";
+import {renderStory} from "./story-ui.js";
 import {FC2_FORMATIONS} from "../data/fc2-battle-v1.mjs";
 import {scoutOpponent} from "../src/opponents-v1.mjs";
 import {FACILITIES} from "../data/village-v1.mjs";
@@ -16,19 +18,33 @@ const box=(title,parent)=>{const e=node("div",undefined,"campaignCard");e.append
 const row=(parent,...items)=>{const e=node("div",undefined,"campaignRow");e.append(...items);parent.append(e);return e;};
 export function mountCampaignUI({replay,download,research}){
  const pane=document.getElementById("campaignPane"),growth=document.getElementById("growthPane"),wallet=document.getElementById("campaignWallet"),notice=document.getElementById("campaignNotice");
- const key="trustcat-campaign-v1";let s,selection="u1",last=null,message="",filter="",targetId="",donorId="",transferName="",starterId="3049",newCostScale=0.10,ultimateName="醫心方",casterId="",linkerId="";
+ const key="trustcat-campaign-v1";let activeMode="campaign",lastByMode={},s,selection="u1",last=null,message="",filter="",targetId="",donorId="",transferName="",starterId="3049",newCostScale=0.10,ultimateName="醫心方",casterId="",linkerId="";
  try{const raw=localStorage.getItem(key);s=raw?validateCampaign(JSON.parse(raw)):createCampaign({seed:Math.floor(Math.random()*4294967296)});}catch(e){s=createCampaign();message="舊存檔無法讀取，已開啟新局（"+e.message+"）。";}
  function save(){try{localStorage.setItem(key,JSON.stringify(s));}catch{message+="（瀏覽器無法儲存，請匯出存檔）";}}
- function act(a,animate=false){try{const z=campaignStep(s,a,{trace:animate});s=z.state;message=z.event;if(z.battle){last=animate?z.battle:null;}save();render();if(animate&&z.battle)replay(z.battle.scenario,z.battle.result);}catch(e){message=e.message;notice.textContent=message;}}
+ function act(a,animate=false){try{const z=campaignStep(s,a,{trace:animate});s=z.state;message=z.event;if(z.battle){lastByMode[activeMode]=animate?z.battle:null;}save();render();if(animate&&z.battle)replay(z.battle.scenario,z.battle.result);}catch(e){message=e.message;notice.textContent=message;}}
  const orbLabel=cost=>ELEMENTS.filter(e=>cost[e]).map(e=>e+" "+cost[e]).join("／")||"0 玉";
  const durationLabel=secs=>secs===null?"":secs>=3600?(secs/3600).toFixed(1)+" 小時":(secs/60).toFixed(1)+" 分鐘";
  const choice=(options,value,change)=>{const sel=node("select");for(const [id,text] of options){const o=node("option",text);o.value=id;sel.append(o);}sel.value=value;sel.onchange=()=>change(sel.value);return sel;};
- function newSave(starter){s=createCampaign({seed:Math.floor(Math.random()*4294967296),starter,rules:{trainingCostScale:newCostScale}});last=null;selection="u1";message="新遊戲開始";save();render();}
+ function newSave(starter){s=createCampaign({seed:Math.floor(Math.random()*4294967296),starter,rules:{trainingCostScale:newCostScale}});last=null;lastByMode={};selection="u1";message="新遊戲開始";save();render();}
  function cardLabel(u){const c=cardById(u.cardId);return c.rarity+"・"+c.name+"  Cost "+c.cost;}
- function render(){
+ function render(next=activeMode){
+  activeMode=next;last=lastByMode[activeMode]??null;
   const c=s.campaign,r=s.rules,locked=!!s.sortie;
   wallet.textContent="糧 "+s.wallet.rice+"　NP "+s.wallet.np+"　寶石 "+s.wallet.gems+"　"+ELEMENTS.map(e=>e+" "+s.wallet.orbs[e]).join("　");
   notice.textContent=message;
+  const modeViews={bandit:renderBandit,story:renderStory};
+  if(Object.hasOwn(modeViews,activeMode)){
+   const parent=document.getElementById(activeMode+"Pane");
+   parent.replaceChildren();
+   const common=box("軍團與資源 · 世界第 "+s.worldDay+" 日",parent);
+   common.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")));
+   row(common,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked));
+   if(locked){common.append(node("p","合戰出征中，先返回貓合戰完成或撤退。"));return;}
+   modeViews[activeMode]({s,parent,act,node,btn,box,row,choice,research,download});
+   if(last)row(common,btn("再次觀看最後一戰",()=>replay(last.scenario,last.result)));
+   return;
+  }
+
   pane.replaceChildren();growth.replaceChildren();
   const header=box(CAMPAIGN_NAME+" · 第 "+c.number+" 次合戰",pane);
   header.append(node("p","第 "+c.day+" / "+r.maxDays+" 日 ｜ "+(c.faction?FACTIONS[c.faction]:"未選陣營")+" ｜ 戰功 "+c.points+" ｜ "+s.stats.wins+" 勝 "+s.stats.losses+" 敗 "+s.stats.draws+" 和"));
@@ -89,7 +105,7 @@ export function mountCampaignUI({replay,download,research}){
   }
   row(train,btn("解僱武將（+"+r.dismissNP+" NP）",()=>{if(confirm("確定解僱？這張卡及其養成將消失。"))act({type:"dismiss",uid:u.uid});},locked||s.army.ids.includes(u.uid)));
   const savebox=box("存檔與研究",growth);savebox.append(choice([...STARTER_CHOICES.map(id=>[id,"開局："+cardById(id).name]),["tutorial","舊版練習隊"]],starterId,v=>{starterId=v;}));savebox.append(choice([["0.1","新局：單人加速玉耗（原版10%）"],["1","新局：原版修練耗玉100%"]],String(newCostScale),v=>{newCostScale=Number(v);}),node("p","存於這台瀏覽器；匯出 JSON 可用於 headless／API。"));
-  row(savebox,btn("匯出存檔",()=>download(s,"trustcat-campaign.json")),btn("匯入存檔",()=>{const v=prompt("貼上存檔 JSON");if(v===null)return;try{s=validateCampaign(JSON.parse(v));last=null;message="匯入成功";save();render();}catch(e){notice.textContent=e.message;}}),btn("開新存檔",()=>{if(confirm("確定重開？原有養成將清除，請先匯出。")){newSave(starterId);}}));
+  row(savebox,btn("匯出存檔",()=>download(s,"trustcat-campaign.json")),btn("匯入存檔",()=>{const v=prompt("貼上存檔 JSON");if(v===null)return;try{s=validateCampaign(JSON.parse(v));last=null;lastByMode={};message="匯入成功";save();render();}catch(e){notice.textContent=e.message;}}),btn("開新存檔",()=>{if(confirm("確定重開？原有養成將清除，請先匯出。")){newSave(starterId);}}));
  }
  render();return {render};
 }

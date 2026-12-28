@@ -30,4 +30,13 @@ test("built UI executes campaign, training, battle replay, day settlement, reloa
  p.get("matrixExperiment").click();await new Promise(r=>setTimeout(r,600));assert.match(p.get("experimentResult").textContent,/完成 12 場/);
  const prev=state(),u=prev.owned[0];u.learnedExtra={...u.learnedExtra,活法:1,守護:1,早合:1,治療:1};u.skillBook=[...new Set([...u.skillBook,"活法","守護","早合","治療"])];u.skills=["活法","守護","早合"];saved.set("trustcat-campaign-v1",JSON.stringify(prev));p=newPage();p.get("navGrowth").click();
  const active=find(p.get("growthPane"),n=>n.tagName==="select"&&n["aria-label"]==="Active 3");assert.ok(active);active.value="治療";active.onchange();assert.deepEqual(state().owned[0].skills,["活法","守護","治療"]);assert.ok(state().owned[0].skillBook.includes("早合"));assert.equal(state().wallet.np,prev.wallet.np);
+ // Old-format player save with ongoing campaign; new modes must start fresh
+ // and not rewrite the war. Replay goes back to the tab that launched it.
+ const legacy=state();delete legacy.modes;legacy.wallet.rice=2000;legacy.owned.forEach(u=>u.hp=1000);saved.set("trustcat-campaign-v1",JSON.stringify(legacy));p=newPage();
+ p.get("navBandit").click();assert.match(p.get("banditPane").textContent,/大名親密度/);tap("banditPane","出陣討伐・觀看");assert.match(p.get("board").innerHTML,/class="iso-svg"/);p.get("skip").click();p.get("back").click();assert.equal(p.get("banditPane").hidden,false);
+ const afterBandit=state();assert.deepEqual(afterBandit.campaign,legacy.campaign);assert.deepEqual(afterBandit.stats,legacy.stats);assert.equal(afterBandit.modes.stats.wins+afterBandit.modes.stats.losses+afterBandit.modes.stats.draws,1);
+ p.get("navStory").click();assert.match(p.get("storyPane").textContent,/150 幕/);const launch=find(p.get("storyPane"),n=>n.tagName==="button"&&n.textContent.endsWith("・出征觀看"));assert.ok(launch&&!launch.disabled);launch.click();
+ p.get("skip").click();p.get("back").click();assert.equal(p.get("storyPane").hidden,false);assert.equal(state().modes.story.totalBattles,1);assert.deepEqual(state().campaign,legacy.campaign);
+ p=newPage();p.get("navStory").click();assert.match(p.get("storyPane").textContent,/1 次出征/);
+
 });

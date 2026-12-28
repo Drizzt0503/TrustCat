@@ -135,3 +135,11 @@ v0.2 的 13 個自動化測試通過（舊版核心、歷史卡資料、固定�
 ## 原版 FC2 資料復原備份（2026-12-28）
 
 另見 [FC2 台日版原始資料復原](docs/audits/fc2-recovery/README.md) 與 [v0.12 校正與證據](docs/fc2-restoration-v012.md)。本版已實作 FC2 恢復的武將五輪、技能取得等級、修練與相性、陣型、地形及合戰機制。使用者指定單一寶石卡池、永久10技／Active3不變。
+
+### v0.13：單人模式擴充第一階段
+
+- **討伐賊兵**：16 大名領地、7 階親密度、敵軍升階、專屬設施；[史料與推估](docs/bandit-v1.md)。
+- **貓戰記**：首期《喵閤立志傳》的 30 章 150 幕、失敗保留敵軍各自兵力、二周目減半、積分與一次性報酬；[史料與推估](docs/story-v1.md)。
+- 共用既有玩家隊伍及資源，其他玩法使用獨立存檔欄位和戰鬥 RNG，不改合戰核心與既有數值；原版未公開數值明確標記為可調初值。
+- HTTP：`GET /api/modes/catalog`、`POST /api/modes/action`，後者接受 `{state,action,trace:false}`（原 `/api/campaign/action` 也支援）。CLI：`node src/cli.mjs modes-catalog`、`node src/cli.mjs mode-step request.json`。
+- v0.12 原路徑回歸：`node examples/modes-regression.mjs /path/to/v0.12`（20 seeds、200 個完整狀態/回傳結果相等，排除新欄位 modes）。
