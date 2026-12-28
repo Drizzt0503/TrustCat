@@ -1,3 +1,5 @@
+import {renderSiege} from "./siege-ui.js";
+import {siegeActive} from "../src/siege-v1.mjs";
 import {mountCatalogUI} from "./catalog-ui.js";
 import {renderLeague} from "./league-ui.js";
 import {snapshotNamedSlot,DUEL_CATALOG} from "../src/duel-v1.mjs";
@@ -90,7 +92,7 @@ export function mountCampaignUI({replay,download,research}){
 
   }
   row(panel,btn("上一頁",()=>networkTask(()=>refreshOpponents(Math.max(0,offset-20))),onlineBusy||offset===0),btn("下一頁",()=>networkTask(()=>refreshOpponents(offset+20)),onlineBusy||opponents.length<20));
-  for(const entry of history.slice(0,10))row(panel,node("span",entry.created_at+"｜"+({practice:"練習",war:"貓合戰",league:"貓場所",national:"全國",named:"指名"}[entry.mode]??"練習")+"｜"+(entry.attacker_id===online.id?"進攻":"防守")+"｜"+(entry.winner===null?"和局":(entry.winner===0)===(entry.attacker_id===online.id)?"勝利":"戰敗")),btn("回放",()=>networkTask(async()=>{const b=await api("replay/"+entry.id);replay(b.scenario,b.result);}),onlineBusy));
+  for(const entry of history.slice(0,10))row(panel,node("span",entry.created_at+"｜"+({practice:"練習",war:"貓合戰",league:"貓場所",national:"全國",named:"指名",siege:"攻城戰"}[entry.mode]??"練習")+"｜"+(entry.attacker_id===online.id?"進攻":"防守")+"｜"+(entry.winner===null?"和局":(entry.winner===0)===(entry.attacker_id===online.id)?"勝利":"戰敗")),btn("回放",()=>networkTask(async()=>{const b=await api("replay/"+entry.id);replay(b.scenario,b.result);}),onlineBusy));
  }
  const orbLabel=cost=>ELEMENTS.filter(e=>cost[e]).map(e=>e+" "+cost[e]).join("／")||"0 玉";
  const durationLabel=secs=>secs===null?"":secs>=3600?(secs/3600).toFixed(1)+" 小時":(secs/60).toFixed(1)+" 分鐘";
@@ -102,14 +104,15 @@ export function mountCampaignUI({replay,download,research}){
   const c=s.campaign,r=s.rules,locked=!!s.sortie;
   wallet.textContent="糧 "+s.wallet.rice+"　NP "+s.wallet.np+"　寶石 "+s.wallet.gems+"　"+ELEMENTS.map(e=>e+" "+s.wallet.orbs[e]).join("　");
   notice.textContent=message;
+  if(siegeActive(s)&&!["siege","catalog"].includes(activeMode)){const dest=document.getElementById(activeMode+"Pane");if(dest){dest.replaceChildren();const panel=box("攻城戰進行中",dest);panel.append(node("p","請返回攻城戰，完成本陣或退出後才能進行其他養成／戰鬥。"));}return;}
   if(activeMode==="catalog"){catalogUI.render(s,document.getElementById("catalogPane"),online?"player:"+online.id:"local:"+s.seed);return;}
-  const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore};
+  const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore,siege:renderSiege};
   if(Object.hasOwn(modeViews,activeMode)){
    const parent=document.getElementById(activeMode+"Pane");
    parent.replaceChildren();
    const common=box("軍團與資源 · 世界第 "+s.worldDay+" 日",parent);
    common.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")));
-   row(common,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked));
+   row(common,btn("收成",()=>act({type:"harvest"}),locked||siegeActive(s)||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked||siegeActive(s)),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked||siegeActive(s)));
    if(locked){common.append(node("p","合戰出征中，先返回貓合戰完成或撤退。"));return;}
    if(activeMode==="duel")renderNetwork(parent);
    modeViews[activeMode]({s,parent,act,node,btn,box,row,choice,research,download,online:!!online,formal});
@@ -126,7 +129,7 @@ export function mountCampaignUI({replay,download,research}){
   if(c.status!=="open"){header.append(node("h3",({won:"合戰勝利！",lost:"合戰戰敗",draw:"合戰和局"})[c.status]));row(header,btn("下一輪合戰",()=>act({type:"newCampaign"})));}
   else if(c.faction){const lanes=node("div",undefined,"campaignLanes");for(const l of LANES){const v=c.lanes.find(x=>x.id===l.id),b=box(l.name,lanes);const scout=scoutOpponent(s,l.id,{wins:locked&&s.sortie.lane===l.id?s.sortie.wins:0,seed:locked&&s.sortie.lane===l.id?s.sortie.seed:((Math.imul(1664525,s.rngState)+1013904223)>>>0)});b.append(node("p",l.description+(r.historicalCampaign&&v.progress<0?"｜防守陣，勝利戰功、五輪玉加成":"")),node("p",online?"敵情：出征後鎖定快照或 NPC 候補":s.rules.opponentStyles?"敵情："+scout.style.label+" · "+scout.style.hint+"｜"+["先遣","本隊","精銳"][scout.tier]:"舊版敵軍"),node("p","戰線 "+(v.progress>0?"+":"")+v.progress+" / ±"+r.frontLimit+" ｜ 今日貢獻 "+v.today),node("p","累積友軍 "+v.allied+"／敵軍 "+v.enemy+"；個人 "+v.mine));const meter=node("progress");meter.max=r.frontLimit*2;meter.value=v.progress+r.frontLimit;b.append(meter,btn(locked&&s.sortie.lane===l.id?"出征中":"前往此路",()=>act({type:"startSortie",lane:l.id}),locked));}pane.append(lanes);}
   const army=box("軍團",pane);army.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")),node("p","每戰糧食 "+sortieRice(s)+"；戰後兵力按功勳減輕損傷。"));
-  row(army,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked));
+  row(army,btn("收成",()=>act({type:"harvest"}),locked||siegeActive(s)||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked||siegeActive(s)));
   if(locked){const b=box("出征中 · 連勝 "+s.sortie.wins+" / "+r.maxStreak,pane),defender=online?formal?.war?.next:null;
    try{if(online&&!formal?.war)b.append(node("p","正在讀取伺服器對手…"));else{const sc=campaignScenario(s,defender);b.append(node("p","下一隊："+sc.teams[1].name+"｜"+sc.teams[1].units.map(u=>u.name).join("、")+(online?defender?"｜"+(defender.kind==="simulated"?"模擬玩家":"真實玩家")+"快照":"｜NPC 候補":"")));if(online&&formal.war)b.append(node("p",(formal.war.locked?"本次出征鎖定 ":"舊出征將於下一戰鎖定 ")+formal.war.slots.filter(Boolean).length+" 支快照，其餘為 NPC 候補"));}}catch(e){b.append(node("p",e.message));}
    row(b,btn("下一戰・觀看",()=>act({type:"battle"},true)),btn("連續自動出征",()=>act({type:"chain"},true)),btn("撤退回營",()=>act({type:"retreat"})),btn("將本場送入實驗室",()=>research?.(campaignScenario(s,defender)),!!online&&!formal?.war));

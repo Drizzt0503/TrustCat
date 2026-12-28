@@ -1,3 +1,4 @@
+import {siegeActive} from "./siege-v1.mjs";
 import {snapshotEnemy,snapshotReference} from "./snapshot-team-v1.mjs";
 import {freshModes,validateModes,dispatchMode} from "./game-modes-v1.mjs";
 import {canonicalSkill} from "../data/skill-audit-v1.mjs";
@@ -97,7 +98,7 @@ function battleOnce(s,trace,defender=null){
  return {scenario,result,summary:s.lastBattle};
 }
 export function campaignStep(raw,action,{trace=true,formal=null}={}){
- raw=validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
+ raw=validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");ensure(!siegeActive(raw)||action.type.startsWith("siege"),"攻城戰進行中，請先完成本陣或退出");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
  const formalBattles=[],remember=b=>{if(b?.summary.opponentSnapshot)formalBattles.push(b);};
  const warBattle=()=>battleOnce(s,trace,formal?.war?.[s.sortie?.wins]??null);
  switch(action.type){

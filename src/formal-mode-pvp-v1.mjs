@@ -71,9 +71,16 @@ export async function formalModeAction({store,player,data,compute}){
  const fail=message=>{throw Object.assign(new Error(message),{status:400});};
  if(!a||typeof a.type!=="string"||typeof (data.trace??false)!=="boolean")fail("行動無效");
  if(a.snapshotId!==undefined&&a.type!=="duelNamed")fail("只有指名對戰可自行指定快照");
- const type=a.type,kind=formalKind(type),formal={},locks=[];
+ const type=a.type,kind=type.startsWith("siege")?"siege":formalKind(type),formal={},locks=[];
  let pool;
  const available=()=>pool??=(store.published(player));
+ if(type==="siegeStart"){
+  const own=modeScenario(s,{ids:s.army.ids.map(id=>s.owned.find(u=>u.uid===id).cardId),fullHp:true}).teams[0],strength=snapshotPower(own);
+  const sorted=available().filter(x=>x.team.units.length>=2).sort((a,b)=>Math.abs(snapshotPower(a.team)-strength)-Math.abs(snapshotPower(b.team)-strength)||a.id.localeCompare(b.id));
+  const bracket=sorted.slice(0,35),offset=bracket.length?((s.modes.rngState^(s.modes.siege?.event??0)^(s.modes.siege?.played??0))>>>0)%bracket.length:0;
+  formal.siege=[...bracket.slice(offset),...bracket.slice(0,offset)].slice(0,19);
+ }
+ if(kind==="siege"&&type!=="siegeStart"&&s.modes.siege?.match?.bots.some(b=>b.snapshot))formal.siege=true;
  if(kind==="war"&&s.sortie){const l=lock(store,player,"war",s,available());formal.war=l.slots;if(l.create)locks.push(l);}
  if(kind==="league"&&!s.sortie&&s.modes.league.status==="active"){const l=lock(store,player,"league",s,available());formal.league=l.slots;if(l.create)locks.push(l);}
  if(kind==="national"&&!s.sortie&&s.modes.league.status!=="active")formal.national=nationalOpponent(s,available());

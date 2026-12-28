@@ -63,13 +63,19 @@
 .catalogTable .estimatedCell,.catalogWarning{color:#efbd82}
 .catalogNotice{color:var(--gold);min-height:1em}
 @media(max-width:500px){.catalogGrid,.catalogLevelGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.catalogTile{padding:7px}.catalogTile .campaignRow{gap:4px}.catalogTile button{font-size:.78rem;padding:6px}.catalogCard .campaignRow{align-items:flex-start;flex-wrap:wrap}.catalogFilters>div{flex:1 1 45%}.catalogCard .catalogFilters input{width:100%}}
+
+/* Siege overview: original-style region grid, not a copy of the original map. */
+.siegeGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;max-width:720px;margin:10px auto}
+.siegeTile{min-width:0;min-height:54px;padding:4px 1px;font-size:clamp(9px,1.8vw,13px);white-space:pre-line;line-height:1.15;text-align:center;border:1px solid #998761;border-radius:3px;overflow-wrap:anywhere}
+.siegeTile.siegeCaptured{background:#b8d5be;color:#253b28}.siegeTile.siegeDefended{background:#e9d9b4;color:#45371f}.siegeTile.siegeBlocked{background:#6e6b64;color:#eee}.siegeTile.siegeCurrent{outline:3px solid #db663d;outline-offset:-3px;font-weight:bold}.siegeTile:disabled{opacity:.8}.siegeGate{border-bottom:1px solid #a99b7a;padding:8px}.siegeGate p{margin:4px 0}
+@media(max-width:550px){.siegeTile{min-height:40px;font-size:10px;padding:2px 0}.siegeGrid{gap:2px}}
 </style></head>
 <body>
 <header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.14</small></h1><p>戰國貓武將 · 單人策略研究</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
 <main>
-<nav id="modeNav" class="campaignRow"><button id="navCampaign">貓合戰</button><button id="navBandit">討伐賊兵</button><button id="navStory">貓戰記</button><button id="navLeague">貓場所</button><button id="navDuel">里戰／指名</button><button id="navExplore">名將探索</button><button id="navGrowth">里・招募與修練</button><button id="navCatalog">圖鑑／規劃</button><button id="navLab">自由演武</button></nav>
+<nav id="modeNav" class="campaignRow"><button id="navCampaign">貓合戰</button><button id="navBandit">討伐賊兵</button><button id="navStory">貓戰記</button><button id="navLeague">貓場所</button><button id="navDuel">里戰／指名</button><button id="navExplore">名將探索</button><button id="navSiege">攻城戰</button><button id="navGrowth">里・招募與修練</button><button id="navCatalog">圖鑑／規劃</button><button id="navLab">自由演武</button></nav>
 <section id="campaignHud" class="panel"><strong id="campaignWallet"></strong><p id="campaignNotice" role="status"></p></section>
-<section class="panel" id="campaignPane"></section><section class="panel" id="banditPane" hidden></section><section class="panel" id="storyPane" hidden></section><section class="panel" id="leaguePane" hidden></section><section class="panel" id="duelPane" hidden></section><section class="panel" id="explorePane" hidden></section><section class="panel" id="growthPane" hidden></section><section class="panel" id="catalogPane" hidden></section>
+<section class="panel" id="campaignPane"></section><section class="panel" id="banditPane" hidden></section><section class="panel" id="storyPane" hidden></section><section class="panel" id="leaguePane" hidden></section><section class="panel" id="duelPane" hidden></section><section class="panel" id="explorePane" hidden></section><section class="panel" id="siegePane" hidden></section><section class="panel" id="growthPane" hidden></section><section class="panel" id="catalogPane" hidden></section>
 <section id="setup" class="panel">
   <div class="title"><div><h2>布陣出征</h2><p>選擇關卡，組出隊伍，再觀看全自動戰鬥。</p></div><button id="quick" class="secondary">還原推薦隊</button></div>
   <div class="options"><label>戰場<select id="stage"></select></label><label>數值方案<select id="balanceProfile"><option value="player-estimates-v1">玩家推估初值</option><option value="prototype-v0.4">v0.4 原始初值</option></select></label><label>地圖<select id="map"><option value="">關卡預設</option></select></label><label>陣形<select id="formation"></select></label><label>天候<select id="weather"><option value="clear">晴天</option><option value="rain">雨天</option></select></label></div>
@@ -1167,7 +1173,7 @@ function makeScenario({team=DEFAULT_TEAM,enemy=0,captain=team[0],formation="defe
  }
  return {version:2,board,weather:weather??foe.weather,rules:copy(DEFAULT_RULES_V2),skillDefinitions:copy(SKILLS),teams:[makeTeam(team,0,captain,formation,"我方"),makeTeam(foe.ids,1,foe.ids[0],foe.formation,foe.name)]};
 }
-function validate(s){
+function validate(s,{siegeGate=false}={}){
  check(s&&s.version===2,"需要 version:2 的 scenario");
  s=copy(s);const r=s.rules={...DEFAULT_RULES_V2,...s.rules},b=s.board;check(b&&["plain","mountain"].includes(b.terrain)&&Array.isArray(b.tiles),"地圖無效");
  number(b.width,3,20,"width",true);number(b.height,3,20,"height",true);
@@ -1200,12 +1206,12 @@ function validate(s){
    check(TYPES[u.type]&&["火","地","風","水","空"].includes(u.element),"兵種或屬性無效");
    check(typeof u.captain==="boolean","主將標記無效");heads+=Number(u.captain);number(u.cost,.5,10,"cost");cost+=u.cost;
    for(const stat of ["attack","defense","speed","virtue","strategy"])number(u[stat],0,1000,stat,true);
-   u.maxHp??=r.hp;number(u.maxHp,1,10000,"maxHp",true);number(u.move,0,10,"move",true);number(u.range,1,10,"range",true);
+   u.maxHp??=r.hp;number(u.maxHp,1,siegeGate&&t===s.teams[1]?12000:10000,"maxHp",true);number(u.move,0,10,"move",true);number(u.range,1,10,"range",true);
    number(u.x,0,b.width-1,"x",true);number(u.y,0,b.height-1,"y",true);
    check(!locations.has(key(u.x,u.y))&&tiles.get(key(u.x,u.y))!=="blocked","起點重複或阻擋");locations.add(key(u.x,u.y));
    check(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(defs,n)),"只能配置 0–3 個不同已定義技能");
   }
-  check(cost<=10&&heads===1,"Cost 不超過 10 且恰好一位主將");
+  check(cost<=(siegeGate&&t===s.teams[1]?15:10)&&heads===1,"Cost 不超過 10 且恰好一位主將");
  }
  return s;
 }
@@ -1409,7 +1415,8 @@ function validateV3(raw){
  ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
  const extra=s.board.tiles.filter(t=>!["blocked","forest"].includes(t.kind));
  const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>["blocked","forest"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
- const checked=validateV2(baseline);
+ ensure(s.siegeGate===undefined||s.siegeGate===true,"攻城備大將標記無效");
+ const checked=validateV2(baseline,{siegeGate:s.siegeGate===true});
  if(s.ultimateRules!==undefined){obj(s.ultimateRules,"ultimateRules");for(const [k,v] of Object.entries(s.ultimateRules)){ensure(Object.hasOwn(ULTIMATE_RULES,k),"未知奧義規則");numeric(v,k==="threshold"?1:0,k==="activationChance"?1:k==="linkRange"?20:1000,k);}}
  for(const t of s.teams){for(const k of ["speedMultiplier","virtueMultiplier","strategyMultiplier"])if(t[k]!==undefined)numeric(t[k],0,10,k);}
  for(const t of s.teams)if(t.ultimates!==undefined){ensure(Array.isArray(t.ultimates)&&t.ultimates.length<=3,"最多三種奧義");const used=new Set(),ids=t.units.map(u=>u.id);for(const a of t.ultimates){keys(a,["name","casterId","linkerId","linkBonus"],"ultimates");ensure(Object.hasOwn(ULTIMATES,a.name)&&!used.has(a.name)&&ids.includes(a.casterId)&&ids.includes(a.linkerId)&&a.casterId!==a.linkerId,"奧義配置無效");if(a.linkBonus!==undefined)numeric(a.linkBonus,0,100,"連攜加成");used.add(a.name);}}s.rules={...checked.rules,...RULES_V3,...(player?PLAYER_RULES:{}),...s.rules};
@@ -1995,7 +2002,38 @@ function isoBattleMarkup(state,board,event=null,{duration=0,weather="clear",prev
 return {isoLayout,isoBattleMarkup};
 })();
 
-const module_24=(()=>{
+const module_25=(()=>{
+// Recovered 2012-2013 rules; numbers with no direct historical evidence are
+// explicit prototype parameters, never claimed as Koei's original formulas.
+const SIEGE_RULES={days:3,perDay:3,participants:10,minutes:40,moveMinutes:1,battleMinutes:1,respawnMinutes:2,ambushLimit:20,ambushCooldown:3,
+ attackRice:0,defenseRiceFactor:1/3,pvpPoints:{win:30,loss:10,draw:15},gateFightPoints:10,gateCapturePoints:30,ambushPoints:5,
+ trapDamage:{cavalry:90,ranged:180},infantryDelay:1,settlement:{npPerPoint:1,gemsPerPoint:.25,winGems:50,minWinPoints:30,eventMinPoints:300,eventTopGems:{1:300,2:200,3:100}}};
+const SIEGE_SOURCES={
+ launch:"https://www.gamer.ne.jp/news/201209280044/",taiwan:"https://n.yam.com/Article/20130604532645",official:"https://www.gamecity.ne.jp/nobunyaga/news/body_0489.htm",
+ manual:"https://xm-game.yeyou.com/news/08082013/105044534_all.shtml",attack:"https://xm-game.yeyou.com/news/08082013/105044534_3.shtml",defend:"https://xm-game.yeyou.com/news/08082013/105044534_4.shtml",
+ duration:"https://gamebiz.jp/news/112231",player:"https://www.ptt.cc/bbs/nobunyaga/M.1350734870.A.351.html",later:"https://gamebiz.jp/news/242066"};
+// Original geometry not recovered: designed grid with original tile semantics.
+// All rows must have width=9; each 'G' shares one giant-gate g2 instance.
+const tiles=["####D####","####H####","#.......#","##r#R#s##","t.......t","#g##GG#j#","#.......#","#A##B##C#"];
+const SIEGE_MAPS=[
+ {id:"azuchi",name:"安土城",historical:true,geometry:"prototype",tiles,
+ gates:{
+  g1:{name:"一之門",ids:["3005","3046","3040","4025"],hp:[2600,1800,1800,1800],specialty:6,other:3},
+  g2:{name:"二之巨大門",ids:["2001","4052","3059","3047"],hp:[3200,2000,2000,2000],specialty:8,other:4},
+  g3:{name:"三之門",ids:["3099","3101","3100","3047"],hp:[2600,1800,1800,1800],specialty:6,other:3},
+  main:{name:"本丸門",ids:["1003","2050","3067","3028","3015"],hp:[12000,8000,8000,8000,8000],specialty:14,other:10,source:"2012玩家觀察：陣容姓名及兵力；九鬼/蒲生卡別用現庫早期同名"} }},
+ {id:"odawara",name:"小田原城",historical:true,geometry:"prototype",tiles:["####D####","####H####","#.......#","#r##R##s#","t.......t","#g#GG##j#","#.......#","#A##B##C#"],
+ gates:{
+  g1:{name:"一之門",ids:["3049","4071","4072"],hp:[2600,1800,1800],specialty:6,other:3},
+  g2:{name:"二之巨大門",ids:["2007","3049","4072","4071"],hp:[3200,2000,2000,2000],specialty:8,other:4},
+  g3:{name:"三之門",ids:["3048","4072","4071"],hp:[2600,1800,1800],specialty:6,other:3},
+  main:{name:"本丸門",ids:["1017","3049","4071","4072"],hp:[12000,8000,8000,8000],specialty:14,other:10,source:"歷史家臣編成候選；全數估計"} }}
+];
+
+return {SIEGE_RULES,SIEGE_SOURCES,SIEGE_MAPS};
+})();
+
+const module_26=(()=>{
 // Fictional, local campaign prototype. Historical sources establish structure,
 // not the new economy's exact numbers (see docs/campaign-v1.md).
 const CAMPAIGN_VERSION=1;
@@ -2052,14 +2090,14 @@ const CAMPAIGN_SOURCES={
 return {CAMPAIGN_VERSION,ELEMENTS,ATTRIBUTE,FACTIONS,CAMPAIGN_NAME,STARTER_CARDS,STARTER_CHOICES,HISTORICAL_STARTERS,RESERVE_CARDS,CAMPAIGN_RULES,RARITIES,MERIT_RANKS,LANES,CAMPAIGN_SOURCES};
 })();
 
-const module_26=(()=>{
+const module_29=(()=>{
 // Prior v0.10 accidentally granted unknown-threshold native skills at Lv0. Preserve acquired skills on old saves only.
 const LEGACY_FREE_NATIVE={"1019":["鬼若子"],"1021":["二天一流"],"2008":["明鏡止水","貓足","陣中見舞","伏兵看破"],"2009":["木天蓼"],"2037":["燕歸來"],"2040":["足止"],"2050":["夢見鳥","援護射擊","貓足","伏兵看破"],"3010":["早合","加護","鼓舞","威嚇射擊"],"3071":["突擊","傳令"],"3079":["貓足","陣中見舞","藥學知識"],"3083":["明鏡止水"],"3098":["逗貓","橫槍","緩兵","策士"],"3100":["援護射擊"],"3102":["援護射擊","潑沙","喝破"],"3104":["貓足","貓叫聲","魅惑"],"3109":["德之心","喝破"],"4006":["底力","貓足"],"4008":["德之心","逗貓"],"4081":["德之心","貓叫聲"],"4095":["陣中見舞","活法"],"5004":["鼓舞"],"5007":["一騎驅","信義仁","緩兵"],"5009":["侍筒","援護射擊","焙烙玉"]};
 
 return {LEGACY_FREE_NATIVE};
 })();
 
-const module_28=(()=>{
+const module_31=(()=>{
 // Reference: 2012 building overview (forum.gamer.com.tw/C.php?bsn=19881&snA=3198)
 // Virtual-day economy for headless play. Exact construction costs/time are experimental.
 const FACILITIES={
@@ -2082,8 +2120,8 @@ const VILLAGE_RULES={riceCap:2600,orbCap:1000,riceGain:90,riceSpace:400,orbSpace
 return {FACILITIES,TRAIN_FACILITY,VILLAGE_RULES};
 })();
 
-const module_27=(()=>{
-const {FACILITIES,VILLAGE_RULES,TRAIN_FACILITY}=module_28;
+const module_30=(()=>{
+const {FACILITIES,VILLAGE_RULES,TRAIN_FACILITY}=module_31;
 const {ensure,numeric}=module_19;
 const freshVillage=()=>({levels:Object.fromEntries(Object.keys(FACILITIES).map(k=>[k,1])),building:null});
 function validateVillage(v,day){
@@ -2108,7 +2146,7 @@ function settleVillage(s){if(s.village.building?.readyDay===s.worldDay){const {i
 return {freshVillage,validateVillage,villageStats,trainFactor,craftCost,upgradeQuote,settleVillage};
 })();
 
-const module_29=(()=>{
+const module_32=(()=>{
 // Historical factual data and player transcription (黑衣 ian0404, 2013, noncommercial).
 const GROWTH_SOURCES={"forum2012-mitsuhide":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=9799","pixnet2012-lv20":"https://dude531.pixnet.net/blog/posts/5044965331","curves":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=43671","atwiki2013":"https://w.atwiki.jp/nobunyaganoyabou/pages/6.html","healers2012":"https://forum.gamer.com.tw/Co.php?bsn=19881&sn=26261","sina2013":"https://games.sina.com.cn/w/n/2013-02-07/1121688755.shtml","mobile-proxy":"https://wikiwiki.jp/nyapuri/","affinity":"https://forum.gamer.com.tw/Co.php?bsn=19881&sn=27191"};
 const GROWTH_CURVE=[[0,0,0,0,0,0,0,0,0,0,0,0,0,0],[1,2,2,2,2,3,3,3,3,4,4,4,4,5],[3,4,4,5,5,6,6,7,7,8,8,9,9,10],[5,6,6,7,8,9,9,10,11,12,12,13,14,15],[7,8,9,10,11,12,13,14,15,16,17,18,19,20],[8,9,10,12,13,14,15,16,18,19,20,21,22,24],[9,11,12,14,15,16,18,19,21,22,23,25,26,28],[11,12,14,16,17,19,20,22,24,25,27,28,30,32],[12,14,16,18,19,21,23,25,27,28,30,32,34,36],[14,16,18,20,22,24,26,28,30,32,34,36,38,40],[15,17,19,22,24,26,28,30,33,35,37,39,41,44],[17,19,22,24,26,29,31,34,36,39,41,44,46,49],[18,21,24,27,29,32,35,37,40,43,45,48,51,54],[20,23,26,29,32,35,38,41,44,47,50,53,56,59],[22,25,28,32,35,38,41,44,48,51,54,57,60,64],[24,27,31,34,37,41,44,48,51,55,58,62,65,69],[25,29,33,37,40,44,48,51,55,59,62,66,70,74],[28,32,36,40,44,48,52,56,60,64,68,72,76,80],[30,34,38,43,47,51,55,60,64,68,73,77,81,86],[32,37,41,46,51,55,60,65,69,74,79,83,88,93],[35,40,45,50,55,60,65,70,75,80,85,90,95,100]];
@@ -2118,18 +2156,18 @@ const AFFINITY={"1003":0,"5001":0,"2020":0,"3015":0,"3107":0,"4025":0,"3035":0,"
 return {GROWTH_SOURCES,GROWTH_CURVE,MAX_STATS,AFFINITY};
 })();
 
-const module_25=(()=>{
-const {LEGACY_FREE_NATIVE}=module_26;
+const module_28=(()=>{
+const {LEGACY_FREE_NATIVE}=module_29;
 const {CARDS_REVIEWED,SKILL_TRANSFER_RESTRICTIONS,canonicalSkill}=module_1;
 const {FC2_CARDS : CARDS_V3,FC2_SKILLS : REVIEWED_SKILLS}=module_8;
 const {FC2_CURVES,FC2_AFFINITY,FC2_SPECIAL_AFFINITY}=module_9;
-const {trainFactor}=module_27;
-const {TRAIN_FACILITY}=module_28;
+const {trainFactor}=module_30;
+const {TRAIN_FACILITY}=module_31;
 const {TRAIN_COSTS,TRAIN_ORBS,SKILL_CLASS,DOJO_COSTS,DOJO_SECONDS}=module_17;
 const {LEVEL_SKILLS : LEVEL_SKILL_NAMES}=module_18;
-const {GROWTH_CURVE,MAX_STATS,AFFINITY}=module_29;
+const {GROWTH_CURVE,MAX_STATS,AFFINITY}=module_32;
 const {SKILLS_PLAYER}=module_7;
-const {ELEMENTS,ATTRIBUTE,MERIT_RANKS,RARITIES,CAMPAIGN_RULES}=module_24;
+const {ELEMENTS,ATTRIBUTE,MERIT_RANKS,RARITIES,CAMPAIGN_RULES}=module_26;
 const {ensure,numeric}=module_19;
 const cardById=id=>CARDS_V3.find(c=>c.id===id);
 const emptyElements=(n=0)=>Object.fromEntries(ELEMENTS.map(e=>[e,n]));
@@ -2266,7 +2304,304 @@ function drawCards(s,pool,count,element=null){
 return {cardById,emptyElements,sumTraining,meritRank,nextRandom,ownedById,trainingRequirements,trainingRequirement,SKILL_BOOK_LIMIT,nativeAvailable,unlocked,migrateLegacySkillBook,learnNative,createOwned,growthInfo,effectiveStats,affinityDistance,LEVEL_SKILLS,nativeLevel,skillLevel,transferQuote,trainingFacilityCap,trainingQuote,trainingCost,canAffordOrbs,spendOrbs,unitAffinityDistance,coopQuote,capacityQuote,drawProbability,drawCards};
 })();
 
-const module_31=(()=>{
+const module_33=(()=>{
+// Shared conversion from a published (attacker-side) immutable army to the
+// opposing side. Only server-selected records enter authoritative mode actions.
+function snapshotEnemy(scenario,snapshot){
+ const team=JSON.parse(JSON.stringify(snapshot.team));
+ for(const u of team.units){u.id="b"+u.cardId;u.x=scenario.board.width-1-u.x;}
+ for(const ult of team.ultimates??[]){ult.casterId="b"+ult.casterId.slice(1);ult.linkerId="b"+ult.linkerId.slice(1);}
+ return team;
+}
+function snapshotReference(snapshot){
+ return {id:snapshot.id,playerId:snapshot.playerId,name:snapshot.name,kind:snapshot.kind,revision:snapshot.revision};
+}
+function snapshotPower(team){
+ return team.units.reduce((n,u)=>n+u.attack+u.defense+u.speed+u.virtue+u.strategy+u.skills.reduce((a,k)=>a+12+5*(u.skillLevels?.[k]??1),0),0);
+}
+
+return {snapshotEnemy,snapshotReference,snapshotPower};
+})();
+
+const module_27=(()=>{
+/** Shared battle adapter for non-campaign modes. Deliberately leaves the war,
+ * its RNG streams, and original battleOnce path untouched. All effects apply
+ * to a cloned campaign state; callers own mode-specific rewards/progression. */
+const {FC2_PROFILE}=module_8;
+const {SKILL_GROWTH_PROFILE}=module_18;
+const {ELEMENTS}=module_26;
+const {SKILL_CLASS}=module_17;
+const {ULTIMATES}=module_13;
+const {cardById,ownedById,effectiveStats,nativeAvailable,skillLevel,LEVEL_SKILLS,meritRank}=module_28;
+const {villageStats}=module_30;
+const {makeScenarioV3,simulateV3}=module_11;
+const {snapshotEnemy,snapshotReference}=module_33;
+const {ensure,numeric}=module_19;
+function modeRandom(s){
+ s.modes.rngState=(Math.imul(1664525,s.modes.rngState)+1013904223)>>>0;return s.modes.rngState/4294967296;
+}
+function modeRice(s){const us=s.army.ids.map(id=>ownedById(s,id));return Math.ceil(us.reduce((n,u)=>n+meritRank(u.merit)[3],0)/us.length*s.rules.riceScale);}
+function modeScenario(s,{
+ ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[],enemySnapshot=null,siegeGate=false
+}={}){
+ ensure(!s.sortie,"合戰出征中，請先結束出征");
+ ensure(Array.isArray(ids)&&ids.length>=1&&ids.length<=5&&ids.includes(captain),"敵方隊伍無效");
+ const r=s.rules,us=s.army.ids.map(id=>ownedById(s,id)),team=us.map(u=>u.cardId),leader=ownedById(s,s.army.captain).cardId;
+ ensure(fullHp||us.every(u=>u.hp>0),"先補充軍團兵力");
+ const sc=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team,captain:leader,formation:s.army.formation,map,weather});if(siegeGate)sc.siegeGate=true;
+ if(r.skillGrowth)sc.skillGrowthProfile=SKILL_GROWTH_PROFILE;
+ sc.rules.maxRounds=r.battleRounds;sc.roundLimitResolution=r.survivorDecision?"survivorCount":"draw";sc.teams[0].name="我方";
+ for(const u of sc.teams[0].units){const own=us.find(x=>x.cardId===u.cardId);Object.assign(u,effectiveStats(own,r));u.initialHp=fullHp?1000:own.hp;u.skills=[...own.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,skillLevel(own,n)]));}
+ sc.teams[0].ultimates=useUltimates?s.ultimateLoadout.filter(a=>s.ultimateStock[a.name]>0).map(a=>({name:a.name,casterId:"a"+ownedById(s,a.caster).cardId,linkerId:"a"+ownedById(s,a.linker).cardId,linkBonus:villageStats(s).linkBonus+(r.historicalProgression&&s.cooperation.includes([a.caster,a.linker].sort().join(":"))?5:0)})):[];
+ const foe=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team:ids,captain,formation,map,weather}).teams[0];foe.name=name;
+ for(const u of foe.units){
+  const c=cardById(u.cardId),own={cardId:c.id,training:Object.fromEntries(ELEMENTS.map(e=>[e,e===c.element?specialty:Math.min(other,specialty)]))};
+  const override=enemyStats[u.cardId]??{};u.x=sc.board.width-1-u.x;u.id="b"+u.cardId;
+  Object.assign(u,effectiveStats(own,r));for(const k of ["attack","defense","speed","virtue","strategy","job"])if(override[k]!==undefined)u[k]=override[k];
+  const hit=override.hp??hp;u.maxHp=Math.max(1000,hit);u.initialHp=enemyHp[u.cardId]??hit;
+  const learned=nativeAvailable(own);own.skillBook=learned;u.skills=[...new Set([...c.skills.filter(n=>learned.includes(n)),...learned])].slice(0,skillSlots);
+  if(override.skills!==undefined)u.skills=[...override.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,override.skillLevels?.[n]??Math.max(1,skillLevel(own,n))]));
+ }
+ foe.units=foe.units.filter(u=>u.initialHp!==0);ensure(foe.units.some(u=>u.captain),"敵主將已擊破");if(enemyUltimates.length)foe.ultimates=enemyUltimates.filter(a=>foe.units.some(u=>u.id===a.casterId)&&foe.units.some(u=>u.id===a.linkerId));sc.teams[1]=enemySnapshot?snapshotEnemy(sc,enemySnapshot):foe;return sc;
+}
+function modeBattle(s,config,{trace=true}={}){
+ const {riceCost=modeRice(s),merit=true,rewards={},useUltimates=true,consumeUltimates=useUltimates,persistHp=true,trackStats=true,countRewards=true,fullHp=!persistHp}=config;
+ numeric(riceCost,0,100000,"糧食",true);ensure(s.wallet.rice>=riceCost,"糧食不足");
+ const scenario=modeScenario(s,{...config,useUltimates,fullHp}),seed=Math.floor(modeRandom(s)*4294967296),result=simulateV3(scenario,{seed,trace});
+ const r=s.rules,outcome=result.winner===0?"win":result.winner===1?"loss":"draw",title={win:"勝利",loss:"戰敗",draw:"和局"}[outcome],reward=countRewards?(rewards[outcome]??{}):{};
+ const us=s.army.ids.map(id=>ownedById(s,id));s.wallet.rice-=riceCost;if(trackStats)s.modes.stats[{win:"wins",loss:"losses",draw:"draws"}[outcome]]++;
+ const gains={np:reward.np??0,gems:reward.gems??0,orbs:Object.fromEntries(ELEMENTS.map(e=>[e,0]))};
+ for(const u of us){
+  const m=result.metrics.find(m=>m.side===0&&m.cardId===u.cardId),rank=meritRank(u.merit),primary=cardById(u.cardId).element;
+  if(persistHp)u.hp=Math.max(0,Math.min(1000,Math.round(u.hp-Math.max(0,u.hp-m.hp)*rank[4]+Math.max(0,m.hp-u.hp))));
+  if(merit)u.merit=Math.min(255,u.merit+r[outcome+"Merit"]);
+  if(typeof reward.orbs==="number")gains.orbs[primary]+=Math.round(reward.orbs*rank[2]);
+  if(reward.skillOrbs)for(const [name,n] of Object.entries(m.skillCounts))if(scenario.skillDefinitions[name]?.trigger==="turn")gains.orbs[SKILL_CLASS[name]?.element??primary]+=Math.round(r.skillOrbBonus*n);
+ }
+ if(reward.orbs&&typeof reward.orbs==="object")for(const e of ELEMENTS)gains.orbs[e]+=reward.orbs[e]??0;
+ if(consumeUltimates&&useUltimates)for(const a of result.ultimateUses??[]){if(a.side!==0)continue;s.ultimateStock[a.name]--;if(outcome==="win"&&countRewards&&reward.skillOrbs){const d=ULTIMATES[a.name],caster=us.find(u=>"a"+u.cardId===a.casterId),linker=us.find(u=>"a"+u.cardId===a.linkerId);gains.orbs[d.element]+=Math.round(d.reward*meritRank(caster.merit)[2]);gains.orbs[cardById(linker.cardId).element]+=10;}}
+ for(const k of ["np","gems"])s.wallet[k]+=gains[k];for(const e of ELEMENTS)s.wallet.orbs[e]+=gains.orbs[e];
+ const summary={title,outcome,seed,rounds:result.rounds,winner:result.winner,cost:riceCost,enemy:scenario.teams[1].name,gems:gains.gems,rewards:gains,...(config.enemySnapshot?{opponentSnapshot:snapshotReference(config.enemySnapshot)}:{})};
+ return {scenario,result,summary};
+}
+
+return {modeRandom,modeRice,modeScenario,modeBattle};
+})();
+
+const module_24=(()=>{
+const {SIEGE_RULES : R,SIEGE_MAPS,SIEGE_SOURCES}=module_25;
+const {LANES}=module_26;
+const {ensure,numeric,clone}=module_19;
+const {modeBattle,modeScenario,modeRice,modeRandom}=module_27;
+const {cardById,ownedById,meritRank}=module_28;
+const {villageStats}=module_30;
+const {snapshotEnemy,snapshotReference}=module_33;
+const {simulateV3}=module_11;
+const SIEGE_CATALOG={version:1,rules:R,maps:SIEGE_MAPS,sources:SIEGE_SOURCES};
+const int=(x,a,b,n)=>numeric(x,a,b,n,true),isRecord=o=>o&&typeof o==="object"&&!Array.isArray(o);
+const mapOf=m=>SIEGE_MAPS.find(x=>x.id===m.castle),width=9,height=8;
+const idx=(x,y)=>y*width+x,xy=i=>[i%width,Math.floor(i/width)];
+const START=[idx(1,7),idx(4,7),idx(7,7)],DEF=idx(4,0);
+const char=(m,i)=>mapOf(m).tiles[Math.floor(i/width)]?.[i%width]??"#";
+const gateId=c=>({g:"g1",G:"g2",j:"g3",H:"main"}[c]??null);
+const rear=c=>({r:["g1"],R:["g1","g2"],s:["g3"]}[c]??[]);
+const neighbors=i=>{const [x,y]=xy(i);return [[x-1,y],[x+1,y],[x,y-1],[x,y+1]].filter(([a,b])=>a>=0&&a<width&&b>=0&&b<height).map(([a,b])=>idx(a,b));};
+const gateCells=(m,id)=>Array.from({length:width*height},(_,i)=>i).filter(i=>gateId(char(m,i))===id);
+const zone=(m,i)=>{const [x,y]=xy(i);if(y>=6)return "attack";if(y<=3)return "main";return x<=2?"g1":x>=6?"g3":"g2";};
+const occupied=(m,i)=>zone(m,i)==="attack"||!!m.gates[zone(m,i)]?.captured;
+const open=(m,i,side)=>{const c=char(m,i),g=gateId(c);return c!=="#"&&c!=="t"&&(side==="defend"||(!g||m.gates[g].captured)&&rear(c).every(id=>m.gates[id].captured));};
+const visible=(m,side,b)=>b.side===side||b.revealedUntil>=m.minute||(side==="attack"?occupied(m,b.pos):!occupied(m,b.pos));
+const adjacent=(a,b)=>a===b||neighbors(a).includes(b);
+const activeBot=b=>b.cooldown===0;
+const army=s=>s.army.ids.map(id=>ownedById(s,id));
+const ready=s=>army(s).every(u=>u.hp>0);
+const sideHome=b=>b.side==="attack"?b.home:DEF;
+const hpTotal=o=>Object.values(o.hp).reduce((a,b)=>a+b,0);
+const bump=x=>(Math.imul(1664525,x)+1013904223)>>>0;
+function rnd(m){m.rng=bump(m.rng);return m.rng;}
+function freshSiege(){return {version:1,status:"idle",event:0,day:0,played:0,totalPoints:0,wins:0,rounds:[],rivals:{},eventReward:null,castle:null,match:null};}
+const siegeActive=s=>!!s.modes?.siege?.match&&s.modes.siege.match.status==="active";
+function validateSiege(v){
+ ensure(isRecord(v)&&v.version===1&&["idle","active","completed"].includes(v.status),"攻城戰存檔無效");int(v.event,0,1e6,"攻城戰期數");int(v.day,0,R.days,"攻城戰日期");int(v.played,0,R.perDay,"今日場次");int(v.totalPoints,0,1e6,"總戰功");int(v.wins,0,R.days*R.perDay,"勝場");
+ ensure(Array.isArray(v.rounds)&&v.rounds.length<=R.days*R.perDay&&isRecord(v.rivals)&&Object.keys(v.rivals).length<=R.days*R.perDay*19,"攻城戰紀錄無效");
+ for(const r of Object.values(v.rivals)){ensure(typeof r.name==="string","戰功榜名稱錯誤");int(r.points,0,1e6,"戰功榜分數");}
+ if(v.status==="idle"){ensure(v.event===0&&v.day===0&&v.played===0&&v.castle===null&&v.match===null,"未報名狀態錯誤");return v;}
+ ensure(v.event>0&&v.day>=1&&SIEGE_MAPS.some(x=>x.id===v.castle),"攻城戰期數或地圖無效");
+ ensure(v.rounds.every((r,i)=>isRecord(r)&&r.day>=1&&r.day<=v.day&&i<R.days*R.perDay&&["attack","defend"].includes(r.side)&&["attack","defend","abandoned"].includes(r.winner)&&Number.isSafeInteger(r.points)&&r.points>=0),"攻城戰結算無效");
+ ensure(v.totalPoints===v.rounds.reduce((n,r)=>n+r.points,0)&&v.wins===v.rounds.filter(r=>r.winner===r.side).length,"攻城戰累計不符");
+ const m=v.match;if(!m)return v;ensure(m.castle===v.castle&&["active","finished"].includes(m.status)&&["attack","defend"].includes(m.side),"本陣狀態錯誤");
+ int(m.minute,0,R.minutes,"攻城時間");int(m.rng,0,4294967295,"攻城種子");int(m.playerPos,0,width*height-1,"隊伍位置");int(m.playerHome,0,width*height-1,"出發陣");int(m.points,0,1e6,"本陣戰功");int(m.delay,0,1,"伏兵停滯");ensure(open(m,m.playerPos,m.side),"玩家位置不可通行");
+ ensure(isRecord(m.gates)&&Object.keys(m.gates).length===4,"城門資料錯誤");
+ for(const [k,g] of Object.entries(m.gates)){const cfg=mapOf(m).gates[k];ensure(cfg&&typeof g.captured==="boolean"&&isRecord(g.hp)&&Object.keys(g.hp).length===cfg.ids.length,"城門資料錯誤");cfg.ids.forEach((id,i)=>int(g.hp[id],0,cfg.hp[i],"城門兵力"));ensure(g.hp[cfg.ids[0]]!==0||g.captured,"城門攻陷不一致");}
+ ensure(Array.isArray(m.bots)&&m.bots.length===19&&m.bots.filter(b=>b.side===m.side).length===9&&new Set(m.bots.map(b=>b.id)).size===19,"攻守人數錯誤");
+ for(const b of m.bots){ensure(["attack","defend"].includes(b.side)&&typeof b.name==="string"&&Array.isArray(b.team?.units)&&b.team.units.length>=1&&b.team.units.length<=5&&b.team.units.some(u=>u.captain),"隊伍資料錯誤");int(b.pos,0,width*height-1,"隊伍位置");int(b.home,0,width*height-1,"出發位置");int(b.cooldown,0,R.respawnMinutes,"回營時間");int(b.delay,0,1,"伏兵停滯");int(b.points,0,1e6,"隊伍戰功");for(const u of b.team.units)int(b.hp[u.cardId],0,u.maxHp,"隊伍兵力");ensure(b.cooldown>0||b.hp[b.team.units.find(u=>u.captain).cardId]>0,"已敗退隊伍必須先整補");}
+ ensure(Array.isArray(m.traps)&&m.traps.filter(t=>t.owner==="human").length<=R.ambushLimit&&m.traps.length<=R.ambushLimit+6&&Array.isArray(m.cooldowns)&&m.cooldowns.length<=R.ambushLimit*2,"伏兵資料錯誤");
+ for(const t of m.traps){int(t.pos,0,width*height-1,"伏兵位置");ensure(["infantry","cavalry","ranged"].includes(t.type)&&["human","ai"].includes(t.owner),"伏兵兵種錯誤");}
+ ensure(Array.isArray(m.log)&&m.log.length<=35,"攻城日誌錯誤");return v;
+}
+function path(m,from,targets,side){const want=new Set(targets),prev=new Map([[from,null]]),q=[from];for(let h=0;h<q.length;h++){const p=q[h];if(want.has(p)){const out=[];for(let n=p;n!==from;n=prev.get(n))out.unshift(n);return out;}for(const n of neighbors(p))if(!prev.has(n)&&open(m,n,side)){prev.set(n,p);q.push(n);}}return null;}
+const siegePath=(m,to)=>path(m,m.playerPos,[to],m.side);
+const siegeRice=s=>s.modes.siege.match?.side==="defend"?Math.ceil(modeRice(s)*R.defenseRiceFactor):R.attackRice;
+const note=(m,text)=>{m.log=[`第 ${m.minute} 分 · ${text}`,...m.log].slice(0,35);};
+function fromEnemy(team,boardWidth){const a=clone(team);for(const u of a.units){u.id="a"+u.cardId;u.x=boardWidth-1-u.x;}for(const x of a.ultimates??[]){x.casterId="a"+x.casterId.slice(1);x.linkerId="a"+x.linkerId.slice(1);}return a;}
+function npcTeam(s,n,side){const lane=LANES[n%3],group=lane.opponents[Math.floor(n/3)%2],ids=group[n%group.length],name=(side==="attack"?"攻方":"守方")+"NPC "+String(n+1).padStart(2,"0"),sc=modeScenario(s,{ids,name,formation:["defense","offense","raid"][n%3],specialty:5+n%4,other:3,fullHp:true});return fromEnemy(sc.teams[1],sc.board.width);}
+function gateTeam(s,m,id){const q=mapOf(m).gates[id],sc=modeScenario(s,{ids:q.ids,name:q.name,formation:"defense",specialty:q.specialty,other:q.other,enemyStats:Object.fromEntries(q.ids.map((c,i)=>[c,{hp:q.hp[i]}])),fullHp:true});return fromEnemy(sc.teams[1],sc.board.width);}
+function fullHp(team){return Object.fromEntries(team.units.map(u=>[u.cardId,u.maxHp]));}
+function liveTeam(team,hp){const t=clone(team);t.units=t.units.filter(u=>hp[u.cardId]>0).map(u=>({...u,initialHp:hp[u.cardId]}));t.ultimates=(t.ultimates??[]).filter(x=>t.units.some(u=>u.id===x.casterId)&&t.units.some(u=>u.id===x.linkerId));return t;}
+function setHp(obj,result,side){for(const u of result.metrics.filter(x=>x.side===side))obj.hp[u.cardId]=u.hp;}
+function retreat(b){b.pos=sideHome(b);b.cooldown=R.respawnMinutes;b.delay=0;}
+function recover(b){b.hp=fullHp(b.team);b.cooldown=0;}
+function logGate(m,id){const g=m.gates[id];g.captured=true;m.traps=m.traps.filter(t=>!occupied(m,t.pos));note(m,mapOf(m).gates[id].name+"陷落");}
+function cfgFor(s,m){return {ids:army(s).map(u=>u.cardId),name:"攻城戰",fullHp:true,useUltimates:false,map:"plain"};}
+function makeMatch(s,v,side,start,slots){
+ const m={castle:v.castle,status:"active",side,minute:0,rng:Math.floor(modeRandom(s)*4294967296),playerPos:side==="attack"?START[start]:DEF,playerHome:side==="attack"?START[start]:DEF,points:0,delay:0,gates:{},bots:[],traps:[],cooldowns:[],log:[],winner:null};
+ for(const [k,g] of Object.entries(mapOf(m).gates))m.gates[k]={captured:false,hp:Object.fromEntries(g.ids.map((id,i)=>[id,g.hp[i]]))};
+ for(const group of ["attack","defend"])for(let i=0;i<10-(side===group?1:0);i++){const n=m.bots.length,snap=slots?.[n]??null,team=snap?clone(snap.team):npcTeam(s,i,group),home=group==="attack"?START[i%3]:DEF;m.bots.push({id:"b"+n,name:team.name,side:group,home,pos:home,points:0,delay:0,cooldown:0,revealedUntil:-1,team,hp:fullHp(team),snapshot:snap?snapshotReference(snap):null});}
+ // AI defender ambushes are prototype; player can place their own up to total cap.
+ for(let j=0;j<6;j++){const pos=[idx(1,4),idx(4,4),idx(7,4),idx(0,4),idx(8,4),idx(4,2)][j],type=j===3||j===4?"ranged":j%2?"infantry":"cavalry";m.traps.push({pos,type,owner:"ai",uid:null});}
+ note(m,"雙方各十隊，開戰！");return m;
+}
+function targets(m,id){return gateCells(m,id).flatMap(p=>neighbors(p)).filter(p=>open(m,p,"attack"));}
+function nextGate(m,pos){let best=null;for(const id of Object.keys(m.gates)){if(m.gates[id].captured)continue;const route=path(m,pos,targets(m,id),"attack");if(route&&(best===null||route.length<best.route.length))best={id,route};}return best;}
+function trapAt(m,pos){return m.traps.filter(t=>t.type==="ranged"?neighbors(t.pos).includes(pos):t.pos===pos);}
+function triggerTraps(s,m,pos,b=null){
+ if(b?b.side!=="attack":m.side!=="attack")return;
+ for(const t of trapAt(m,pos)){
+  m.traps=m.traps.filter(x=>x!==t);m.cooldowns.push({pos:t.pos,type:t.type,until:m.minute+R.ambushCooldown});if(t.owner==="human")m.points+=R.ambushPoints;
+  if(t.type==="infantry"){if(b)b.delay=R.infantryDelay;else m.delay=R.infantryDelay;}
+  else{const damage=R.trapDamage[t.type];if(b){for(const id of Object.keys(b.hp))b.hp[id]=Math.max(b.hp[id]?1:0,b.hp[id]-damage);}else for(const u of army(s))u.hp=Math.max(u.hp?1:0,u.hp-damage);}
+  if(b)b.revealedUntil=m.minute+1;note(m,(b?.name??"我方")+"遭"+({ranged:"鐵砲",cavalry:"騎馬",infantry:"足輕"}[t.type])+"伏兵");
+ }
+}
+function playerRetreat(s,m){m.playerPos=m.playerHome;m.delay=0;}
+function battlePlayer(s,m,{gate=null,bot=null},trace){
+ if(!ready(s)||s.wallet.rice<siegeRice(s))return null;
+ let team,enemyHp,snap;
+ if(gate){team=gateTeam(s,m,gate);enemyHp=m.gates[gate].hp;snap={team:liveTeam(team,enemyHp),name:team.name};}
+ else{team=bot.team;enemyHp=bot.hp;snap={...(bot.snapshot??{}),name:bot.name,team:liveTeam(team,enemyHp)};}
+ const b=modeBattle(s,{...cfgFor(s,m),enemySnapshot:snap,siegeGate:!!gate,name:team.name,useUltimates:true,consumeUltimates:true,fullHp:false,persistHp:true,riceCost:siegeRice(s),rewards:{},countRewards:false},{trace});
+ if(!bot?.snapshot)delete b.summary.opponentSnapshot;
+ const win=b.summary.outcome==="win",foeCaptain=team.units.find(u=>u.captain);if(gate){setHp(m.gates[gate],b.result,1);m.points+=R.gateFightPoints;if(win||m.gates[gate].hp[foeCaptain.cardId]===0){logGate(m,gate);m.points+=R.gateCapturePoints;}if(!win)playerRetreat(s,m);}
+ else{setHp(bot,b.result,1);m.points+=R.pvpPoints[b.summary.outcome];bot.points+=R.pvpPoints[win?"loss":b.summary.outcome==="loss"?"win":"draw"];bot.revealedUntil=m.minute+1;if(win||bot.hp[foeCaptain.cardId]===0)retreat(bot);if(!win)playerRetreat(s,m);}
+ if(!ready(s))playerRetreat(s,m);
+ note(m,"我方 "+b.summary.title+"・"+team.name);b.summary.siege={minute:m.minute,gate,points:m.points};return b;
+}
+function botBattle(s,m,attacker,defender=null,gate=null){
+ const a=liveTeam(attacker.team,attacker.hp),enemy=gate?gateTeam(s,m,gate):defender.team,holder=gate?m.gates[gate]:defender;
+ const d=liveTeam(enemy,holder.hp),sc=modeScenario(s,{...cfgFor(s,m),enemySnapshot:{team:d},siegeGate:!!gate});sc.teams[0]=a;const z=simulateV3(sc,{seed:rnd(m),trace:false});setHp(attacker,z,0);setHp(holder,z,1);
+ const ca=attacker.team.units.find(u=>u.captain).cardId,cd=enemy.units.find(u=>u.captain).cardId;
+ if(gate){attacker.points+=R.gateFightPoints;if(z.winner===0||holder.hp[cd]===0){logGate(m,gate);attacker.points+=R.gateCapturePoints;}if(z.winner!==0||attacker.hp[ca]===0)retreat(attacker);}
+ else{const out=z.winner===0?"win":z.winner===1?"loss":"draw";attacker.points+=R.pvpPoints[out];defender.points+=R.pvpPoints[out==="win"?"loss":out==="loss"?"win":"draw"];attacker.revealedUntil=defender.revealedUntil=m.minute+1;if(z.winner!==0||attacker.hp[ca]===0)retreat(attacker);if(z.winner!==1||defender.hp[cd]===0)retreat(defender);}
+}
+function settle(s,v,winner,abandon=false){
+ const m=v.match,points=abandon?0:m.points,won=winner===m.side&&!abandon,np=points*R.settlement.npPerPoint,gems=Math.floor(points*R.settlement.gemsPerPoint)+(won&&points>=R.settlement.minWinPoints?R.settlement.winGems:0);
+ s.wallet.np+=np;s.wallet.gems+=gems;m.status="finished";m.winner=winner;const ranking=[m.points,...m.bots.map(x=>x.points)].filter(x=>x>m.points).length+1;v.totalPoints+=points;v.wins+=won?1:0;if(!abandon)for(const b of m.bots){const key=b.snapshot?.playerId??("npc:"+b.name),r=v.rivals[key]??={name:b.name,points:0};r.points+=b.points;}v.rounds.push({day:v.day,side:m.side,winner,points,minute:m.minute,ranking,np,gems});note(m,(winner==="attack"?"攻方攻陷本丸":winner==="defend"?"守方守住本丸":"退出本陣")+"・NP +"+np+" 寶石 +"+gems);return m.log[0];
+}
+function checkEnd(s,v){const m=v.match;if(m.gates.main.captured)return settle(s,v,"attack");if(m.minute>=R.minutes)return settle(s,v,"defend");return null;}
+function playerCollision(s,m,trace){if(!ready(s)||s.wallet.rice<siegeRice(s))return null;const rival=m.bots.find(b=>b.side!==m.side&&activeBot(b)&&adjacent(b.pos,m.playerPos));return rival?battlePlayer(s,m,{bot:rival},trace):null;}
+function tick(s,v,trace,alreadyFought=false){
+ const m=v.match;m.minute++;m.cooldowns=m.cooldowns.filter(t=>t.until>m.minute);let battle=null;
+ if(m.gates.main.captured||m.minute>=R.minutes){checkEnd(s,v);return null;}
+ for(const b of m.bots){if(b.cooldown){b.cooldown--;if(!b.cooldown)recover(b);continue;}if(b.delay){b.delay--;continue;}
+  if(b.side==="attack"){const n=nextGate(m,b.pos);if(n?.route.length){b.pos=n.route[0];triggerTraps(s,m,b.pos,b);}}
+  else{const targets=m.bots.filter(a=>a.side==="attack"&&activeBot(a)&&visible(m,"defend",a)).map(a=>a.pos);if(m.side==="attack"&&!occupied(m,m.playerPos))targets.push(m.playerPos);
+   const p=targets.length?path(m,b.pos,targets,"defend"):path(m,b.pos,[idx(4,2)],"defend");if(p?.length)b.pos=p[0];}
+ }
+ // At most one player engagement per action; other teams use the same combat engine.
+ if(!alreadyFought)battle=playerCollision(s,m,trace);
+ const fought=new Set();
+ for(const a of m.bots.filter(b=>b.side==="attack"&&activeBot(b))){
+  if(fought.has(a.id))continue;
+  const d=m.bots.find(b=>b.side==="defend"&&activeBot(b)&&!fought.has(b.id)&&adjacent(a.pos,b.pos));
+  if(d){botBattle(s,m,a,d);fought.add(a.id);fought.add(d.id);continue;}
+  const n=nextGate(m,a.pos);if(n&&n.route.length===0){botBattle(s,m,a,null,n.id);fought.add(a.id);if(m.gates.main.captured)break;}
+ }
+ checkEnd(s,v);return battle;
+}
+function siegeTrapQuote(s,uid,pos){const m=s.modes.siege.match,u=ownedById(s,uid),type=cardById(u.cardId).type;
+ ensure(m?.status==="active"&&m.side==="defend","只有守方可放置伏兵");int(pos,0,width*height-1,"伏兵位置");ensure(!s.army.ids.includes(uid),"伏兵須為未出戰的養成武將");
+ ensure(!occupied(m,pos)&&((type==="ranged"&&char(m,pos)==="t")||(type!=="ranged"&&char(m,pos)===".")),"此格不可配置該兵種");
+ ensure(m.traps.filter(t=>t.owner==="human").length<R.ambushLimit&&!m.traps.some(t=>t.pos===pos&&t.type===type||t.uid===uid)&&!m.cooldowns.some(t=>t.pos===pos&&t.type===type),"伏兵已配置或冷卻中");
+ return {type,cost:Math.ceil(meritRank(u.merit)[3]*R.defenseRiceFactor)};
+}
+function siegeView(s){const m=s.modes.siege.match;if(!m)return null;return {width,height,tiles:Array.from({length:width*height},(_,i)=>({id:i,type:char(m,i),region:zone(m,i),open:open(m,i,m.side),captured:occupied(m,i),gate:gateId(char(m,i)),path:m.status==="active"?siegePath(m,i)?.length??null:null,units:m.bots.filter(b=>b.pos===i&&visible(m,m.side,b)).map(b=>({id:b.id,name:b.name,side:b.side,source:b.snapshot?.kind??"npc",hp:hpTotal(b)})),traps:m.traps.filter(t=>t.pos===i&&(m.side==="defend"||occupied(m,i))).map(t=>t.type)})),gates:Object.entries(m.gates).map(([id,g])=>({id,name:mapOf(m).gates[id].name,captured:g.captured,hp:hpTotal(g),units:mapOf(m).gates[id].ids.map(c=>({name:cardById(c).name,hp:g.hp[c]})),attackable:m.side==="attack"&&!g.captured&&targets(m,id).includes(m.playerPos)})),visibleCount:m.bots.filter(b=>visible(m,m.side,b)).length,standings:[{name:"我方",points:m.points,side:m.side},...m.bots.map(b=>({name:b.name,points:b.points,side:b.side}))].sort((a,b)=>b.points-a.points)};
+}
+function siegeStep(s,a,{trace=true,formal=null}={}){
+ const v=s.modes.siege,m=v.match;
+ switch(a.type){
+ case "siegeOpen":ensure(v.status!=="active"&&SIEGE_MAPS.some(x=>x.id===a.castle),"攻城戰尚未結束或地圖不存在");Object.assign(v,freshSiege(),{status:"active",event:v.event+1,day:1,castle:a.castle});return {event:"攻城戰開始 · "+mapOf({castle:a.castle}).name};
+ case "siegeStart":{ensure(v.status==="active"&&(!m||m.status==="finished")&&v.played<R.perDay,"今日參戰次數已達上限或本陣未結束");ensure(["attack","defend","random"].includes(a.side)&&ready(s)&&s.army.ids.length>=2,"選擇攻守及補足軍團兵力");const start=a.start??1;int(start,0,2,"起始陣");const side=a.side==="random"?(modeRandom(s)<.5?"attack":"defend"):a.side;v.match=makeMatch(s,v,side,start,formal?.siege??[]);v.played++;return {event:"已報名"+(side==="attack"?"攻方":"守方")+"，本日第 "+v.played+" 陣"};}
+ case "siegeNextDay":ensure(v.status==="active"&&(!m||m.status==="finished"),"先完成本陣");if(v.day===R.days){v.status="completed";v.match=null;const rank=1+Object.values(v.rivals).filter(r=>r.points>=v.totalPoints).length,gems=v.totalPoints>=R.settlement.eventMinPoints?(R.settlement.eventTopGems[rank]??0):0;s.wallet.gems+=gems;v.eventReward={rank,gems,certificate:gems>0};return {event:"三日攻城戰結束・總戰功 "+v.totalPoints+"・模擬排名 "+rank+(gems?"・軍忠狀及寶石 +"+gems:"")};}v.day++;v.played=0;v.match=null;return {event:"攻城戰第 "+v.day+" 日"};
+ }
+ ensure(m?.status==="active","尚未進入進行中的攻城戰");let battle=null,event="";
+ switch(a.type){
+ case "siegeChooseStart":int(a.start,0,2,"起始陣");ensure(m.side==="attack"&&START.includes(m.playerPos),"只能從起始陣切換");m.playerPos=m.playerHome=START[a.start];event="變更起始陣";break;
+ case "siegeMove":{int(a.to,0,width*height-1,"目的地");const route=siegePath(m,a.to);ensure(route?.length>0,"該格無可通行路線");ensure(ready(s),"先補充兵力");if(m.delay){m.delay=0;battle=tick(s,v,trace);event="解除伏兵停滯";break;}
+  for(const p of route){if(m.status!=="active")break;m.playerPos=p;triggerTraps(s,m,p);battle=playerCollision(s,m,trace);const after=tick(s,v,trace,!!battle);battle??=after;if(battle||m.delay)break;}
+  event="進軍至 "+xy(m.playerPos).join(",")+"・第 "+m.minute+" 分";break;}
+ case "siegeGate":ensure(m.side==="attack"&&Object.hasOwn(m.gates,a.gate)&&!m.gates[a.gate].captured&&targets(m,a.gate).includes(m.playerPos),"必須接近未攻陷的城門");ensure(!m.delay&&ready(s),"先解除伏兵或補兵");battle=battlePlayer(s,m,{gate:a.gate},trace);ensure(battle,"兵力或糧食不足");tick(s,v,trace,true);event=battle.summary.title+"・"+mapOf(m).gates[a.gate].name;break;
+ case "siegeWait":{const n=a.minutes??1;int(n,1,5,"等待分鐘");m.delay=0;for(let i=0;i<n&&m.status==="active";i++){battle=tick(s,v,trace);if(battle)break;}event="等待・第 "+m.minute+" 分";break;}
+ case "siegeHeal":{const us=army(s),cost=Math.ceil(us.reduce((n,u)=>n+1000-u.hp,0)/s.rules.restHpPerRice*villageStats(s).restFactor);ensure(cost>0&&s.wallet.rice>=cost,"無須補兵或糧食不足");s.wallet.rice-=cost;for(const u of us)u.hp=1000;battle=tick(s,v,trace);event="補充兵力，糧 -"+cost;break;}
+ case "siegeTrap":{const q=siegeTrapQuote(s,a.uid,a.pos);ensure(s.wallet.rice>=q.cost,"糧食不足");s.wallet.rice-=q.cost;m.traps.push({pos:a.pos,type:q.type,uid:a.uid,owner:"human"});battle=tick(s,v,trace);event="伏兵配置完成，糧 -"+q.cost;break;}
+ case "siegeAbandon":event=settle(s,v,"abandoned",true);break;
+ default:throw Error("未知攻城行動 "+a.type);
+ }
+ if(m.status==="finished"&&a.type!=="siegeAbandon")event+=" ｜ "+m.log[0];return {event,...(battle?{battle}:{})};
+}
+
+return {SIEGE_CATALOG,freshSiege,siegeActive,validateSiege,siegePath,siegeRice,siegeTrapQuote,siegeView,siegeStep};
+})();
+
+const module_23=(()=>{
+const {SIEGE_CATALOG,siegeView,siegeRice,siegeTrapQuote}=module_24;
+const {cardById,ownedById}=module_28;
+const {villageStats}=module_30;
+const R=SIEGE_CATALOG.rules,sideName={attack:"攻方",defend:"守方",abandoned:"退出"},tileLabel={"#":"城牆","H":"本丸門","D":"本丸","g":"一之門","G":"巨大門","j":"三之門","r":"里門","R":"多重里門","s":"里門","A":"一之陣","B":"二之陣","C":"三之陣","t":"鐵砲席",".":"道路"};
+let trapUid="",trapPos="";
+function renderSiege({s,parent,act,node,btn,box,row,choice,online}){
+ const v=s.modes.siege,m=v.match,active=m?.status==="active";
+ const top=box("攻城戰 · "+(v.castle?SIEGE_CATALOG.maps.find(x=>x.id===v.castle).name:"選擇城池"),parent);
+ top.append(node("p","三日、每日最多三陣，雙方各10支軍團。每陣40虛擬分鐘，攻破本丸門即攻方勝；時間到守方勝。"+(online?"其他玩家由已發表快照補足，不足用NPC。":"單人戰役以NPC隊伍模擬其他參戰者。")));
+ top.append(node("p","第 "+v.day+" / "+R.days+" 日 · 今日參戰 "+v.played+" / "+R.perDay+" · 累計戰功 "+v.totalPoints+" · 勝場 "+v.wins));
+ if(v.status!=="active"){row(top,...SIEGE_CATALOG.maps.map(x=>btn("開啟 "+x.name,()=>act({type:"siegeOpen",castle:x.id}))));}
+ else if(!active){
+  top.append(node("p","選擇攻方（每戰不扣糧，突破城門）或守方（每戰一般糧耗1/3，迎擊及伏兵）。"));
+  row(top,btn("加入攻方",()=>act({type:"siegeStart",side:"attack",start:1}),v.played>=R.perDay||s.army.ids.length<2||s.army.ids.some(id=>ownedById(s,id).hp===0)),btn("加入守方",()=>act({type:"siegeStart",side:"defend"}),v.played>=R.perDay||s.army.ids.length<2||s.army.ids.some(id=>ownedById(s,id).hp===0)),btn("隨機分配",()=>act({type:"siegeStart",side:"random"}),v.played>=R.perDay||s.army.ids.length<2||s.army.ids.some(id=>ownedById(s,id).hp===0)),btn(v.day===R.days?"結束三日攻城戰":"攻城戰下一日",()=>act({type:"siegeNextDay"})));
+ }
+ if(m){
+  const view=siegeView(s),healthy=s.army.ids.every(id=>ownedById(s,id).hp>0),healCost=Math.ceil(s.army.ids.reduce((n,id)=>n+1000-ownedById(s,id).hp,0)/s.rules.restHpPerRice*villageStats(s).restFactor);
+  const status=box(sideName[m.side]+"・第 "+m.minute+" / 40 分・戰功 "+m.points,parent);
+  status.append(node("p",active?"現在每場糧耗 "+siegeRice(s)+"。點格子移動（最短可通行路線）；遭遇敵軍時自動戰鬥。備大將兵力會保留。":"本陣結束："+sideName[m.winner]+(m.winner==="abandoned"?"":"勝利")));
+  if(active){
+   if(m.side==="attack"&&["A","B","C"].includes(view.tiles[m.playerPos].type))row(status,...[0,1,2].map((i)=>btn("切換"+["一","二","三"][i]+"之陣",()=>act({type:"siegeChooseStart",start:i}))));
+   row(status,btn("等待 1 分",()=>act({type:"siegeWait",minutes:1},true)),btn("等待最多 5 分",()=>act({type:"siegeWait",minutes:5},true)),btn("士兵完全恢復（"+healCost+"糧）",()=>act({type:"siegeHeal"},true),healCost===0||s.wallet.rice<healCost),btn("退出本陣",()=>{if(confirm("退出此陣不給報酬，仍計入每日參戰次數。"))act({type:"siegeAbandon"});}));
+  }
+  const map=box("城池大地圖（復原規則示意，非原版逐格地圖）",parent),grid=node("div",undefined,"siegeGrid");
+  for(const t of view.tiles){const allies=t.units.filter(u=>u.side===m.side).length,enemies=t.units.length-allies,current=t.id===m.playerPos,cls="siegeTile "+(!t.open?"siegeBlocked":t.captured?"siegeCaptured":"siegeDefended")+(current?" siegeCurrent":"");const label=tileLabel[t.type],b=btn(label+(current?"\n我方":"")+(allies?"\n友"+allies:"")+(enemies?" 敵"+enemies:"")+(t.traps.length?"\n伏"+t.traps.length:""),()=>act({type:"siegeMove",to:t.id},true),!active||!healthy||t.path===null||t.path===0);
+   b.className=cls;b.title=label+(t.path!==null?" · 移動 "+t.path+" 格":"")+(t.units.length?" · "+t.units.map(u=>u.name+" "+u.hp).join("、"):"");grid.append(b);}
+  map.append(grid,node("p","綠色：攻方已控制區域；米色：守方區域；深色：不可通行。敵隊依原版區域視野規則隱藏。"));
+  const gs=box("城門與備大將",parent);
+  for(const g of view.gates){const line=node("div",undefined,"siegeGate");line.append(node("strong",g.name+" · "+(g.captured?"已攻陷":"剩餘兵力 "+g.hp)),node("p",g.units.map(u=>u.name+" "+u.hp).join("、")));if(active&&g.attackable)line.append(btn("挑戰・觀看",()=>act({type:"siegeGate",gate:g.id},true),!healthy||!!m.delay));gs.append(line);}
+  if(active&&m.side==="defend"){
+   const traps=box("伏兵配置 · "+m.traps.filter(t=>t.owner==="human").length+" / "+R.ambushLimit,parent),reserves=s.owned.filter(u=>!s.army.ids.includes(u.uid));
+   traps.append(node("p","使用未上陣武將。足輕延遲，騎馬小傷害，鐵砲專用席狙擊鄰格；所需糧食按功勳估算。已攻陷區域不可設置。"));
+   if(!reserves.length)traps.append(node("p","沒有可用後備武將。"));
+   else{if(!reserves.some(u=>u.uid===trapUid))trapUid=reserves[0].uid;const tiles=view.tiles.filter(t=>t.type==="."||t.type==="t");if(!tiles.some(t=>String(t.id)===trapPos))trapPos=String(tiles[0].id);
+    const u=choice(reserves.map(u=>[u.uid,cardById(u.cardId).name+"・功勳 "+u.merit]),trapUid,id=>{trapUid=id;update();}),p=choice(tiles.map(t=>[String(t.id),"格 "+t.id+" "+tileLabel[t.type]+(t.captured?"（攻方）":"")]),trapPos,id=>{trapPos=id;update();});
+    const cost=node("span"),submit=btn("配置伏兵",()=>act({type:"siegeTrap",uid:trapUid,pos:Number(trapPos)},true));const wasBusy=submit.disabled;
+    function update(){let q=null,error="";try{q=siegeTrapQuote(s,trapUid,Number(trapPos));}catch(e){error=e.message;}cost.textContent=q?"糧 "+q.cost:error;submit.disabled=wasBusy||!q||s.wallet.rice<q.cost;}update();row(traps,u,p,cost,submit);}
+  }
+  const log=box("本陣戰況",parent);for(const line of m.log.slice(0,12))log.append(node("p",line));
+  const roster=box("本陣戰功榜 · 模擬20隊",parent);for(const [i,r] of view.standings.entries())roster.append(node("p",(i+1)+". "+r.name+" "+sideName[r.side]+" ｜ "+r.points));
+ }
+ if(v.eventReward)top.append(node("p","三日模擬排名 "+v.eventReward.rank+"，"+(v.eventReward.certificate?"獲軍忠狀與寶石 +"+v.eventReward.gems:"未取得排名獎勵")+"；排名及寶石換算為單機原型。"));
+ if(v.rounds.length){const history=box("三日參戰結算",parent);for(const z of v.rounds)history.append(node("p","第 "+z.day+" 日｜"+sideName[z.side]+"｜"+sideName[z.winner]+(z.winner==="abandoned"?"":"勝")+"｜戰功 "+z.points+"｜第 "+z.ranking+" 名｜NP +"+z.np+" 寶石 +"+z.gems));}
+}
+
+return {renderSiege};
+})();
+
+const module_36=(()=>{
 // Generated from docs/audits/fc2-v012/growth-curves.json observedPreferredProvenance.
 // J: Japanese individual page; Z: Chinese individual page; E: inferred; C: transcription correction.
 const FC2_GROWTH_PROVENANCE={"1001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1002":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1003":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1004":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1005":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1006":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1007":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1008":{"attack":"JEEJEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1009":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJEEEEEEEJ"},"1010":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1011":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1012":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1013":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1014":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1015":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1016":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJEEJJJ","virtue":"JJJEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1017":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1018":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1019":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1020":{"attack":"JJJJEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1021":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1022":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"1024":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2002":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJEEJEEEJEJEEEEJEEEEJ","virtue":"JEEEEEJJJJJEEEJEEEEEJ","strategy":"JJJJJJJJJJJJEEEEEEEEJ"},"2003":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2004":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2005":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2006":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2007":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2008":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2009":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2010":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2011":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2012":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2013":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2014":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2015":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2016":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2017":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2018":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2019":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2020":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2021":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2022":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2023":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2024":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJCJJJJ"},"2025":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2026":{"attack":"JJJJJJJJJJJJJJJJJZZZJ","defense":"JJJJJJJJJJJJJJJJJZZZJ","speed":"JJJJJJJJJJJJJJJJJZZZJ","virtue":"JJJJJJJJJJJJJJJJJZZZJ","strategy":"JJJJJJJJJJJJJJJJJZZZJ"},"2027":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJEEEEEJEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2028":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2029":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJEJJJJJJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJEJJEJJJJJJ"},"2030":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2031":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2032":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2033":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2034":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2035":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJEEEEEJJEEEEEEEEJ","speed":"JJJJJEEEEEJEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJEEEJEEEJJEEEEEEEEEJ"},"2036":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2037":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJEEEEJJJEJ","speed":"JJJJJJJEJJJEEJJJJEJEJ","virtue":"JEEEEJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2038":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2039":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2040":{"attack":"JJEEEJEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2041":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJEEEEEEEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2042":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2043":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2044":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2045":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJEEEEEEEJEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2046":{"attack":"JJJJJJJJJEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2047":{"attack":"JJJJEEEJEEJJJEJJEJEEJ","defense":"JJJJJJJJJJJJJEJJJJJJJ","speed":"JJJJJEEJEEEEEEEJEEEEJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJEEEEJJEEJ"},"2048":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJEEJ","speed":"JJJJJEEEEJJJJEEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2049":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2050":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2051":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2052":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"2053":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3002":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3003":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3004":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3005":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3006":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3007":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3008":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3009":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3010":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3011":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3012":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3013":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3014":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3015":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3016":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3017":{"attack":"JJJJJJJJJJJJEEEJJEJJJ","defense":"JJJJJJJJJJJJJJJJEEJEJ","speed":"JJJJJJJJJJJEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJEEEEJJJJJJJJEEJJJ"},"3018":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3019":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3020":{"attack":"JJJJJJEEJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJEEEEJJJJJ","speed":"JJJJJJJJJJJEEEEEEJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEJEJJJJJJJJJ"},"3021":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3022":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3023":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3024":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJEEEEEEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJEEEEJEEEEJ","strategy":"JJJJJJJJJJJEJEJEEEJEJ"},"3025":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJEEEEEEEJJEEEEEEJ","virtue":"JJJEJJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJEJJEJEEEEEEJ"},"3026":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3027":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3028":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3029":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3030":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJEJJJJJJJJJJEEJ","virtue":"JJJJJEJEEEEEEEEEEEEEJ","strategy":"JJJJJEJJJJJJJJJJJJJJJ"},"3031":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJEEEEEJEJEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJEJJEEEJ","virtue":"JJJJJJEEEEEEEEEJEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3032":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3033":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3034":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3035":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3036":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3037":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3038":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3039":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3040":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3041":{"attack":"JJJJJJEEJEEEJEJJJJJEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJEJEEJJEEEJ"},"3042":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3043":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3044":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3045":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJEEEEEEEEEEEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3046":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3047":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3048":{"attack":"JJJJJJJJJJEJJEEEJJEEJ","defense":"JJJJJJJJJJJJJEEEEEEEJ","speed":"JJJJJJJJJJJJJEEEJJEEJ","virtue":"JJEJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJEEEEEEEEJ"},"3049":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3050":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3051":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3052":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3053":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3054":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3055":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3056":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3057":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3058":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJEEEEEEEEEEEJ","virtue":"JJJJJEJEEEEEEEEEEEEEJ","strategy":"JJJJJEJEEEEEEEEEEEEEJ"},"3059":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3060":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3061":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3062":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3063":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJEEEJEEJJJJEEEJ","speed":"JJJJJJJEEEJJJJJJEJJJJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3064":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJEEEEJEEEEJ","speed":"JJJJJEEEEEJEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJEJEJJEJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3065":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3066":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3067":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3068":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3069":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3070":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3071":{"attack":"JJJJJJJJJJJJEEEEEEEEJ","defense":"JJJJJJEJJJEEEEEEEEEEJ","speed":"JJJJJJEEJJEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJEEJEJ"},"3072":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3073":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJEEEEJEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3074":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3075":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3076":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3077":{"attack":"JJJJJJJEEEJJJEJJEEEEJ","defense":"JJJJJJJEEEJEEEEJEEEEJ","speed":"JJJJJJJJJJJJJJJJJEEJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJEEEEEEEEEJ"},"3078":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3079":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3080":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3082":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3083":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3084":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJEEEEEEEEEEJ","speed":"JJJJJJJJJJJJEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEEEEEEEEEEEJ"},"3085":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3086":{"attack":"JJJJJJJJJJJJEEJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJEEEEEJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJEEEJ"},"3087":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3088":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJEEEEEEEEEEJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3089":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3090":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3091":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3092":{"attack":"JJJJJJJJJJJEJJEEJEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJEJEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3093":{"attack":"JJJJJJJJJJJJJJJJJJEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJEEEEJJEEEEJEEEEJ","virtue":"JJJJJEEEEEJEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3094":{"attack":"JJJJJJJJJJJJEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3095":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3096":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3097":{"attack":"JJJJJJJJJJJJJJJJEEEEJ","defense":"JJJJJJJJJEEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJEJEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEJJJJJJJJJJEEJJJ"},"3098":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3099":{"attack":"JJJJJJJJEJJEEEEEEEEEJ","defense":"JJJJEEJEEEEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJEEEJ","virtue":"JJEEEEJEEEEEEEEEEEEEJ","strategy":"JJJJEEJEEEEEEEEEEEEEJ"},"3100":{"attack":"JJEEEEEEEEEEEEEEEEJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJEEEJJJJJJEEJJEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJEJJJJJJJJJJJJJ"},"3101":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3102":{"attack":"JJJJEEEEEEEEEEEEEEEEJ","defense":"JJJJJJEEEEEEEEEEEEEEJ","speed":"JJJJJJJJEEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJEEEEEEEEEEEEEEEEJ"},"3103":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJEEEEEEEEJJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJEEJEEEEEEEJ"},"3104":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJEEEEEEEEEEEEEEEJ","speed":"JJJJJEEEEEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEEEEEEEEEEEJ"},"3105":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJEEJJJJJJJJJJJJJJ","speed":"JJJJJJJEJJEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJEJEJJEEEEEJ"},"3106":{"attack":"JJJJJJJEEEEEEEEEJEEEJ","defense":"JJJJJJJJJJEEEEJEEEEEJ","speed":"JJJJJJJJJJJEEEEEJEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3107":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJEEEEJ"},"3108":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3109":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"3111":{"attack":"JJJJEEEEEEEEEEEEEEEEJ","defense":"JJJEEEEEEEEEEEEEEEEEJ","speed":"JJEEEEEEEEEEEEEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJEEEEEEEEEEEEEEEEEEJ"},"4001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4002":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4003":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4004":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4005":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4006":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4007":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4008":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4009":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4010":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JEJJEEEEEEEEEEEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4011":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4012":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJEEEEEEEEJJEEEEEEEEJ","speed":"JJJJJEJJJEEEJJJJJJEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJEEEEEJJEEJJEEEEEJ"},"4013":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4014":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4015":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4016":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJEJJJEEEEEEEJ","speed":"JJJJEEEEEEJEEEEEEEEEJ","virtue":"JJJJEEEEEEEEEEEEEEEEJ","strategy":"JJEEEEEEEEEEEEEEEEEEJ"},"4017":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4018":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4019":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4020":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4021":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4022":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4023":{"attack":"JJJJJJJJJEEEEEEEEEEEJ","defense":"JJEJJJEEEEEEEEEEEEEEJ","speed":"JJJJJJJJJEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJEEEEEEEEEEEEEEEEJ"},"4024":{"attack":"JJJJJEJEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJEEEEEEEEJ","speed":"JJJJJJJJJJJJJEEJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEJJJJJJJJJJJ"},"4025":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJCJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4026":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4027":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4028":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4029":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4030":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4031":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4032":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4033":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4034":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4035":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4036":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4037":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4039":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4040":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4041":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4042":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4043":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4044":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4045":{"attack":"JJEEEEEEEEJEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4046":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4047":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4048":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4049":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4050":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4051":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4052":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4053":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4054":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4055":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4056":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4057":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4058":{"attack":"JJJJEEJJEEEEEEEEEEEEJ","defense":"JJJJEEEEJJEEEEEEEEEEJ","speed":"JJJJEEEEJJEEEEEEEEEEJ","virtue":"JJJJJJJJJJEEEEEEEEEEJ","strategy":"JJJJJEEEJJEEEEEEEEEEJ"},"4059":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJEEEEEEEEEEEEEEEJ","speed":"JJJJJEEEEEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEEEEEEEEEEEJ"},"4060":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4061":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4062":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4063":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4064":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4065":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4066":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JCJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4067":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4068":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJEEJEEJJJJJJJJJEJ","speed":"JJJJJEEEJJEEEEEEEEEEJ","virtue":"JJJJJJJJJJEEEEJEJEEEJ","strategy":"JJJJJEEEEEJJJJJJJEEEJ"},"4069":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4070":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4071":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4072":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4073":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4074":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4075":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJEEEEEEEEEEEEEEJJ","virtue":"JJJJJEEEJEEEEEEEEEEEJ","strategy":"JJJJJEEJJEEEEEEEEEEEJ"},"4076":{"attack":"JJJJJJJJJJJJJJJEEEEEJ","defense":"JJJJJEEEEEEEEEEEEEEEJ","speed":"JJJJJJEJJJEEEEEEEEEEJ","virtue":"JJJJJJCJJJJJEEEEEEEEJ","strategy":"JJJJJJJJJJJJJEEEEEEEJ"},"4077":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4078":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJEEEEEEEJJJ","speed":"JJJJJEEEEEEEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4079":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4080":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJEJJJJJ","speed":"JJEEEJJJJEJEEJEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJEJEJ"},"4081":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4082":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4083":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJEEEEEEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4085":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4086":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJEEEEEEEEEEEEEJ","virtue":"JJJJJJJJJJJJEEEEEJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4087":{"attack":"JJJJJEEEEEEEEEEEEEEEJ","defense":"JJJJJJEEEEEEEEEEEEEEJ","speed":"JJJJJJEEEEEEEEEEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEEEEEEEEEEEJ"},"4088":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJEEEJEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4089":{"attack":"JJJJJZZZZZZZZZZZZZZZJ","defense":"JJJJJJJJJJJZZZZZZZZZJ","speed":"JJJJJZZZZZZZZZJZZZZJJ","virtue":"JJJJJZZZZZZZZZZZZZZZJ","strategy":"JJJJJZZZZZZZZZZJZJZZJ"},"4093":{"attack":"JJJJJJJJJJJJEEEEEEEEJ","defense":"JJJJJEJEEJJEEEEEEEEEJ","speed":"JJJJJEEEJJJJEEJEEEEEJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJEEEEEEEEEEEEEEEJ"},"4094":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJEJJEEEEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4095":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"4096":{"attack":"JEEEEEEEEEEEEEEEEEEEJ","defense":"JEEEEEEEEEEEEEEEEEEEJ","speed":"JEEEEEEEEEEEEEEEEEEEJ","virtue":"JEEEEEEEEEEEEEEEEEEEJ","strategy":"JEEEEEEEEEEEEEEEEEEEJ"},"5000":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5002":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5003":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJEEEEEEJEEEJJ","speed":"JJEJEEEJEEEEEEEEEEEEJ","virtue":"JJJJJJJEEJJJJJEEEJEEJ","strategy":"JJJJJJJJJEEJEJJEEEEEJ"},"5004":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJJJJJJJJJJ","speed":"JJJJJJJJJJJJJJJJJJJJJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5005":{"attack":"JJEEEEEEEEEEEEEEEEEEJ","defense":"JJJJJJJJJJJJEEEEEEEEJ","speed":"JJJJEEEEEEEEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5006":{"attack":"JJJJJJJEJJJJJJJJJJJJJ","defense":"JJJJJJJJJJEJJJJJJEEEJ","speed":"JJJJJJJJJJJEEEJJJJJEJ","virtue":"JJJJJJEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"},"5007":{"attack":"JJJJEEEEEEEEEEEEJEEEJ","defense":"JJEEEJEEEEEEEEEEEEEEJ","speed":"JEEEEEEEEEEEEEEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEJEEEJ","strategy":"JEEEEEEEEEEEEEEEEEEEJ"},"5008":{"attack":"JJJJJJJJJJJJJJJJJEEEJ","defense":"JJJJJJJJJEEEJJJEEEEEJ","speed":"JEEEEEEEEEEEEEEEEEEEJ","virtue":"JJJJJJJJJJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJCJJJJJJJ"},"5009":{"attack":"JJJJJJJJJJJJJJJJEEEJJ","defense":"JJJJJEEEEEJEEEEEEEEEJ","speed":"JJJJJJJJJJJJJJEEEEEEJ","virtue":"JJEEEEEEEEEEEEEEEEEEJ","strategy":"JJJJJJJJJJJJJEEEJJJJJ"},"5011":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":"JJJJJJJJJJJJJJJJJEEEJ","speed":"JJJJJJJJEJJEEEEEEEEEJ","virtue":"JJJJJJJJEJJJJJJJJJJJJ","strategy":"JJJJJJJJJJJJJJJJJJJJJ"}};
@@ -2274,17 +2609,17 @@ const FC2_GROWTH_PROVENANCE={"1001":{"attack":"JJJJJJJJJJJJJJJJJJJJJ","defense":
 return {FC2_GROWTH_PROVENANCE};
 })();
 
-const module_30=(()=>{
+const module_35=(()=>{
 const {FC2_CARDS,FC2_SKILLS}=module_8;
 const {FC2_CURVES,FC2_CARD_SOURCES}=module_9;
-const {FC2_GROWTH_PROVENANCE}=module_31;
+const {FC2_GROWTH_PROVENANCE}=module_36;
 const {FC2_FORMATIONS}=module_4;
 const {SKILL_TRANSFER_RESTRICTIONS,canonicalSkill}=module_1;
-const {ELEMENTS,ATTRIBUTE,CAMPAIGN_RULES}=module_24;
+const {ELEMENTS,ATTRIBUTE,CAMPAIGN_RULES}=module_26;
 const {FORMATIONS}=module_3;
 const {SKILL_CLASS}=module_17;
 const {ensure,numeric,clone}=module_19;
-const {cardById,emptyElements,sumTraining,nativeAvailable,unlocked,skillLevel,trainingRequirements,trainingQuote,trainingFacilityCap,effectiveStats,drawProbability,transferQuote,LEVEL_SKILLS,SKILL_BOOK_LIMIT}=module_25;
+const {cardById,emptyElements,sumTraining,nativeAvailable,unlocked,skillLevel,trainingRequirements,trainingQuote,trainingFacilityCap,effectiveStats,drawProbability,transferQuote,LEVEL_SKILLS,SKILL_BOOK_LIMIT}=module_28;
 const PLANNER_VERSION=1;
 const PROVENANCE_LABELS={J:"日文逐卡頁觀測",Z:"中文逐卡頁觀測",E:"成長模型補缺・推估",C:"抄錄異常修正・推估"};
 const object=v=>v!==null&&typeof v==="object"&&!Array.isArray(v);
@@ -2412,11 +2747,11 @@ const PLANNER_CATALOG={version:PLANNER_VERSION,cardCount:FC2_CARDS.length,proven
 return {PLANNER_VERSION,PROVENANCE_LABELS,transferableTo,cardGrowth,catalogCards,catalogCard,blankPlan,validatePlan,memberFromCard,evaluatePlan,PLANNER_CATALOG};
 })();
 
-const module_23=(()=>{
-const {ELEMENTS,ATTRIBUTE}=module_24;
+const module_34=(()=>{
+const {ELEMENTS,ATTRIBUTE}=module_26;
 const {FC2_SKILLS}=module_8;
-const {cardById,unlocked,skillLevel,LEVEL_SKILLS}=module_25;
-const {PLANNER_CATALOG,PROVENANCE_LABELS,catalogCards,catalogCard,blankPlan,validatePlan,memberFromCard,evaluatePlan}=module_30;
+const {cardById,unlocked,skillLevel,LEVEL_SKILLS}=module_28;
+const {PLANNER_CATALOG,PROVENANCE_LABELS,catalogCards,catalogCard,blankPlan,validatePlan,memberFromCard,evaluatePlan}=module_35;
 const unitTypes={infantry:"足輕",cavalry:"騎馬",ranged:"鐵砲"},statNames={火:"攻",地:"防",風:"速",水:"德",空:"策"},marks={J:"●",Z:"●",E:"△",C:"※"};
 const orbLabel=values=>ELEMENTS.map(e=>e+" "+(values[e]??0)).join("／");
 const node=(tag,label,cls)=>{const e=document.createElement(tag);if(label!==undefined)e.textContent=label;if(cls)e.className=cls;return e;};
@@ -2556,7 +2891,7 @@ function mountCatalogUI({download}){
 return {mountCatalogUI};
 })();
 
-const module_33=(()=>{
+const module_38=(()=>{
 // Original daily reward amounts transcribed from the archived early-web-game community table.
 // Single-player prize economy scaling is explicit and independent of original values.
 const LEAGUE_SOURCES={
@@ -2594,91 +2929,7 @@ const LEAGUE_REWARDS=[[{"position":1,"np":1000,"tickets":{"吉":1,"福":0},"orbs
 return {LEAGUE_SOURCES,LEAGUE_RULES,LEAGUE_RANKS,LEAGUE_THEMES,LEAGUE_REWARDS};
 })();
 
-const module_36=(()=>{
-// Shared conversion from a published (attacker-side) immutable army to the
-// opposing side. Only server-selected records enter authoritative mode actions.
-function snapshotEnemy(scenario,snapshot){
- const team=JSON.parse(JSON.stringify(snapshot.team));
- for(const u of team.units){u.id="b"+u.cardId;u.x=scenario.board.width-1-u.x;}
- for(const ult of team.ultimates??[]){ult.casterId="b"+ult.casterId.slice(1);ult.linkerId="b"+ult.linkerId.slice(1);}
- return team;
-}
-function snapshotReference(snapshot){
- return {id:snapshot.id,playerId:snapshot.playerId,name:snapshot.name,kind:snapshot.kind,revision:snapshot.revision};
-}
-function snapshotPower(team){
- return team.units.reduce((n,u)=>n+u.attack+u.defense+u.speed+u.virtue+u.strategy+u.skills.reduce((a,k)=>a+12+5*(u.skillLevels?.[k]??1),0),0);
-}
-
-return {snapshotEnemy,snapshotReference,snapshotPower};
-})();
-
-const module_35=(()=>{
-/** Shared battle adapter for non-campaign modes. Deliberately leaves the war,
- * its RNG streams, and original battleOnce path untouched. All effects apply
- * to a cloned campaign state; callers own mode-specific rewards/progression. */
-const {FC2_PROFILE}=module_8;
-const {SKILL_GROWTH_PROFILE}=module_18;
-const {ELEMENTS}=module_24;
-const {SKILL_CLASS}=module_17;
-const {ULTIMATES}=module_13;
-const {cardById,ownedById,effectiveStats,nativeAvailable,skillLevel,LEVEL_SKILLS,meritRank}=module_25;
-const {villageStats}=module_27;
-const {makeScenarioV3,simulateV3}=module_11;
-const {snapshotEnemy,snapshotReference}=module_36;
-const {ensure,numeric}=module_19;
-function modeRandom(s){
- s.modes.rngState=(Math.imul(1664525,s.modes.rngState)+1013904223)>>>0;return s.modes.rngState/4294967296;
-}
-function modeRice(s){const us=s.army.ids.map(id=>ownedById(s,id));return Math.ceil(us.reduce((n,u)=>n+meritRank(u.merit)[3],0)/us.length*s.rules.riceScale);}
-function modeScenario(s,{
- ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[],enemySnapshot=null
-}={}){
- ensure(!s.sortie,"合戰出征中，請先結束出征");
- ensure(Array.isArray(ids)&&ids.length>=1&&ids.length<=5&&ids.includes(captain),"敵方隊伍無效");
- const r=s.rules,us=s.army.ids.map(id=>ownedById(s,id)),team=us.map(u=>u.cardId),leader=ownedById(s,s.army.captain).cardId;
- ensure(fullHp||us.every(u=>u.hp>0),"先補充軍團兵力");
- const sc=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team,captain:leader,formation:s.army.formation,map,weather});
- if(r.skillGrowth)sc.skillGrowthProfile=SKILL_GROWTH_PROFILE;
- sc.rules.maxRounds=r.battleRounds;sc.roundLimitResolution=r.survivorDecision?"survivorCount":"draw";sc.teams[0].name="我方";
- for(const u of sc.teams[0].units){const own=us.find(x=>x.cardId===u.cardId);Object.assign(u,effectiveStats(own,r));u.initialHp=fullHp?1000:own.hp;u.skills=[...own.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,skillLevel(own,n)]));}
- sc.teams[0].ultimates=useUltimates?s.ultimateLoadout.filter(a=>s.ultimateStock[a.name]>0).map(a=>({name:a.name,casterId:"a"+ownedById(s,a.caster).cardId,linkerId:"a"+ownedById(s,a.linker).cardId,linkBonus:villageStats(s).linkBonus+(r.historicalProgression&&s.cooperation.includes([a.caster,a.linker].sort().join(":"))?5:0)})):[];
- const foe=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team:ids,captain,formation,map,weather}).teams[0];foe.name=name;
- for(const u of foe.units){
-  const c=cardById(u.cardId),own={cardId:c.id,training:Object.fromEntries(ELEMENTS.map(e=>[e,e===c.element?specialty:Math.min(other,specialty)]))};
-  const override=enemyStats[u.cardId]??{};u.x=sc.board.width-1-u.x;u.id="b"+u.cardId;
-  Object.assign(u,effectiveStats(own,r));for(const k of ["attack","defense","speed","virtue","strategy","job"])if(override[k]!==undefined)u[k]=override[k];
-  const hit=override.hp??hp;u.maxHp=Math.max(1000,hit);u.initialHp=enemyHp[u.cardId]??hit;
-  const learned=nativeAvailable(own);own.skillBook=learned;u.skills=[...new Set([...c.skills.filter(n=>learned.includes(n)),...learned])].slice(0,skillSlots);
-  if(override.skills!==undefined)u.skills=[...override.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,override.skillLevels?.[n]??Math.max(1,skillLevel(own,n))]));
- }
- foe.units=foe.units.filter(u=>u.initialHp!==0);ensure(foe.units.some(u=>u.captain),"敵主將已擊破");if(enemyUltimates.length)foe.ultimates=enemyUltimates.filter(a=>foe.units.some(u=>u.id===a.casterId)&&foe.units.some(u=>u.id===a.linkerId));sc.teams[1]=enemySnapshot?snapshotEnemy(sc,enemySnapshot):foe;return sc;
-}
-function modeBattle(s,config,{trace=true}={}){
- const {riceCost=modeRice(s),merit=true,rewards={},useUltimates=true,consumeUltimates=useUltimates,persistHp=true,trackStats=true,countRewards=true,fullHp=!persistHp}=config;
- numeric(riceCost,0,100000,"糧食",true);ensure(s.wallet.rice>=riceCost,"糧食不足");
- const scenario=modeScenario(s,{...config,useUltimates,fullHp}),seed=Math.floor(modeRandom(s)*4294967296),result=simulateV3(scenario,{seed,trace});
- const r=s.rules,outcome=result.winner===0?"win":result.winner===1?"loss":"draw",title={win:"勝利",loss:"戰敗",draw:"和局"}[outcome],reward=countRewards?(rewards[outcome]??{}):{};
- const us=s.army.ids.map(id=>ownedById(s,id));s.wallet.rice-=riceCost;if(trackStats)s.modes.stats[{win:"wins",loss:"losses",draw:"draws"}[outcome]]++;
- const gains={np:reward.np??0,gems:reward.gems??0,orbs:Object.fromEntries(ELEMENTS.map(e=>[e,0]))};
- for(const u of us){
-  const m=result.metrics.find(m=>m.side===0&&m.cardId===u.cardId),rank=meritRank(u.merit),primary=cardById(u.cardId).element;
-  if(persistHp)u.hp=Math.max(0,Math.min(1000,Math.round(u.hp-Math.max(0,u.hp-m.hp)*rank[4]+Math.max(0,m.hp-u.hp))));
-  if(merit)u.merit=Math.min(255,u.merit+r[outcome+"Merit"]);
-  if(typeof reward.orbs==="number")gains.orbs[primary]+=Math.round(reward.orbs*rank[2]);
-  if(reward.skillOrbs)for(const [name,n] of Object.entries(m.skillCounts))if(scenario.skillDefinitions[name]?.trigger==="turn")gains.orbs[SKILL_CLASS[name]?.element??primary]+=Math.round(r.skillOrbBonus*n);
- }
- if(reward.orbs&&typeof reward.orbs==="object")for(const e of ELEMENTS)gains.orbs[e]+=reward.orbs[e]??0;
- if(consumeUltimates&&useUltimates)for(const a of result.ultimateUses??[]){if(a.side!==0)continue;s.ultimateStock[a.name]--;if(outcome==="win"&&countRewards&&reward.skillOrbs){const d=ULTIMATES[a.name],caster=us.find(u=>"a"+u.cardId===a.casterId),linker=us.find(u=>"a"+u.cardId===a.linkerId);gains.orbs[d.element]+=Math.round(d.reward*meritRank(caster.merit)[2]);gains.orbs[cardById(linker.cardId).element]+=10;}}
- for(const k of ["np","gems"])s.wallet[k]+=gains[k];for(const e of ELEMENTS)s.wallet.orbs[e]+=gains.orbs[e];
- const summary={title,outcome,seed,rounds:result.rounds,winner:result.winner,cost:riceCost,enemy:scenario.teams[1].name,gems:gains.gems,rewards:gains,...(config.enemySnapshot?{opponentSnapshot:snapshotReference(config.enemySnapshot)}:{})};
- return {scenario,result,summary};
-}
-
-return {modeRandom,modeRice,modeScenario,modeBattle};
-})();
-
-const module_37=(()=>{
+const module_40=(()=>{
 // FC2 original battle points: https://web.archive.org/web/20171129133928id_/http://nobunyaganoyabo.wiki.fc2.com/wiki/%E6%94%BB%E7%95%A5%E3%83%A1%E3%83%A2
 // One highest verified bonus per category; missing conditions are not invented.
 // Use a traced result even for a headless request when attack/captain counts are needed.
@@ -2723,15 +2974,15 @@ function battlePoints(result,side=0){
 return {battlePoints};
 })();
 
-const module_34=(()=>{
-const {LEAGUE_RULES : R,LEAGUE_RANKS,LEAGUE_THEMES,LEAGUE_REWARDS,LEAGUE_SOURCES}=module_33;
+const module_39=(()=>{
+const {LEAGUE_RULES : R,LEAGUE_RANKS,LEAGUE_THEMES,LEAGUE_REWARDS,LEAGUE_SOURCES}=module_38;
 const {FC2_CARDS}=module_8;
-const {ELEMENTS}=module_24;
-const {cardById,ownedById}=module_25;
+const {ELEMENTS}=module_26;
+const {cardById,ownedById}=module_28;
 const {ensure,numeric}=module_19;
-const {modeBattle,modeScenario,modeRice,modeRandom}=module_35;
-const {battlePoints}=module_37;
-const {villageStats}=module_27;
+const {modeBattle,modeScenario,modeRice,modeRandom}=module_27;
+const {battlePoints}=module_40;
+const {villageStats}=module_30;
 const LEAGUE_CATALOG={version:1,rules:R,ranks:LEAGUE_RANKS,themes:LEAGUE_THEMES,rewards:LEAGUE_REWARDS,sources:LEAGUE_SOURCES};
 const isRecord=x=>x&&typeof x==="object"&&!Array.isArray(x);
 const byTheme=new Map(LEAGUE_THEMES.map(t=>[t.id,t]));
@@ -2916,12 +3167,12 @@ function leagueStep(s,action,{trace=true,formal=null}={}){
 return {LEAGUE_CATALOG,leagueActive,freshLeague,validateLeague,themePass,leagueEligible,upcomingTheme,leagueRice,leagueOpponent,nextLeagueOpponent,leagueConfig,previewLeague,leagueStandings,leagueReward,leagueStep};
 })();
 
-const module_32=(()=>{
-const {LEAGUE_RANKS,LEAGUE_THEMES,LEAGUE_RULES : R}=module_33;
-const {leagueActive,leagueEligible,leagueStandings,leagueRice,upcomingTheme,nextLeagueOpponent,previewLeague,leagueReward}=module_34;
-const {cardById}=module_25;
+const module_37=(()=>{
+const {LEAGUE_RANKS,LEAGUE_THEMES,LEAGUE_RULES : R}=module_38;
+const {leagueActive,leagueEligible,leagueStandings,leagueRice,upcomingTheme,nextLeagueOpponent,previewLeague,leagueReward}=module_39;
+const {cardById}=module_28;
 const {MAPS_V3}=module_2;
-const {ELEMENTS}=module_24;
+const {ELEMENTS}=module_26;
 function renderLeague({s,parent,act,node,btn,box,row,choice,research,online=false,formal=null}){
  const l=s.modes.league,active=leagueActive(s),theme=active?LEAGUE_THEMES.find(t=>t.id===l.theme):upcomingTheme(l);
  const head=box("貓場所・單人競技",parent);
@@ -2966,7 +3217,7 @@ function renderLeague({s,parent,act,node,btn,box,row,choice,research,online=fals
 return {renderLeague};
 })();
 
-const module_40=(()=>{
+const module_43=(()=>{
 // Hand-authored NPC tactics, not a claim about historical armies or online users.
 const NPC_STYLES={
  north:[
@@ -2987,9 +3238,9 @@ const NPC_TIER_RULES=[{hp:650,skillSlots:1,level:1,specialty:0,other:0},{hp:900,
 return {NPC_STYLES,NPC_TIER_RULES};
 })();
 
-const module_39=(()=>{
-const {LANES}=module_24;
-const {NPC_STYLES}=module_40;
+const module_42=(()=>{
+const {LANES}=module_26;
+const {NPC_STYLES}=module_43;
 // NPC last-national-battle snapshots. These are fixed, legal synthetic lineups;
 // no claim is made that these are online user accounts or historic opponents.
 const grades=[{specialty:2,other:1,skillSlots:2},{specialty:8,other:5,skillSlots:3},{specialty:16,other:12,skillSlots:3}];
@@ -3012,11 +3263,11 @@ const DUEL_SOURCES={
 return {DUEL_OPPONENTS,DUEL_RULES,DUEL_SOURCES};
 })();
 
-const module_38=(()=>{
-const {DUEL_OPPONENTS,DUEL_RULES,DUEL_SOURCES}=module_39;
-const {modeBattle,modeScenario,modeRandom}=module_35;
+const module_41=(()=>{
+const {DUEL_OPPONENTS,DUEL_RULES,DUEL_SOURCES}=module_42;
+const {modeBattle,modeScenario,modeRandom}=module_27;
 const {ensure,numeric}=module_19;
-const {battlePoints}=module_37;
+const {battlePoints}=module_40;
 const list=[...DUEL_OPPONENTS].sort((a,b)=>a.baseFame-b.baseFame);
 const opponents=new Map(list.map(o=>[o.id,o])),r=DUEL_RULES;
 const DUEL_CATALOG={version:1,rules:r,opponents:list,sources:DUEL_SOURCES,limitations:"單人固定NPC鏡像；名聲加減及非戰友NP費率是可調推估。2013指名規則採無報酬；後期日文資料有差異。"};
@@ -3073,9 +3324,9 @@ function duelStep(s,a,{trace=true,formal=null}={}){
 return {DUEL_CATALOG,freshDuel,validateDuel,duelLeaderboard,nationalAvailable,duelConfig,duelScenario,snapshotNamedSlot,duelStep};
 })();
 
-const module_41=(()=>{
-const {DUEL_CATALOG,duelLeaderboard,nationalAvailable,duelScenario}=module_38;
-const {cardById}=module_25;
+const module_44=(()=>{
+const {DUEL_CATALOG,duelLeaderboard,nationalAvailable,duelScenario}=module_41;
+const {cardById}=module_28;
 function renderDuel({s,parent,act,node,btn,box,row,research,online=false,formal=null}){
  const d=s.modes.duel,r=DUEL_CATALOG.rules,list=DUEL_CATALOG.opponents,scout=list.find(o=>o.id===d.next),unavailable=s.wallet.rice<r.riceCost||!!s.sortie;
  const info=box("里門・全國對戰／指名對戰",parent);const rank=duelLeaderboard(d).find(x=>x.id==="player").rank;
@@ -3096,7 +3347,7 @@ function renderDuel({s,parent,act,node,btn,box,row,research,online=false,formal=
 return {renderDuel};
 })();
 
-const module_44=(()=>{
+const module_47=(()=>{
 // Early 2013 location/clue table transcribed from recovered Taiwan wiki.
 const EXPLORE_SOURCES={
  officialJP:"https://www.gamecity.ne.jp/nobunyaga/news/body_0296.htm",
@@ -3217,7 +3468,7 @@ const EXPLORE_RULES={friendlyRank:4,clueChance:.50,pityWins:3,bonusChance:.40,fi
 return {EXPLORE_SOURCES,EXPLORE_TERRITORIES,EXPLORE_GEO_CLUES,EXPLORE_LOCATIONS,EXPLORATION_SECOND_TEAM,EXPLORE_RULES};
 })();
 
-const module_45=(()=>{
+const module_48=(()=>{
 // Original territory names, intimacy ranks and facility effects are from early
 // community archive tables. Enemy squads/reward amounts and later counts are
 // adjustable TrustCat estimates, not claims about the original enemy database.
@@ -3312,11 +3563,11 @@ const PROMOTION_TIERS=[
 return {BANDIT_SOURCES,DAIMYO,INTIMACY,BANDIT_RULES,BANDIT_TIERS,PROMOTION_TIERS};
 })();
 
-const module_43=(()=>{
-const {EXPLORE_TERRITORIES,EXPLORE_LOCATIONS,EXPLORE_GEO_CLUES,EXPLORATION_SECOND_TEAM,EXPLORE_RULES,EXPLORE_SOURCES}=module_44;
-const {BANDIT_TIERS,DAIMYO,INTIMACY}=module_45;
-const {ELEMENTS}=module_24;
-const {modeBattle,modeScenario,modeRice}=module_35;
+const module_46=(()=>{
+const {EXPLORE_TERRITORIES,EXPLORE_LOCATIONS,EXPLORE_GEO_CLUES,EXPLORATION_SECOND_TEAM,EXPLORE_RULES,EXPLORE_SOURCES}=module_47;
+const {BANDIT_TIERS,DAIMYO,INTIMACY}=module_48;
+const {ELEMENTS}=module_26;
+const {modeBattle,modeScenario,modeRice}=module_27;
 const {ensure,numeric}=module_19;
 const locs=new Map(EXPLORE_LOCATIONS.map(x=>[x.id,x])),domains=new Map(EXPLORE_TERRITORIES.map(x=>[x.id,x]));
 const rules=EXPLORE_RULES,phases=["idle","searching","found","bonus","reward","complete"];
@@ -3473,11 +3724,11 @@ function exploreStep(s,a,{trace=true}={}){
 return {EXPLORE_CATALOG,freshExplore,exploreFriendly,exploreCanAccept,validateExplore,exploreClues,exploreCandidates,onBanditWin,exploreScenario,exploreStep};
 })();
 
-const module_42=(()=>{
-const {EXPLORE_CATALOG,exploreCanAccept,exploreClues,exploreCandidates,exploreScenario}=module_43;
-const {INTIMACY}=module_45;
-const {modeRice}=module_35;
-const {cardById}=module_25;
+const module_45=(()=>{
+const {EXPLORE_CATALOG,exploreCanAccept,exploreClues,exploreCandidates,exploreScenario}=module_46;
+const {INTIMACY}=module_48;
+const {modeRice}=module_27;
+const {cardById}=module_28;
 function renderExplore({s,parent,act,node,btn,box,row,choice,research}){
  const e=s.modes.explore,c=EXPLORE_CATALOG,loc=s.modes.bandit.location;
  const territory=c.territories.find(t=>t.id===loc);
@@ -3529,13 +3780,13 @@ function renderExplore({s,parent,act,node,btn,box,row,choice,research}){
 return {renderExplore};
 })();
 
-const module_47=(()=>{
+const module_50=(()=>{
 // Isolated single-player territory PvE. Only this mode's progression changes;
 // the common battle adapter handles economy, merit, HP and RNG.
-const {DAIMYO,INTIMACY,BANDIT_RULES,BANDIT_TIERS,PROMOTION_TIERS,BANDIT_SOURCES}=module_45;
-const {ELEMENTS}=module_24;
+const {DAIMYO,INTIMACY,BANDIT_RULES,BANDIT_TIERS,PROMOTION_TIERS,BANDIT_SOURCES}=module_48;
+const {ELEMENTS}=module_26;
 const {ensure,numeric}=module_19;
-const {modeBattle,modeScenario,modeRice}=module_35;
+const {modeBattle,modeScenario,modeRice}=module_27;
 const BANDIT_CATALOG={version:1,daimyo:DAIMYO,intimacy:INTIMACY,rules:BANDIT_RULES,tiers:BANDIT_TIERS,promotions:PROMOTION_TIERS,sources:BANDIT_SOURCES};
 const daimyos=new Map(DAIMYO.map(d=>[d.id,d]));
 const maps=["plain","river","mountain"];
@@ -3648,12 +3899,12 @@ function banditStep(s,action,{trace=true}={}){
 return {BANDIT_CATALOG,freshBandit,validateBandit,territoryState,unlockedPermits,facilityStatus,facilityBonuses,availableBanditStars,promotionReady,banditConfig,previewBandit,banditStep};
 })();
 
-const module_46=(()=>{
-const {DAIMYO,INTIMACY,BANDIT_RULES}=module_45;
-const {availableBanditStars,banditConfig,previewBandit,promotionReady,territoryState,unlockedPermits,facilityStatus,facilityBonuses}=module_47;
-const {cardById}=module_25;
-const {modeRice}=module_35;
-const {ELEMENTS}=module_24;
+const module_49=(()=>{
+const {DAIMYO,INTIMACY,BANDIT_RULES}=module_48;
+const {availableBanditStars,banditConfig,previewBandit,promotionReady,territoryState,unlockedPermits,facilityStatus,facilityBonuses}=module_50;
+const {cardById}=module_28;
+const {modeRice}=module_27;
+const {ELEMENTS}=module_26;
 const {MAPS_V3}=module_2;
 function renderBandit({s,parent,act,node,btn,box,row,choice,research}){
  const b=s.modes.bandit,t=territoryState(s),d=DAIMYO.find(x=>x.id===b.location),rank=INTIMACY[t.intimacy],cost=modeRice(s),cannotFight=!!s.sortie||s.wallet.rice<cost||s.army.ids.some(id=>s.owned.find(u=>u.uid===id).hp===0);
@@ -3702,7 +3953,7 @@ function renderBandit({s,parent,act,node,btn,box,row,choice,research}){
 return {renderBandit};
 })();
 
-const module_50=(()=>{
+const module_53=(()=>{
 // Archival factual stage index: 2013 first Taiwan event, not copied story dialogue.
 // The stage captain's card ID is a same-name choice except variant/person proxies marked below.
 // One independently written historical synopsis per chapter; combat parameters are prototype tuning.
@@ -3751,12 +4002,12 @@ const STORY_HISTORICAL_SCORE_REWARDS=[[50,"NP ×100"],[100,"招財貓召喚 ×1"
 return {STORY_SOURCES,STORY_NAME,STORY_CHAPTERS,STORY_HISTORICAL_CHAPTER_REWARDS,STORY_HISTORICAL_SCORE_REWARDS};
 })();
 
-const module_49=(()=>{
-const {STORY_NAME,STORY_CHAPTERS,STORY_SOURCES,STORY_HISTORICAL_CHAPTER_REWARDS,STORY_HISTORICAL_SCORE_REWARDS}=module_50;
+const module_52=(()=>{
+const {STORY_NAME,STORY_CHAPTERS,STORY_SOURCES,STORY_HISTORICAL_CHAPTER_REWARDS,STORY_HISTORICAL_SCORE_REWARDS}=module_53;
 const {ensure,numeric}=module_19;
-const {cardById,ownedById}=module_25;
-const {ELEMENTS}=module_24;
-const {modeBattle,modeScenario,modeRice}=module_35;
+const {cardById,ownedById}=module_28;
+const {ELEMENTS}=module_26;
+const {modeBattle,modeScenario,modeRice}=module_27;
 const int=(n,min,max,label)=>numeric(n,min,max,label,true);
 const chapterCards={2:"3047",5:"3066",24:"2035",26:"3094"};
 const rules={chapterCount:30,actsPerChapter:5,firstWinBonus:10,meritBonus:10,clearPoints:20,feverBattles:5,repeatHpFactor:.5};
@@ -3885,10 +4136,10 @@ function storyScenario(s){const p=validateStory(s.modes.story),q=storyStage(p);e
 return {storyStage,STORY_CATALOG,freshStory,validateStory,storyStep,storyPendingRewards,storyScenario};
 })();
 
-const module_48=(()=>{
-const {STORY_CATALOG,storyStage,storyPendingRewards,storyScenario}=module_49;
-const {cardById}=module_25;
-const {modeRice}=module_35;
+const module_51=(()=>{
+const {STORY_CATALOG,storyStage,storyPendingRewards,storyScenario}=module_52;
+const {cardById}=module_28;
+const {modeRice}=module_27;
 const mapLabels={plain:"平原",river:"渡河",mountain:"山岳"};
 function renderStory({s,parent,act,node,btn,box,row,research}){
  const p=s.modes.story,c=STORY_CATALOG,locked=!!s.sortie,army=s.army.ids.map(id=>s.owned.find(u=>u.uid===id));
@@ -3929,10 +4180,10 @@ function renderStory({s,parent,act,node,btn,box,row,research}){
 return {renderStory};
 })();
 
-const module_51=(()=>{
-const {NPC_STYLES,NPC_TIER_RULES}=module_40;
-const {LANES,ELEMENTS}=module_24;
-const {cardById,effectiveStats,nativeAvailable,skillLevel,LEVEL_SKILLS}=module_25;
+const module_54=(()=>{
+const {NPC_STYLES,NPC_TIER_RULES}=module_43;
+const {LANES,ELEMENTS}=module_26;
+const {cardById,effectiveStats,nativeAvailable,skillLevel,LEVEL_SKILLS}=module_28;
 const {FC2_PROFILE}=module_8;
 const {makeScenarioV3}=module_11;
 function scoutOpponent(s,laneId,{seed=s.sortie?.seed??((Math.imul(1664525,s.rngState)+1013904223)>>>0),wins=s.sortie?.wins??0}={}){
@@ -3956,19 +4207,21 @@ function buildOpponent(s,lane){
 return {scoutOpponent,buildOpponent};
 })();
 
-const module_53=(()=>{
-const {freshBandit,validateBandit,banditStep,BANDIT_CATALOG}=module_47;
-const {freshStory,validateStory,storyStep,STORY_CATALOG}=module_49;
-const {freshLeague,validateLeague,leagueStep,LEAGUE_CATALOG}=module_34;
-const {freshDuel,validateDuel,duelStep,DUEL_CATALOG}=module_38;
-const {freshExplore,validateExplore,exploreStep,onBanditWin,EXPLORE_CATALOG}=module_43;
+const module_56=(()=>{
+const {freshSiege,validateSiege,siegeStep,SIEGE_CATALOG}=module_24;
+const {freshBandit,validateBandit,banditStep,BANDIT_CATALOG}=module_50;
+const {freshStory,validateStory,storyStep,STORY_CATALOG}=module_52;
+const {freshLeague,validateLeague,leagueStep,LEAGUE_CATALOG}=module_39;
+const {freshDuel,validateDuel,duelStep,DUEL_CATALOG}=module_41;
+const {freshExplore,validateExplore,exploreStep,onBanditWin,EXPLORE_CATALOG}=module_46;
 const {ensure,numeric}=module_19;
 const modes={
  bandit:{fresh:freshBandit,validate:validateBandit,step:banditStep,catalog:BANDIT_CATALOG},
  story:{fresh:freshStory,validate:validateStory,step:storyStep,catalog:STORY_CATALOG},
  league:{fresh:freshLeague,validate:validateLeague,step:leagueStep,catalog:LEAGUE_CATALOG},
  duel:{fresh:freshDuel,validate:validateDuel,step:duelStep,catalog:DUEL_CATALOG},
- explore:{fresh:freshExplore,validate:validateExplore,step:exploreStep,catalog:EXPLORE_CATALOG}
+ explore:{fresh:freshExplore,validate:validateExplore,step:exploreStep,catalog:EXPLORE_CATALOG},
+ siege:{fresh:freshSiege,validate:validateSiege,step:siegeStep,catalog:SIEGE_CATALOG}
 };
 const GAME_MODE_CATALOG=Object.fromEntries(Object.entries(modes).map(([k,v])=>[k,v.catalog]));
 const GAME_MODE_NAMES=Object.keys(modes);
@@ -3993,21 +4246,22 @@ function dispatchMode(s,a,options){
 return {GAME_MODE_CATALOG,GAME_MODE_NAMES,freshModes,validateModes,dispatchMode};
 })();
 
-const module_52=(()=>{
-const {snapshotEnemy,snapshotReference}=module_36;
-const {freshModes,validateModes,dispatchMode}=module_53;
+const module_55=(()=>{
+const {siegeActive}=module_24;
+const {snapshotEnemy,snapshotReference}=module_33;
+const {freshModes,validateModes,dispatchMode}=module_56;
 const {canonicalSkill}=module_1;
 const {FC2_PROFILE : SKILL_EFFECT_PROFILE,FC2_SKILLS : SKILLS_PLAYER}=module_8;
 const {SKILL_GROWTH_PROFILE}=module_18;
-const {buildOpponent}=module_51;
-const {freshVillage,validateVillage,villageStats,upgradeQuote,craftCost,settleVillage}=module_27;
+const {buildOpponent}=module_54;
+const {freshVillage,validateVillage,villageStats,upgradeQuote,craftCost,settleVillage}=module_30;
 const {ULTIMATES}=module_13;
-const {CAMPAIGN_VERSION,ELEMENTS,FACTIONS,STARTER_CARDS,STARTER_CHOICES,HISTORICAL_STARTERS,RESERVE_CARDS,CAMPAIGN_RULES,LANES,RARITIES,MERIT_RANKS}=module_24;
+const {CAMPAIGN_VERSION,ELEMENTS,FACTIONS,STARTER_CARDS,STARTER_CHOICES,HISTORICAL_STARTERS,RESERVE_CARDS,CAMPAIGN_RULES,LANES,RARITIES,MERIT_RANKS}=module_26;
 const {FORMATIONS}=module_3;
 const {SKILL_CLASS}=module_17;
 const {makeScenarioV3,simulateV3}=module_11;
 const {ensure,numeric,clone}=module_19;
-const {cardById,emptyElements,sumTraining,meritRank,nextRandom,ownedById,unlocked,createOwned,effectiveStats,trainingQuote,trainingFacilityCap,canAffordOrbs,spendOrbs,coopQuote,capacityQuote,drawCards,transferQuote,skillLevel,unitAffinityDistance,LEVEL_SKILLS,SKILL_BOOK_LIMIT,nativeAvailable,learnNative,migrateLegacySkillBook}=module_25;
+const {cardById,emptyElements,sumTraining,meritRank,nextRandom,ownedById,unlocked,createOwned,effectiveStats,trainingQuote,trainingFacilityCap,canAffordOrbs,spendOrbs,coopQuote,capacityQuote,drawCards,transferQuote,skillLevel,unitAffinityDistance,LEVEL_SKILLS,SKILL_BOOK_LIMIT,nativeAvailable,learnNative,migrateLegacySkillBook}=module_28;
 const legacyGachaRules=new Set(["normalDrawCost","specialDrawCost","normalOdds","ticketOdds","startTickets"]);
 const checkInt=(n,min,max,label)=>numeric(n,min,max,label,true);
 const freshCampaign=number=>({number,faction:null,day:1,status:"open",lanes:LANES.map(l=>({id:l.id,progress:0,today:0,mine:0,allied:0,enemy:0})),points:0});
@@ -4093,7 +4347,7 @@ function battleOnce(s,trace,defender=null){
  return {scenario,result,summary:s.lastBattle};
 }
 function campaignStep(raw,action,{trace=true,formal=null}={}){
- raw=validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
+ raw=validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");ensure(!siegeActive(raw)||action.type.startsWith("siege"),"攻城戰進行中，請先完成本陣或退出");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
  const formalBattles=[],remember=b=>{if(b?.summary.opponentSnapshot)formalBattles.push(b);};
  const warBattle=()=>battleOnce(s,trace,formal?.war?.[s.sortie?.wins]??null);
  switch(action.type){
@@ -4133,24 +4387,26 @@ return {createCampaign,validateCampaign,sortieRice,campaignScenario,defenseBonus
 })();
 
 const module_22=(()=>{
-const {mountCatalogUI}=module_23;
-const {renderLeague}=module_32;
-const {snapshotNamedSlot,DUEL_CATALOG}=module_38;
-const {renderDuel}=module_41;
-const {renderExplore}=module_42;
-const {renderBandit}=module_46;
-const {renderStory}=module_48;
+const {renderSiege}=module_23;
+const {siegeActive}=module_24;
+const {mountCatalogUI}=module_34;
+const {renderLeague}=module_37;
+const {snapshotNamedSlot,DUEL_CATALOG}=module_41;
+const {renderDuel}=module_44;
+const {renderExplore}=module_45;
+const {renderBandit}=module_49;
+const {renderStory}=module_51;
 const {FC2_FORMATIONS}=module_4;
-const {scoutOpponent}=module_51;
-const {FACILITIES}=module_28;
-const {villageStats,upgradeQuote,craftCost}=module_27;
+const {scoutOpponent}=module_54;
+const {FACILITIES}=module_31;
+const {villageStats,upgradeQuote,craftCost}=module_30;
 const {ULTIMATES}=module_13;
 const {skillAtLevel,LEVEL_SKILLS}=module_18;
 const {FC2_SKILLS : SKILLS_PLAYER,FC2_CARDS : CARDS_V3}=module_8;
-const {CAMPAIGN_NAME,FACTIONS,LANES,ELEMENTS,ATTRIBUTE,STARTER_CHOICES}=module_24;
+const {CAMPAIGN_NAME,FACTIONS,LANES,ELEMENTS,ATTRIBUTE,STARTER_CHOICES}=module_26;
 const {FORMATIONS}=module_3;
-const {createCampaign,validateCampaign,campaignStep,sortieRice,campaignScenario}=module_52;
-const {cardById,unlocked,sumTraining,trainingQuote,canAffordOrbs,trainingFacilityCap,coopQuote,capacityQuote,unitAffinityDistance,trainingRequirement,effectiveStats,meritRank,growthInfo,skillLevel,transferQuote,affinityDistance,drawProbability,SKILL_BOOK_LIMIT,nativeAvailable}=module_25;
+const {createCampaign,validateCampaign,campaignStep,sortieRice,campaignScenario}=module_55;
+const {cardById,unlocked,sumTraining,trainingQuote,canAffordOrbs,trainingFacilityCap,coopQuote,capacityQuote,unitAffinityDistance,trainingRequirement,effectiveStats,meritRank,growthInfo,skillLevel,transferQuote,affinityDistance,drawProbability,SKILL_BOOK_LIMIT,nativeAvailable}=module_28;
 const node=(tag,label,cls)=>{const e=document.createElement(tag);if(label!==undefined)e.textContent=label;if(cls)e.className=cls;return e;};
 const makeBtn=(label,fn,disabled=false)=>{const b=node("button",label);b.type="button";b.onclick=fn;b.disabled=disabled;return b;};
 const box=(title,parent)=>{const e=node("div",undefined,"campaignCard");e.append(node("h3",title));parent.append(e);return e;};
@@ -4224,7 +4480,7 @@ function mountCampaignUI({replay,download,research}){
 
   }
   row(panel,btn("上一頁",()=>networkTask(()=>refreshOpponents(Math.max(0,offset-20))),onlineBusy||offset===0),btn("下一頁",()=>networkTask(()=>refreshOpponents(offset+20)),onlineBusy||opponents.length<20));
-  for(const entry of history.slice(0,10))row(panel,node("span",entry.created_at+"｜"+({practice:"練習",war:"貓合戰",league:"貓場所",national:"全國",named:"指名"}[entry.mode]??"練習")+"｜"+(entry.attacker_id===online.id?"進攻":"防守")+"｜"+(entry.winner===null?"和局":(entry.winner===0)===(entry.attacker_id===online.id)?"勝利":"戰敗")),btn("回放",()=>networkTask(async()=>{const b=await api("replay/"+entry.id);replay(b.scenario,b.result);}),onlineBusy));
+  for(const entry of history.slice(0,10))row(panel,node("span",entry.created_at+"｜"+({practice:"練習",war:"貓合戰",league:"貓場所",national:"全國",named:"指名",siege:"攻城戰"}[entry.mode]??"練習")+"｜"+(entry.attacker_id===online.id?"進攻":"防守")+"｜"+(entry.winner===null?"和局":(entry.winner===0)===(entry.attacker_id===online.id)?"勝利":"戰敗")),btn("回放",()=>networkTask(async()=>{const b=await api("replay/"+entry.id);replay(b.scenario,b.result);}),onlineBusy));
  }
  const orbLabel=cost=>ELEMENTS.filter(e=>cost[e]).map(e=>e+" "+cost[e]).join("／")||"0 玉";
  const durationLabel=secs=>secs===null?"":secs>=3600?(secs/3600).toFixed(1)+" 小時":(secs/60).toFixed(1)+" 分鐘";
@@ -4236,14 +4492,15 @@ function mountCampaignUI({replay,download,research}){
   const c=s.campaign,r=s.rules,locked=!!s.sortie;
   wallet.textContent="糧 "+s.wallet.rice+"　NP "+s.wallet.np+"　寶石 "+s.wallet.gems+"　"+ELEMENTS.map(e=>e+" "+s.wallet.orbs[e]).join("　");
   notice.textContent=message;
+  if(siegeActive(s)&&!["siege","catalog"].includes(activeMode)){const dest=document.getElementById(activeMode+"Pane");if(dest){dest.replaceChildren();const panel=box("攻城戰進行中",dest);panel.append(node("p","請返回攻城戰，完成本陣或退出後才能進行其他養成／戰鬥。"));}return;}
   if(activeMode==="catalog"){catalogUI.render(s,document.getElementById("catalogPane"),online?"player:"+online.id:"local:"+s.seed);return;}
-  const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore};
+  const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore,siege:renderSiege};
   if(Object.hasOwn(modeViews,activeMode)){
    const parent=document.getElementById(activeMode+"Pane");
    parent.replaceChildren();
    const common=box("軍團與資源 · 世界第 "+s.worldDay+" 日",parent);
    common.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")));
-   row(common,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked));
+   row(common,btn("收成",()=>act({type:"harvest"}),locked||siegeActive(s)||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked||siegeActive(s)),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked||siegeActive(s)));
    if(locked){common.append(node("p","合戰出征中，先返回貓合戰完成或撤退。"));return;}
    if(activeMode==="duel")renderNetwork(parent);
    modeViews[activeMode]({s,parent,act,node,btn,box,row,choice,research,download,online:!!online,formal});
@@ -4260,7 +4517,7 @@ function mountCampaignUI({replay,download,research}){
   if(c.status!=="open"){header.append(node("h3",({won:"合戰勝利！",lost:"合戰戰敗",draw:"合戰和局"})[c.status]));row(header,btn("下一輪合戰",()=>act({type:"newCampaign"})));}
   else if(c.faction){const lanes=node("div",undefined,"campaignLanes");for(const l of LANES){const v=c.lanes.find(x=>x.id===l.id),b=box(l.name,lanes);const scout=scoutOpponent(s,l.id,{wins:locked&&s.sortie.lane===l.id?s.sortie.wins:0,seed:locked&&s.sortie.lane===l.id?s.sortie.seed:((Math.imul(1664525,s.rngState)+1013904223)>>>0)});b.append(node("p",l.description+(r.historicalCampaign&&v.progress<0?"｜防守陣，勝利戰功、五輪玉加成":"")),node("p",online?"敵情：出征後鎖定快照或 NPC 候補":s.rules.opponentStyles?"敵情："+scout.style.label+" · "+scout.style.hint+"｜"+["先遣","本隊","精銳"][scout.tier]:"舊版敵軍"),node("p","戰線 "+(v.progress>0?"+":"")+v.progress+" / ±"+r.frontLimit+" ｜ 今日貢獻 "+v.today),node("p","累積友軍 "+v.allied+"／敵軍 "+v.enemy+"；個人 "+v.mine));const meter=node("progress");meter.max=r.frontLimit*2;meter.value=v.progress+r.frontLimit;b.append(meter,btn(locked&&s.sortie.lane===l.id?"出征中":"前往此路",()=>act({type:"startSortie",lane:l.id}),locked));}pane.append(lanes);}
   const army=box("軍團",pane);army.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")),node("p","每戰糧食 "+sortieRice(s)+"；戰後兵力按功勳減輕損傷。"));
-  row(army,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked));
+  row(army,btn("收成",()=>act({type:"harvest"}),locked||siegeActive(s)||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked||siegeActive(s)));
   if(locked){const b=box("出征中 · 連勝 "+s.sortie.wins+" / "+r.maxStreak,pane),defender=online?formal?.war?.next:null;
    try{if(online&&!formal?.war)b.append(node("p","正在讀取伺服器對手…"));else{const sc=campaignScenario(s,defender);b.append(node("p","下一隊："+sc.teams[1].name+"｜"+sc.teams[1].units.map(u=>u.name).join("、")+(online?defender?"｜"+(defender.kind==="simulated"?"模擬玩家":"真實玩家")+"快照":"｜NPC 候補":"")));if(online&&formal.war)b.append(node("p",(formal.war.locked?"本次出征鎖定 ":"舊出征將於下一戰鎖定 ")+formal.war.slots.filter(Boolean).length+" 支快照，其餘為 NPC 候補"));}}catch(e){b.append(node("p",e.message));}
    row(b,btn("下一戰・觀看",()=>act({type:"battle"},true)),btn("連續自動出征",()=>act({type:"chain"},true)),btn("撤退回營",()=>act({type:"retreat"})),btn("將本場送入實驗室",()=>research?.(campaignScenario(s,defender)),!!online&&!formal?.war));
@@ -4494,14 +4751,14 @@ function renderReplay(animate=true){
  else $("battleTitle").textContent="交鋒中";
 }
 function showBattle(s,r,campaign=false){
- pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("banditPane").hidden=true;$("storyPane").hidden=true;$("leaguePane").hidden=true;$("duelPane").hidden=true;$("explorePane").hidden=true;$("catalogPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?({campaign:"返回合戰",bandit:"返回討伐",story:"返回貓戰記",league:"返回貓場所",duel:"返回里門",explore:"返回名將探索"}[mode]??"返回玩法"):"重新布陣";$("exportResult").disabled=false;
+ pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("banditPane").hidden=true;$("storyPane").hidden=true;$("leaguePane").hidden=true;$("duelPane").hidden=true;$("explorePane").hidden=true;$("siegePane").hidden=true;$("catalogPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?({campaign:"返回合戰",bandit:"返回討伐",story:"返回貓戰記",league:"返回貓場所",duel:"返回里門",explore:"返回名將探索",siege:"返回攻城戰"}[mode]??"返回玩法"):"重新布陣";$("exportResult").disabled=false;
  $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay(false);};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
 }
 function battle(s){try{showBattle(s,simulateBattle(s,{seed:seed(),trace:true}));}catch(e){say(e.message,true);}}
 function goBack(){switchMode(mode);}
-function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id of ["setup","rosterPanel","researchPanel"])$(id).hidden=next!=="lab";closeDetails();$("campaignHud").hidden=next==="lab";$("campaignPane").hidden=next!=="campaign";$("growthPane").hidden=next!=="growth";$("banditPane").hidden=next!=="bandit";$("storyPane").hidden=next!=="story";$("leaguePane").hidden=next!=="league";$("duelPane").hidden=next!=="duel";$("explorePane").hidden=next!=="explore";$("catalogPane").hidden=next!=="catalog";for(const [id,m] of [["navCampaign","campaign"],["navBandit","bandit"],["navStory","story"],["navLeague","league"],["navDuel","duel"],["navExplore","explore"],["navGrowth","growth"],["navCatalog","catalog"],["navLab","lab"]])$(id).classList.toggle("primary",m===next);if(next==="lab")renderSetup();else campaignUI.render(next);}
+function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id of ["setup","rosterPanel","researchPanel"])$(id).hidden=next!=="lab";closeDetails();$("campaignHud").hidden=next==="lab";$("campaignPane").hidden=next!=="campaign";$("growthPane").hidden=next!=="growth";$("banditPane").hidden=next!=="bandit";$("storyPane").hidden=next!=="story";$("leaguePane").hidden=next!=="league";$("duelPane").hidden=next!=="duel";$("explorePane").hidden=next!=="explore";$("siegePane").hidden=next!=="siege";$("catalogPane").hidden=next!=="catalog";for(const [id,m] of [["navCampaign","campaign"],["navBandit","bandit"],["navStory","story"],["navLeague","league"],["navDuel","duel"],["navExplore","explore"],["navSiege","siege"],["navGrowth","growth"],["navCatalog","catalog"],["navLab","lab"]])$(id).classList.toggle("primary",m===next);if(next==="lab")renderSetup();else campaignUI.render(next);}
 
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
@@ -4545,7 +4802,7 @@ $("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.
 renderSetup();
 
 const campaignUI=mountCampaignUI({replay:(s,r)=>showBattle(s,r,true),download,research:s=>{switchMode("lab");$("scenario").value=JSON.stringify(s,null,2);capture(s);$("researchPanel").scrollIntoView({block:"start"});}});
-$("navCampaign").onclick=()=>switchMode("campaign");$("navBandit").onclick=()=>switchMode("bandit");$("navStory").onclick=()=>switchMode("story");$("navLeague").onclick=()=>switchMode("league");$("navDuel").onclick=()=>switchMode("duel");$("navExplore").onclick=()=>switchMode("explore");$("navGrowth").onclick=()=>switchMode("growth");$("navCatalog").onclick=()=>switchMode("catalog");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");
+$("navCampaign").onclick=()=>switchMode("campaign");$("navBandit").onclick=()=>switchMode("bandit");$("navStory").onclick=()=>switchMode("story");$("navLeague").onclick=()=>switchMode("league");$("navDuel").onclick=()=>switchMode("duel");$("navExplore").onclick=()=>switchMode("explore");$("navSiege").onclick=()=>switchMode("siege");$("navGrowth").onclick=()=>switchMode("growth");$("navCatalog").onclick=()=>switchMode("catalog");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");
 
 return {};
 })();

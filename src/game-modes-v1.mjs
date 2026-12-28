@@ -1,3 +1,4 @@
+import {freshSiege,validateSiege,siegeStep,SIEGE_CATALOG} from "./siege-v1.mjs";
 import {freshBandit,validateBandit,banditStep,BANDIT_CATALOG} from "./bandit-v1.mjs";
 import {freshStory,validateStory,storyStep,STORY_CATALOG} from "./story-v1.mjs";
 import {freshLeague,validateLeague,leagueStep,LEAGUE_CATALOG} from "./league-v1.mjs";
@@ -9,7 +10,8 @@ const modes={
  story:{fresh:freshStory,validate:validateStory,step:storyStep,catalog:STORY_CATALOG},
  league:{fresh:freshLeague,validate:validateLeague,step:leagueStep,catalog:LEAGUE_CATALOG},
  duel:{fresh:freshDuel,validate:validateDuel,step:duelStep,catalog:DUEL_CATALOG},
- explore:{fresh:freshExplore,validate:validateExplore,step:exploreStep,catalog:EXPLORE_CATALOG}
+ explore:{fresh:freshExplore,validate:validateExplore,step:exploreStep,catalog:EXPLORE_CATALOG},
+ siege:{fresh:freshSiege,validate:validateSiege,step:siegeStep,catalog:SIEGE_CATALOG}
 };
 export const GAME_MODE_CATALOG=Object.fromEntries(Object.entries(modes).map(([k,v])=>[k,v.catalog]));
 export const GAME_MODE_NAMES=Object.keys(modes);

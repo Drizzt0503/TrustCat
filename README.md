@@ -1,4 +1,4 @@
-# TrustCat v0.16 — 戰國貓武將
+# TrustCat v0.17 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
 ## 原版玩法史料（獨立於目前實作）
@@ -146,6 +146,11 @@ v0.2 的 13 個自動化測試通過（舊版核心、歷史卡資料、固定�
 - 共用既有玩家隊伍及資源，其他玩法使用獨立存檔欄位和戰鬥 RNG，不改合戰核心與既有數值；原版未公開數值明確標記為可調初值。
 - HTTP：`GET /api/modes/catalog`、`POST /api/modes/action`，後者接受 `{state,action,trace:false}`（原 `/api/campaign/action` 也支援）。CLI：`node src/cli.mjs modes-catalog`、`node src/cli.mjs mode-step request.json`。
 - v0.12 原路徑回歸：`node examples/modes-regression.mjs /path/to/v0.12`（20 seeds、200 個完整狀態/回傳結果相等，排除新欄位 modes）。
+
+### v0.17.0：攻城戰
+
+- 依原版三天每日三陣、40分鐘、10對10攻守及備大將持久兵力規則，加入安土城／小田原城的示意格狀地圖、伏兵、城門、里門及本丸攻守。
+- 其他19支軍團用玩家快照／NPC填充，使用原有v3戰鬥、遊戲資源、SQLite回放；未改既有模式。資料不足的精確地圖、報酬和數值明確標示估算。[攻城戰原版史料及實作規格](docs/siege-v017.md)。
 
 ### v0.16.0：正式快照競技與養成規劃
 

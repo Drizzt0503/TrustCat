@@ -17,13 +17,13 @@ export function modeRandom(s){
 }
 export function modeRice(s){const us=s.army.ids.map(id=>ownedById(s,id));return Math.ceil(us.reduce((n,u)=>n+meritRank(u.merit)[3],0)/us.length*s.rules.riceScale);}
 export function modeScenario(s,{
- ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[],enemySnapshot=null
+ ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[],enemySnapshot=null,siegeGate=false
 }={}){
  ensure(!s.sortie,"合戰出征中，請先結束出征");
  ensure(Array.isArray(ids)&&ids.length>=1&&ids.length<=5&&ids.includes(captain),"敵方隊伍無效");
  const r=s.rules,us=s.army.ids.map(id=>ownedById(s,id)),team=us.map(u=>u.cardId),leader=ownedById(s,s.army.captain).cardId;
  ensure(fullHp||us.every(u=>u.hp>0),"先補充軍團兵力");
- const sc=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team,captain:leader,formation:s.army.formation,map,weather});
+ const sc=makeScenarioV3({skillEffectProfile:FC2_PROFILE,team,captain:leader,formation:s.army.formation,map,weather});if(siegeGate)sc.siegeGate=true;
  if(r.skillGrowth)sc.skillGrowthProfile=SKILL_GROWTH_PROFILE;
  sc.rules.maxRounds=r.battleRounds;sc.roundLimitResolution=r.survivorDecision?"survivorCount":"draw";sc.teams[0].name="我方";
  for(const u of sc.teams[0].units){const own=us.find(x=>x.cardId===u.cardId);Object.assign(u,effectiveStats(own,r));u.initialHp=fullHp?1000:own.hp;u.skills=[...own.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,skillLevel(own,n)]));}

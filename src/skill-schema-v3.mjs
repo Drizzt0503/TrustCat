@@ -87,7 +87,8 @@ export function validateV3(raw){
  ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
  const extra=s.board.tiles.filter(t=>!["blocked","forest"].includes(t.kind));
  const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>["blocked","forest"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
- const checked=validateV2(baseline);
+ ensure(s.siegeGate===undefined||s.siegeGate===true,"攻城備大將標記無效");
+ const checked=validateV2(baseline,{siegeGate:s.siegeGate===true});
  if(s.ultimateRules!==undefined){obj(s.ultimateRules,"ultimateRules");for(const [k,v] of Object.entries(s.ultimateRules)){ensure(Object.hasOwn(ULTIMATE_RULES,k),"未知奧義規則");numeric(v,k==="threshold"?1:0,k==="activationChance"?1:k==="linkRange"?20:1000,k);}}
  for(const t of s.teams){for(const k of ["speedMultiplier","virtueMultiplier","strategyMultiplier"])if(t[k]!==undefined)numeric(t[k],0,10,k);}
  for(const t of s.teams)if(t.ultimates!==undefined){ensure(Array.isArray(t.ultimates)&&t.ultimates.length<=3,"最多三種奧義");const used=new Set(),ids=t.units.map(u=>u.id);for(const a of t.ultimates){keys(a,["name","casterId","linkerId","linkBonus"],"ultimates");ensure(Object.hasOwn(ULTIMATES,a.name)&&!used.has(a.name)&&ids.includes(a.casterId)&&ids.includes(a.linkerId)&&a.casterId!==a.linkerId,"奧義配置無效");if(a.linkBonus!==undefined)numeric(a.linkBonus,0,100,"連攜加成");used.add(a.name);}}s.rules={...checked.rules,...RULES_V3,...(player?PLAYER_RULES:{}),...s.rules};
