@@ -1,4 +1,4 @@
-# TrustCat v0.12 — 戰國貓武將
+# TrustCat v0.16 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
 ## 原版玩法史料（獨立於目前實作）
@@ -146,6 +146,12 @@ v0.2 的 13 個自動化測試通過（舊版核心、歷史卡資料、固定�
 - 共用既有玩家隊伍及資源，其他玩法使用獨立存檔欄位和戰鬥 RNG，不改合戰核心與既有數值；原版未公開數值明確標記為可調初值。
 - HTTP：`GET /api/modes/catalog`、`POST /api/modes/action`，後者接受 `{state,action,trace:false}`（原 `/api/campaign/action` 也支援）。CLI：`node src/cli.mjs modes-catalog`、`node src/cli.mjs mode-step request.json`。
 - v0.12 原路徑回歸：`node examples/modes-regression.mjs /path/to/v0.12`（20 seeds、200 個完整狀態/回傳結果相等，排除新欄位 modes）。
+
+### v0.16.0：正式快照競技與養成規劃
+
+- 啟用本機 SQLite 玩家資料庫後，全國對戰、正式指名、貓場所和貓合戰可使用已發布的真實／模擬玩家快照。貓場所及合戰固定該回對手名單，數量不足沿用 NPC，既有結算規則不變；所有防守玩家存檔保持不變。[正式快照玩法規格](docs/player-snapshot-pvp.md#v016-正式玩法整合)
+- 新增圖鑑／規劃頁：287 張卡、30,135 格成長資料與證據標記、技能習得及師範、收集狀態、目標隊伍及剩餘修練資源試算。規劃可保存及匯入匯出，不執行實際養成。[圖鑑／規劃使用及 API](docs/catalog-planner-v016.md)。
+- 既有離線玩法與 PvE 關卡資料保持不變。本版本供本機開發測試，未更新公開試玩頁。
 
 ### v0.15.1：自動養成模擬玩家及 PvE 編成參考
 
