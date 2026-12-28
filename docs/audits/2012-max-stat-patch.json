@@ -1,0 +1,534 @@
+{
+  "1017": {
+    "attack": [
+      166,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      191,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      108,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      156,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1018": {
+    "attack": [
+      184,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      138,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      186,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      191,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1019": {
+    "attack": [
+      184,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      166,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      142,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      196,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      162,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1020": {
+    "attack": [
+      121,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      172,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      148,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      107,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      192,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1021": {
+    "attack": [
+      200,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      190,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      194,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      194,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      192,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1022": {
+    "attack": [
+      183,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      174,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      180,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      181,
+      "pixnet2012-lv20"
+    ]
+  },
+  "1024": {
+    "attack": [
+      178,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      196,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      162,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      164,
+      "pixnet2012-lv20"
+    ]
+  },
+  "2049": {
+    "attack": [
+      184,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      142,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      187,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      121,
+      "pixnet2012-lv20"
+    ]
+  },
+  "2050": {
+    "attack": [
+      145,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      162,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      128,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      118,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      172,
+      "pixnet2012-lv20"
+    ]
+  },
+  "2051": {
+    "attack": [
+      182,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      149,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      123,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      161,
+      "pixnet2012-lv20"
+    ]
+  },
+  "2052": {
+    "attack": [
+      57,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      181,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      141,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      86,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      151,
+      "pixnet2012-lv20"
+    ]
+  },
+  "2053": {
+    "attack": [
+      179,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      153,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      118,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      186,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3097": {
+    "attack": [
+      168,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      75,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      86,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      75,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      82,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3098": {
+    "attack": [
+      151,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      168,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      148,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      147,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3099": {
+    "attack": [
+      142,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      108,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      144,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      118,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3100": {
+    "attack": [
+      74,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      147,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      133,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      82,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      133,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3101": {
+    "attack": [
+      71,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      132,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      137,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      102,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      167,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3102": {
+    "attack": [
+      80,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      146,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      157,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      84,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      141,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3103": {
+    "attack": [
+      123,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      174,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      121,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      84,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      120,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3104": {
+    "attack": [
+      51,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      122,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      152,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      110,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      126,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3105": {
+    "attack": [
+      82,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      160,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      96,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      77,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      81,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3106": {
+    "attack": [
+      179,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      139,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      182,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      109,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3107": {
+    "attack": [
+      174,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      112,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      121,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      101,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      113,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3108": {
+    "attack": [
+      106,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      171,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      140,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      111,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      91,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3109": {
+    "attack": [
+      56,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      126,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      92,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      105,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      136,
+      "pixnet2012-lv20"
+    ]
+  },
+  "3111": {
+    "attack": [
+      176,
+      "pixnet2012-lv20"
+    ],
+    "defense": [
+      106,
+      "pixnet2012-lv20"
+    ],
+    "speed": [
+      98,
+      "pixnet2012-lv20"
+    ],
+    "virtue": [
+      72,
+      "pixnet2012-lv20"
+    ],
+    "strategy": [
+      111,
+      "pixnet2012-lv20"
+    ]
+  }
+}

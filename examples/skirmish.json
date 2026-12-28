@@ -1,0 +1,20 @@
+{
+  "board":{"width":9,"height":7,"tiles":[{"x":4,"y":0,"kind":"blocked"},{"x":4,"y":6,"kind":"blocked"},{"x":3,"y":2,"kind":"forest"},{"x":5,"y":4,"kind":"forest"}]},
+  "rules":{"maxRounds":30,"maxTeamCost":10,"damageVariance":0.15},
+  "teams":[
+    {"name":"月影隊","units":[
+      {"id":"a1","name":"月影","captain":true,"type":"infantry","cost":2.5,"maxHp":56,"attack":17,"defense":10,"speed":8,"move":2,"range":1,"x":1,"y":3,"skill":{"kind":"strike","chance":0.25}},
+      {"id":"a2","name":"岩丸","captain":false,"type":"infantry","cost":2,"maxHp":64,"attack":12,"defense":13,"speed":5,"move":2,"range":1,"x":2,"y":3,"skill":{"kind":"guard"}},
+      {"id":"a3","name":"疾風","captain":false,"type":"cavalry","cost":2.5,"maxHp":43,"attack":21,"defense":7,"speed":12,"move":3,"range":1,"x":2,"y":1,"skill":{"kind":"strike","chance":0.3},"priority":"captain"},
+      {"id":"a4","name":"弓葉","captain":false,"type":"ranged","cost":1.5,"maxHp":34,"attack":14,"defense":5,"speed":9,"move":2,"range":3,"x":1,"y":5,"skill":{"kind":"strike","chance":0.2}},
+      {"id":"a5","name":"小鈴","captain":false,"type":"support","cost":1.5,"maxHp":32,"attack":7,"defense":5,"speed":7,"move":2,"range":1,"x":0,"y":3,"skill":{"kind":"heal","power":13,"range":3}}
+    ]},
+    {"name":"赤霞隊","units":[
+      {"id":"b1","name":"赤霞","captain":true,"type":"infantry","cost":2.5,"maxHp":58,"attack":16,"defense":11,"speed":8,"move":2,"range":1,"x":7,"y":3,"skill":{"kind":"strike","chance":0.25}},
+      {"id":"b2","name":"鋼尾","captain":false,"type":"infantry","cost":2,"maxHp":62,"attack":12,"defense":14,"speed":5,"move":2,"range":1,"x":6,"y":3,"skill":{"kind":"guard"}},
+      {"id":"b3","name":"雷爪","captain":false,"type":"cavalry","cost":2.5,"maxHp":45,"attack":20,"defense":8,"speed":11,"move":3,"range":1,"x":6,"y":5,"skill":{"kind":"strike","chance":0.3},"priority":"captain"},
+      {"id":"b4","name":"竹矢","captain":false,"type":"ranged","cost":1.5,"maxHp":35,"attack":15,"defense":5,"speed":9,"move":2,"range":3,"x":7,"y":1,"skill":{"kind":"strike","chance":0.2}},
+      {"id":"b5","name":"白藥","captain":false,"type":"support","cost":1.5,"maxHp":33,"attack":7,"defense":5,"speed":7,"move":2,"range":1,"x":8,"y":3,"skill":{"kind":"heal","power":12,"range":3}}
+    ]}
+  ]
+}

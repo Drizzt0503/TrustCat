@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>TrustCat · 戰國貓武將</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="brand"><span class="crest">猫</span><div><h1>TrustCat <small>0.11</small></h1><p>戰國貓武將 · 貓合戰</p></div></div><div class="record"><span id="record">戰績 0勝 0敗 0和</span><button id="clearRecord" class="secondary">清除</button></div></header>
+<main>
+<nav id="modeNav" class="campaignRow"><button id="navCampaign">貓合戰</button><button id="navGrowth">里・招募與修練</button><button id="navLab">自由演武</button></nav>
+<section id="campaignHud" class="panel"><strong id="campaignWallet"></strong><p id="campaignNotice" role="status"></p></section>
+<section class="panel" id="campaignPane"></section><section class="panel" id="growthPane" hidden></section>
+<section id="setup" class="panel">
+  <div class="title"><div><h2>布陣出征</h2><p>選擇關卡，組出隊伍，再觀看全自動戰鬥。</p></div><button id="quick" class="secondary">還原推薦隊</button></div>
+  <div class="options"><label>戰場<select id="stage"></select></label><label>數值方案<select id="balanceProfile"><option value="player-estimates-v1">玩家推估初值</option><option value="prototype-v0.4">v0.4 原始初值</option></select></label><label>地圖<select id="map"><option value="">關卡預設</option></select></label><label>陣形<select id="formation"></select></label><label>天候<select id="weather"><option value="clear">晴天</option><option value="rain">雨天</option></select></label></div>
+  <div id="enemy" class="enemy"></div>
+  <div class="sectionHead"><h3>出戰隊伍</h3><strong id="cost">Cost 10 / 10</strong></div>
+  <div id="team" class="slots"></div>
+  <div class="actionbar"><div id="message" role="status">選中武將可調整技能；點主將按鈕指定統帥。</div><button id="fight" class="primary">出征</button></div>
+  <details id="deployment" open><summary>戰前站位</summary><p>點選我方藍色武將，再點左側空格移動；點另一名我方武將可交換。敵方紅色位置供參考。</p><div id="setupBoard" class="board setupBoard"></div><div class="station"><span id="stationHint">請選擇我方武將。</span><button id="resetPosition" class="secondary">恢復陣形預設</button></div></details>
+</section>
+<section id="battle" class="panel" hidden>
+  <div class="title"><div><h2 id="battleTitle">戰鬥開始！</h2><p id="resultline"></p></div><button id="back" class="secondary">重新布陣</button></div>
+  <div class="battlehead"><div id="leftScore" class="blueText"></div><span id="round">回合 0</span><div id="rightScore" class="redText"></div></div>
+  <div class="battle-view-tools"><span>戰場視角</span><button id="viewIso" class="primary" type="button">45° 斜視</button><button id="viewFlat" type="button">俯視棋盤</button></div>
+  <div id="battleField" class="battle-field"><aside id="leftArmy" class="battle-army army-left" aria-label="我方武將"></aside><div id="board" class="iso-board"></div><aside id="rightArmy" class="battle-army army-right" aria-label="敵方武將"></aside></div>
+  <div class="replay"><button id="prev" aria-label="上一步">◀</button><button id="play">暫停</button><button id="next" aria-label="下一步">▶</button><button id="skip">看結果</button><select id="speed" aria-label="播放速度"><option value="1000" selected>1×</option><option value="500">2×</option><option value="200">5×</option></select></div>
+  <input id="seek" type="range" min="0" max="0" value="0" aria-label="重播進度">
+  <div id="event" class="event" role="status"></div>
+  <div id="battleSummary" hidden><h3>戰報</h3><div id="summary"></div><button id="rematch" class="primary">再次挑戰</button></div>
+  <details><summary>完整戰鬥紀錄</summary><div id="log" class="log"></div></details>
+</section>
+<section class="panel" id="rosterPanel">
+  <div class="title"><div><h2>武將圖鑑 <span id="rosterCount"></span></h2><p>早期網頁版初始五維 · 同武將的不同卡號獨立收錄</p></div></div>
+  <p id="catalogCoverage" class="catalogCoverage"></p>
+  <div class="rosterFilters">
+    <label class="rosterSearch">姓名、原名、卡號<input id="searchCard" type="search" placeholder="例如 信長、1003、喵本"></label>
+    <label>兵種<select id="filter" aria-label="兵種篩選"><option value="all">全部兵種</option><option value="infantry">足輕</option><option value="cavalry">騎馬</option><option value="ranged">鐵砲</option></select></label>
+    <label>稀有度<select id="rarityFilter"><option value="all">全部</option><option>極</option><option>稀</option><option>珍</option><option>普</option><option>寶</option></select></label>
+    <label>屬性<select id="elementFilter"><option value="all">全部</option><option>火</option><option>地</option><option>風</option><option>水</option><option>空</option></select></label>
+    <label>排序<select id="sortCards"><option value="id">卡號</option><option value="cost">Cost 低至高</option><option value="attack">攻擊高至低</option><option value="defense">防禦高至低</option><option value="speed">速度高至低</option><option value="virtue">德高至低</option><option value="strategy">策高至低</option></select></label>
+    <label>技能狀態<select id="skillFilter"><option value="all">全部</option><option value="playable">已有可用技能</option><option value="pending">待實作／待補資料</option></select></label>
+    <button id="resetFilters" class="secondary">清除篩選</button>
+  </div>
+  <div class="station rosterPagination"><span id="rosterPage" role="status"></span><div class="buttons"><button id="rosterPrev">上一頁</button><button id="rosterNext">下一頁</button></div></div>
+  <div id="roster" class="roster"></div>
+</section>
+<section class="panel" id="detailPanel" hidden><div class="title"><div><h2 id="detailName">武將技能</h2><p id="detailStats"></p></div><button id="closeDetail">關閉</button></div><div id="detailSkills"></div></section>
+<section class="panel research" id="researchPanel"><details><summary>進階 · 戰鬥研究室（數值與 API）</summary><p>一般玩家不用修改 JSON。實驗者可以自訂兩方能力、技能機率、地圖、規則與 seed；批次模式不播放動畫。</p>
+  <div class="options"><label>Seed（空白為自動）<input id="seed" type="number" min="0" max="4294967295" placeholder="自動"></label><label>批次場數<input id="count" type="number" min="1" max="1000" value="100"></label></div>
+  <textarea id="scenario" spellcheck="false" aria-label="完整配置 JSON"></textarea>
+  <div class="researchButtons"><button id="refresh">載入目前陣容</button><button id="custom">以此 JSON 出征</button><button id="batch">執行批次</button><button id="exportScenario">匯出配置</button><button id="exportResult" disabled>匯出結果</button></div><div id="batchResult" role="status"></div><div id="batchDetails"></div>
+  <section class="experimentPanel"><h3>數值實驗室・同 Seed A/B 與隊伍相剋</h3><p>保存 A 組後，修改上方 JSON 的能力、倍率、技能或隊伍，再執行 A/B。對手矩陣以同一 A 組戰場和我方比較多個 NPC。</p>
+  <div class="researchButtons"><button id="captureBaseline">保存目前 JSON 為 A 組</button><button id="restoreBaseline">復原 A 組到編輯器</button><button id="compareExperiment">A/B 對照</button><button id="matrixExperiment">對手矩陣</button></div>
+  <p id="baselineStatus" role="status">尚未保存 A 組</p><div id="experimentResult" role="status"></div><div id="experimentDetails"></div></section>
+  <p>v0.11：早期287張武將、120種不同技能（舊譯名另保留相容）；已核對初始五維，逐級滿修仍有估值。新版的120種技能可執行，4種部分還原，部分固有技尚缺明確習得條件。歷史數值方案與舊 Scenario v2/v3 可留作對照，未公開的精確係數不視為官方公式。沒有原版卡面、完整後期技能庫或連線對戰。</p>
+  <p>來源：<a href="https://dude531.pixnet.net/blog/posts/5044965331" target="_blank" rel="noopener">2012 武將表</a> · <a href="https://dude531.pixnet.net/blog/posts/5044989547" target="_blank" rel="noopener">2012 技能表</a> · <a href="https://www.ptt.cc/bbs/nobunyaga/M.1353041916.A.205.html" target="_blank" rel="noopener">兵種數值整理</a> · <a href="https://gvo.wasabii.com.tw/notice/noticeContent.aspx?K=17583" target="_blank" rel="noopener">台版官方陣形與戰場指南</a></p>
+</details></section>
+</main><footer>TrustCat · 非官方研究原型 · 原創棋子與介面</footer>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,53 @@
+{
+  "cards": 287,
+  "attributes": 1435,
+  "levelSteps": 28700,
+  "sources": {
+    "atwiki2013": 25,
+    "estimated-grade": 1048,
+    "mobile-proxy": 120,
+    "healers2012": 113,
+    "forum2012-mitsuhide": 4,
+    "pixnet2012-lv20": 120,
+    "sina2013": 5
+  },
+  "levelGain": {
+    "min": 1,
+    "mean": 3.176829268292683,
+    "max": 7
+  },
+  "totalGain": {
+    "min": 35,
+    "mean": 63.53658536585366,
+    "max": 100
+  },
+  "costs": [
+    {
+      "lv": 1,
+      "step": 20,
+      "cumulative": 20
+    },
+    {
+      "lv": 5,
+      "step": 36,
+      "cumulative": 140
+    },
+    {
+      "lv": 10,
+      "step": 56,
+      "cumulative": 380
+    },
+    {
+      "lv": 15,
+      "step": 76,
+      "cumulative": 720
+    },
+    {
+      "lv": 20,
+      "step": 96,
+      "cumulative": 1160
+    }
+  ],
+  "failures": [],
+  "probabilitySum": 0.9999999999999967
+}

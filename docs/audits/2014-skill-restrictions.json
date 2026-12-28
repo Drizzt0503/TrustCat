@@ -1,0 +1,314 @@
+{
+  "source": "https://nodamegumi.pixnet.net/blog/posts/7106882829",
+  "edition": "2014-10-12台版玩家轉錄；2012空白欄位不可推定",
+  "restricted": {
+    "三段射擊": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "突擊": {
+      "eligibleTypes": [
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "狙擊": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "連擊": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "援護射擊": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "早合": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "雨火繩": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "一騎驅": {
+      "eligibleTypes": [
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "反擊": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "橫槍": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "侍筒": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "劍術指南": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "破瓶": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "劍豪將軍": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "八咫烏": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "十文字槍": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "川中島之激戰": {
+      "eligibleTypes": [
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "二天一流": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": false
+    },
+    "燕歸來": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "馬沓": {
+      "eligibleTypes": [
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "馬迴眾": {
+      "eligibleTypes": [
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "新陰流無形": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "石火矢": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "暗殺術": {
+      "eligibleTypes": [
+        "infantry",
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "伏兵": {
+      "eligibleTypes": [
+        "infantry",
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "宗三左文字": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "奇襲": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "鬼半藏": {
+      "eligibleTypes": [
+        "infantry",
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "蜻蜓切": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "威嚇射擊": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "與一之弓": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "拔刀術": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "表裏比興": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry",
+        "ranged"
+      ],
+      "transferable": true,
+      "targetElement": "地"
+    },
+    "百發百中": {
+      "eligibleTypes": [
+        "ranged"
+      ],
+      "transferable": true
+    },
+    "地黃八幡": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    },
+    "月影": {
+      "eligibleTypes": [
+        "infantry"
+      ],
+      "transferable": true
+    },
+    "先驅": {
+      "eligibleTypes": [
+        "infantry",
+        "cavalry"
+      ],
+      "transferable": true
+    }
+  },
+  "genericOrLevelOwnedNames": [
+    "三段射擊",
+    "突擊",
+    "渾身",
+    "狙擊",
+    "連擊",
+    "必中",
+    "焙烙玉",
+    "守護",
+    "援護射擊",
+    "治療",
+    "陣中見舞",
+    "活法",
+    "必殺",
+    "迅速",
+    "早合",
+    "雨火繩",
+    "底力",
+    "一騎驅",
+    "爪磨",
+    "鼓舞",
+    "軍配",
+    "反擊",
+    "橫槍",
+    "陣羽織",
+    "小荷馱",
+    "投石",
+    "馬沓",
+    "伏兵看破",
+    "馬迴眾",
+    "威壓",
+    "德之心",
+    "貓足",
+    "逗貓",
+    "禁錮",
+    "傳令",
+    "緩兵",
+    "熟練",
+    "貓餌",
+    "伏兵",
+    "威壓・改",
+    "喝破",
+    "貓柳",
+    "奇襲",
+    "木天蓼",
+    "竹束",
+    "陣太鼓",
+    "威嚇射擊",
+    "貓叫聲",
+    "足止"
+  ],
+  "jpMatches": 111,
+  "twMatches": 112,
+  "counts": {
+    "部分比對": 2,
+    "概略符合，限制待查": 1,
+    "主效果概略符合": 85,
+    "概略符合早期": 4,
+    "概略符合": 7,
+    "概略符合，數值待查": 1,
+    "概略符合，傳授限制缺失": 2,
+    "同名異譯": 2,
+    "版本差異": 2,
+    "早期效果缺失": 1,
+    "早期條件缺失": 1,
+    "概略符合，地形待查": 1,
+    "效果與觸發錯誤": 1,
+    "作用範圍偏差": 1,
+    "概略符合，晚期來源": 1
+  }
+}
