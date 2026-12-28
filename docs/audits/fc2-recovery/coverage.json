@@ -1,0 +1,11 @@
+{
+  "full_curves": 1146,
+  "observed_cells": 26787,
+  "inferred_cells": 3251,
+  "missing_cells": 97,
+  "curve_gaps_fillable": 277,
+  "curve_gaps_not_fillable": 12,
+  "cards": 287,
+  "skill_events": 2032,
+  "source_conflict_rows": 15
+}
