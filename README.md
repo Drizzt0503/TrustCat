@@ -1,6 +1,9 @@
 # TrustCat v0.12 — 戰國貓武將
 非官方的原創戰術研究原型。主要目標：先有可以正常遊玩的戰鬥介面，同時保留純函式、REST API 及 headless 大量模擬，供下一階段研究數值與主觀遊戲體驗。
 
+## 原版玩法史料（獨立於目前實作）
+[《信喵之野望》原版玩法與規則研究](docs/original-gameplay-reference.md)：收集早期網頁版規則、後期活動、玩家實測、史料出處及待查項目，供後續研究參考。
+
 ## 網頁遊玩入口
 [公開試玩（GitHub Pages）](https://drizzta007.github.io/TrustCat-playtest/)；也可直接用瀏覽器開啟 `dist/index.html`。單一 HTML 含同一套新版 Scenario v3 與舊 v2 戰鬥引擎、資料與 UI，不需要 Node.js、API、網路或帳號。瀏覽器記錄僅保存本機戰績。
 - 選戰場、地圖（平原／山岳／淺灘渡河）、天候、攻擊/守備/奇襲陣型。
