@@ -1,3 +1,4 @@
+import {mountCatalogUI} from "./catalog-ui.js";
 import {renderLeague} from "./league-ui.js";
 import {renderDuel} from "./duel-ui.js";
 import {renderExplore} from "./explore-ui.js";
@@ -20,9 +21,21 @@ const btn=(label,fn,disabled=false)=>{const b=node("button",label);b.type="butto
 const box=(title,parent)=>{const e=node("div",undefined,"campaignCard");e.append(node("h3",title));parent.append(e);return e;};
 const row=(parent,...items)=>{const e=node("div",undefined,"campaignRow");e.append(...items);parent.append(e);return e;};
 export function mountCampaignUI({replay,download,research}){
+ const catalogUI=mountCatalogUI({download});
  const pane=document.getElementById("campaignPane"),growth=document.getElementById("growthPane"),wallet=document.getElementById("campaignWallet"),notice=document.getElementById("campaignNotice");
  const key="trustcat-campaign-v1";let activeMode="campaign",lastByMode={},s,selection="u1",last=null,message="",filter="",targetId="",donorId="",transferName="",starterId="3049",newCostScale=0.10,ultimateName="醫心方",casterId="",linkerId="";
- try{const raw=localStorage.getItem(key);s=raw?validateCampaign(JSON.parse(raw)):createCampaign({seed:Math.floor(Math.random()*4294967296)});}catch(e){s=createCampaign();message="舊存檔無法讀取，已開啟新局（"+e.message+"）。";}
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw)s=validateCampaign(JSON.parse(raw));
+  else{
+   // The initial state is not a played save yet; preserve its seed separately
+   // so plans made before the first gameplay action survive a page reload.
+   const seedKey="trustcat-initial-seed-v1",stored=localStorage.getItem(seedKey);
+   const seed=stored!==null&&/^\d+$/.test(stored)&&Number(stored)<4294967296?Number(stored):Math.floor(Math.random()*4294967296);
+   try{localStorage.setItem(seedKey,String(seed));}catch{}
+   s=createCampaign({seed});
+  }
+ }catch(e){s=createCampaign();message="舊存檔無法讀取，已開啟新局（"+e.message+"）。";}
  function save(){if(online)return;try{localStorage.setItem(key,JSON.stringify(s));}catch{message+="（瀏覽器無法儲存，請匯出存檔）";}}
  const authKey="trustcat-player-token-v1";
  let networkEnabled=false,online=null,onlineBusy=false,localState=null,opponents=[],offset=0,history=[];
@@ -83,6 +96,7 @@ export function mountCampaignUI({replay,download,research}){
   const c=s.campaign,r=s.rules,locked=!!s.sortie;
   wallet.textContent="糧 "+s.wallet.rice+"　NP "+s.wallet.np+"　寶石 "+s.wallet.gems+"　"+ELEMENTS.map(e=>e+" "+s.wallet.orbs[e]).join("　");
   notice.textContent=message;
+  if(activeMode==="catalog"){catalogUI.render(s,document.getElementById("catalogPane"),online?"player:"+online.id:"local:"+s.seed);return;}
   const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore};
   if(Object.hasOwn(modeViews,activeMode)){
    const parent=document.getElementById(activeMode+"Pane");
