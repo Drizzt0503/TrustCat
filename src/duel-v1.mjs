@@ -19,15 +19,23 @@ export const nationalAvailable=s=>s.modes.league?.status!=="active";
 export function duelConfig(s,id=s.modes.duel.next){
  const o=opponents.get(id);ensure(o,"對手不存在");return {...o,name:o.name,formation:o.formation,riceCost:r.riceCost,persistHp:false,useUltimates:true,consumeUltimates:false,merit:false,trackStats:false,countRewards:false};
 }
-export function duelScenario(s,id){return modeScenario(s,{...duelConfig(s,id),fullHp:true});}
-export function duelStep(s,a,{trace=true}={}){
+export function duelScenario(s,id,snapshot=null){return modeScenario(s,{...duelConfig(s,id),fullHp:true,enemySnapshot:snapshot});}
+// Snapshot owners are non-friends unless real social relationships exist.
+// A stable virtual NPC title/field slot supplies the pre-existing named fee.
+export function snapshotNamedSlot(playerId){
+ const eligible=list.filter(o=>!o.friend);
+ let key=0;for(const ch of playerId)key=(Math.imul(key,31)+ch.charCodeAt(0))>>>0;
+ return eligible[key%eligible.length];
+}
+export function duelStep(s,a,{trace=true,formal=null}={}){
  ensure(!s.sortie,"合戰出征中，先結束出征");const d=validateDuel(s.modes.duel);
  const named=a.type==="duelNamed";ensure(named||a.type==="duelNational","未知里戰行動");
  ensure(named||nationalAvailable(s),"貓場所舉辦中，暫停全國對戰");
- const id=named?a.opponent:d.next,o=opponents.get(id);ensure(o,"對手不存在");
+ const snapshot=named?formal?.named??null:formal?.national??null;
+ const id=named?(snapshot?snapshotNamedSlot(snapshot.playerId).id:a.opponent):d.next,o=opponents.get(id);ensure(o,"對手不存在");
  const npCost=named&&!o.friend?o.titleLevel*r.nonfriendNPPerTitle:0;
  ensure(s.wallet.np>=npCost,"指名對戰NP不足");
- const config=duelConfig(s,id);
+ const config={...duelConfig(s,id),enemySnapshot:snapshot};
  // Score computation uses the same verified battle achievement labels as the
  // league; traces are collected for both headless and UI then stripped on demand.
  const battle=modeBattle(s,{...config,merit:!named&&r.meritNational},{trace:true}),outcome=battle.summary.outcome;
@@ -41,8 +49,8 @@ export function duelStep(s,a,{trace=true}={}){
   const available=list.filter(x=>x.id!==id);d.next=available[Math.floor(modeRandom(s)*available.length)].id;
  }
  s.wallet.np+=npReward-npCost;
- d.last={kind,opponent:id,outcome,rice:r.riceCost,npCost,npReward,fameChange,rounds:battle.result.rounds,seed:battle.result.seed,labels};
+ d.last={kind,opponent:id,outcome,rice:r.riceCost,npCost,npReward,fameChange,rounds:battle.result.rounds,seed:battle.result.seed,labels,...(snapshot?{enemy:snapshot.name,opponentSnapshot:battle.summary.opponentSnapshot}:{})};
  battle.summary={...battle.summary,rewards:{...battle.summary.rewards,np:npReward},mode:"duel",kind,npReward,npCost,fameChange,labels};if(!trace){delete battle.result.initial;delete battle.result.events;delete battle.result.board;}
  validateDuel(d);
- return {event:(named?"指名對戰":"全國對戰")+"："+o.name+"・"+battle.summary.title+"｜糧 -"+r.riceCost+(named?"、NP -"+npCost:"、名聲 "+(fameChange>=0?"+":"")+fameChange+"、NP +"+npReward),battle};
+ return {event:(named?"指名對戰":"全國對戰")+"："+(snapshot?.name??o.name)+"・"+battle.summary.title+"｜糧 -"+r.riceCost+(named?"、NP -"+npCost:"、名聲 "+(fameChange>=0?"+":"")+fameChange+"、NP +"+npReward),battle};
 }

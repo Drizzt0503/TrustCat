@@ -9,6 +9,7 @@ import {ULTIMATES} from "../data/ultimates-v1.mjs";
 import {cardById,ownedById,effectiveStats,nativeAvailable,skillLevel,LEVEL_SKILLS,meritRank} from "./progression-v1.mjs";
 import {villageStats} from "./village-v1.mjs";
 import {makeScenarioV3,simulateV3} from "./v3.mjs";
+import {snapshotEnemy,snapshotReference} from "./snapshot-team-v1.mjs";
 import {ensure,numeric} from "./skill-schema-v3.mjs";
 
 export function modeRandom(s){
@@ -16,7 +17,7 @@ export function modeRandom(s){
 }
 export function modeRice(s){const us=s.army.ids.map(id=>ownedById(s,id));return Math.ceil(us.reduce((n,u)=>n+meritRank(u.merit)[3],0)/us.length*s.rules.riceScale);}
 export function modeScenario(s,{
- ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[]
+ ids,captain=ids?.[0],formation="defense",map="plain",weather="clear",specialty=0,other=0,hp=1000,skillSlots=3,name="敵方",useUltimates=true,fullHp=false,enemyStats={},enemyHp={},enemyUltimates=[],enemySnapshot=null
 }={}){
  ensure(!s.sortie,"合戰出征中，請先結束出征");
  ensure(Array.isArray(ids)&&ids.length>=1&&ids.length<=5&&ids.includes(captain),"敵方隊伍無效");
@@ -36,7 +37,7 @@ export function modeScenario(s,{
   const learned=nativeAvailable(own);own.skillBook=learned;u.skills=[...new Set([...c.skills.filter(n=>learned.includes(n)),...learned])].slice(0,skillSlots);
   if(override.skills!==undefined)u.skills=[...override.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,override.skillLevels?.[n]??Math.max(1,skillLevel(own,n))]));
  }
- foe.units=foe.units.filter(u=>u.initialHp!==0);ensure(foe.units.some(u=>u.captain),"敵主將已擊破");if(enemyUltimates.length)foe.ultimates=enemyUltimates.filter(a=>foe.units.some(u=>u.id===a.casterId)&&foe.units.some(u=>u.id===a.linkerId));sc.teams[1]=foe;return sc;
+ foe.units=foe.units.filter(u=>u.initialHp!==0);ensure(foe.units.some(u=>u.captain),"敵主將已擊破");if(enemyUltimates.length)foe.ultimates=enemyUltimates.filter(a=>foe.units.some(u=>u.id===a.casterId)&&foe.units.some(u=>u.id===a.linkerId));sc.teams[1]=enemySnapshot?snapshotEnemy(sc,enemySnapshot):foe;return sc;
 }
 export function modeBattle(s,config,{trace=true}={}){
  const {riceCost=modeRice(s),merit=true,rewards={},useUltimates=true,consumeUltimates=useUltimates,persistHp=true,trackStats=true,countRewards=true,fullHp=!persistHp}=config;
@@ -55,6 +56,6 @@ export function modeBattle(s,config,{trace=true}={}){
  if(reward.orbs&&typeof reward.orbs==="object")for(const e of ELEMENTS)gains.orbs[e]+=reward.orbs[e]??0;
  if(consumeUltimates&&useUltimates)for(const a of result.ultimateUses??[]){if(a.side!==0)continue;s.ultimateStock[a.name]--;if(outcome==="win"&&countRewards&&reward.skillOrbs){const d=ULTIMATES[a.name],caster=us.find(u=>"a"+u.cardId===a.casterId),linker=us.find(u=>"a"+u.cardId===a.linkerId);gains.orbs[d.element]+=Math.round(d.reward*meritRank(caster.merit)[2]);gains.orbs[cardById(linker.cardId).element]+=10;}}
  for(const k of ["np","gems"])s.wallet[k]+=gains[k];for(const e of ELEMENTS)s.wallet.orbs[e]+=gains.orbs[e];
- const summary={title,outcome,seed,rounds:result.rounds,winner:result.winner,cost:riceCost,enemy:scenario.teams[1].name,gems:gains.gems,rewards:gains};
+ const summary={title,outcome,seed,rounds:result.rounds,winner:result.winner,cost:riceCost,enemy:scenario.teams[1].name,gems:gains.gems,rewards:gains,...(config.enemySnapshot?{opponentSnapshot:snapshotReference(config.enemySnapshot)}:{})};
  return {scenario,result,summary};
 }

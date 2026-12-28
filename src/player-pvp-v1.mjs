@@ -2,6 +2,8 @@
 import {DatabaseSync} from "node:sqlite";
 import {createHash,randomBytes,randomUUID} from "node:crypto";
 import {createCampaign,validateCampaign} from "./campaign-v1.mjs";
+import {formalModeAction,formalPreview} from "./formal-mode-pvp-v1.mjs";
+import {snapshotEnemy,snapshotPower} from "./snapshot-team-v1.mjs";
 import {modeScenario} from "./mode-battle-v1.mjs";
 export const SNAPSHOT_SCHEMA=1;
 const hash=x=>createHash("sha256").update(x).digest("hex");
@@ -21,10 +23,8 @@ function combatScenario(state,name){
  return sc;
 }
 export function snapshotScenario(attacker,defender){
- const scenario=combatScenario(attacker.state,attacker.name),team=structuredClone(defender.team);
- for(const u of team.units){u.id="b"+u.cardId;u.x=scenario.board.width-1-u.x;}
- for(const ult of team.ultimates??[]){ult.casterId="b"+ult.casterId.slice(1);ult.linkerId="b"+ult.linkerId.slice(1);}
- scenario.teams[1]=team;
+ const scenario=combatScenario(attacker.state,attacker.name);
+ scenario.teams[1]=snapshotEnemy(scenario,defender);
  return scenario;
 }
 export class PlayerPvpStore{
@@ -65,9 +65,18 @@ export class PlayerPvpStore{
     attacker_revision INTEGER NOT NULL, seed INTEGER NOT NULL,
     scenario_json TEXT NOT NULL, result_json TEXT NOT NULL, created_at TEXT NOT NULL
    );
+   CREATE TABLE IF NOT EXISTS formal_rosters (
+    player_id TEXT NOT NULL REFERENCES players(id),
+    mode TEXT NOT NULL, scope TEXT NOT NULL, slots_json TEXT NOT NULL,
+    PRIMARY KEY(player_id,mode)
+   );
    CREATE INDEX IF NOT EXISTS battles_attacker ON snapshot_battles(attacker_id,created_at);
    CREATE INDEX IF NOT EXISTS battles_defender ON snapshot_battles(defender_id,created_at);
   `);
+  // Additive migration: v0.15 practice reports keep the same response schema.
+  const columns=this.db.prepare("PRAGMA table_info(snapshot_battles)").all().map(c=>c.name);
+  if(!columns.includes("mode"))this.db.exec("ALTER TABLE snapshot_battles ADD COLUMN mode TEXT NOT NULL DEFAULT 'practice'");
+  if(!columns.includes("summary_json"))this.db.exec("ALTER TABLE snapshot_battles ADD COLUMN summary_json TEXT");
  }
  close(){this.db.close();}
  transaction(fn){this.db.exec("BEGIN IMMEDIATE");try{const out=fn();this.db.exec("COMMIT");return out;}catch(e){this.db.exec("ROLLBACK");throw e;}}
@@ -96,6 +105,18 @@ export class PlayerPvpStore{
   return {...player,revision,state:z.state};
  }
  snapshot(id){return this.db.prepare("SELECT s.*,sim.strategy FROM team_snapshots s LEFT JOIN simulated_players sim ON sim.player_id=s.player_id WHERE s.id=?").get(id);}
+ snapshotPublic(id){const row=this.snapshot(id);check(row,404,"找不到隊伍快照");return pub(row);}
+ published(player){
+  return this.db.prepare("SELECT s.*,sim.strategy FROM published_teams p JOIN team_snapshots s ON s.id=p.snapshot_id LEFT JOIN simulated_players sim ON sim.player_id=s.player_id WHERE p.player_id<>? AND s.schema_version=?").all(player.id,SNAPSHOT_SCHEMA).map(pub);
+ }
+ roster(playerId,mode,scope){
+  const row=this.db.prepare("SELECT slots_json FROM formal_rosters WHERE player_id=? AND mode=? AND scope=?").get(playerId,mode,scope);
+  return row?decode(row.slots_json).map(id=>id?this.snapshotPublic(id):null):null;
+ }
+ saveRoster(playerId,mode,scope,slots){
+  this.db.prepare("INSERT INTO formal_rosters VALUES(?,?,?,?) ON CONFLICT(player_id,mode) DO UPDATE SET scope=excluded.scope,slots_json=excluded.slots_json").run(playerId,mode,scope,encode(slots.map(x=>x?.id??null)));
+ }
+ clearRoster(playerId,mode){this.db.prepare("DELETE FROM formal_rosters WHERE player_id=? AND mode=?").run(playerId,mode);}
  authenticate(header){
   const token=typeof header==="string"&&header.startsWith("Bearer ")?header.slice(7):"";
   check(tokenPattern.test(token),401,"請先登入玩家帳號");
@@ -132,7 +153,7 @@ export class PlayerPvpStore{
  match(player,kind="any"){
   check(["any","simulated","human"].includes(kind),400,"隊伍來源無效");
   const own=combatScenario(player.state,player.name).teams[0];
-  const power=t=>t.units.reduce((n,u)=>n+u.attack+u.defense+u.speed+u.virtue+u.strategy+u.skills.reduce((a,k)=>a+12+5*(u.skillLevels?.[k]??1),0),0);
+  const power=snapshotPower;
   const strength=power(own),rows=this.db.prepare("SELECT s.*,sim.strategy FROM published_teams p JOIN team_snapshots s ON s.id=p.snapshot_id LEFT JOIN simulated_players sim ON sim.player_id=s.player_id WHERE p.player_id<>? AND s.schema_version=?").all(player.id,SNAPSHOT_SCHEMA);
   const candidates=rows.map(pub).filter(x=>kind==="any"||x.kind===kind).map(x=>({team:x,difference:Math.abs(power(x.team)-strength)})).sort((a,b)=>a.difference-b.difference||a.team.id.localeCompare(b.team.id));
   if(!candidates.length)return {team:null};
@@ -145,18 +166,18 @@ export class PlayerPvpStore{
   return pub(row);
  }
  withdraw(player){this.db.prepare("DELETE FROM published_teams WHERE player_id=?").run(player.id);}
- record(attacker,defender,scenario,result){
+ record(attacker,defender,scenario,result,{mode="practice",summary=null}={}){
   const id=randomUUID(),createdAt=new Date().toISOString();
-  this.db.prepare("INSERT INTO snapshot_battles VALUES(?,?,?,?,?,?,?,?,?)").run(id,attacker.id,defender.playerId,defender.id,attacker.revision,result.seed,encode(scenario),encode(result),createdAt);
-  return {id,createdAt,attackerId:attacker.id,defenderId:defender.playerId,defenderSnapshotId:defender.id,attackerRevision:attacker.revision,scenario,result};
+  this.db.prepare("INSERT INTO snapshot_battles (id,attacker_id,defender_id,defender_snapshot_id,attacker_revision,seed,scenario_json,result_json,created_at,mode,summary_json) VALUES(?,?,?,?,?,?,?,?,?,?,?)").run(id,attacker.id,defender.playerId,defender.id,attacker.revision,result.seed,encode(scenario),encode(result),createdAt,mode,summary?encode(summary):null);
+  return {id,createdAt,attackerId:attacker.id,defenderId:defender.playerId,defenderSnapshotId:defender.id,attackerRevision:attacker.revision,scenario,result,...(mode!=="practice"?{mode,summary}:{})};
  }
  replay(player,id){
   const row=this.db.prepare("SELECT * FROM snapshot_battles WHERE id=? AND (attacker_id=? OR defender_id=?)").get(id,player.id,player.id);
   check(row,404,"找不到戰報");
-  return {id,createdAt:row.created_at,attackerId:row.attacker_id,defenderId:row.defender_id,defenderSnapshotId:row.defender_snapshot_id,attackerRevision:row.attacker_revision,scenario:decode(row.scenario_json),result:decode(row.result_json)};
+  return {id,createdAt:row.created_at,attackerId:row.attacker_id,defenderId:row.defender_id,defenderSnapshotId:row.defender_snapshot_id,attackerRevision:row.attacker_revision,scenario:decode(row.scenario_json),result:decode(row.result_json),...(row.mode!=="practice"?{mode:row.mode,summary:decode(row.summary_json)}:{})};
  }
  history(player){
-  return this.db.prepare("SELECT id,attacker_id,defender_id,defender_snapshot_id,seed,created_at,json_extract(result_json,'$.winner') AS winner FROM snapshot_battles WHERE attacker_id=? OR defender_id=? ORDER BY created_at DESC,id LIMIT 50").all(player.id,player.id);
+  return this.db.prepare("SELECT id,attacker_id,defender_id,defender_snapshot_id,seed,created_at,mode,json_extract(result_json,'$.winner') AS winner FROM snapshot_battles WHERE attacker_id=? OR defender_id=? ORDER BY created_at DESC,id LIMIT 50").all(player.id,player.id);
  }
 }
 export async function routePlayerPvp({store,method,url,authorization,data,compute}){
@@ -168,9 +189,9 @@ export async function routePlayerPvp({store,method,url,authorization,data,comput
  if(path==="/api/player-pvp/me"&&method==="GET")return player;
  if(path==="/api/player-pvp/action"&&method==="POST"){
   store.checkRevision(player,data.revision);
-  const z=await compute("campaign-action",{state:player.state,action:data.action,trace:data.trace??false});
-  return {...z,revision:store.update(player,data.revision,z.state)};
+  return formalModeAction({store,player,data,compute});
  }
+ if(path==="/api/player-pvp/formal"&&method==="GET")return formalPreview(store,player);
  if(path==="/api/player-pvp/publish"&&method==="POST")return store.publish(player,data.revision);
  if(path==="/api/player-pvp/withdraw"&&method==="POST"){store.withdraw(player);return {ok:true};}
  if(path==="/api/player-pvp/teams"&&method==="GET")return {teams:store.list(player,{limit:Number(url.searchParams.get("limit")??50),offset:Number(url.searchParams.get("offset")??0)})};

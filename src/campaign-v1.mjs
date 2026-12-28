@@ -1,3 +1,4 @@
+import {snapshotEnemy,snapshotReference} from "./snapshot-team-v1.mjs";
 import {freshModes,validateModes,dispatchMode} from "./game-modes-v1.mjs";
 import {canonicalSkill} from "../data/skill-audit-v1.mjs";
 import {FC2_PROFILE as SKILL_EFFECT_PROFILE,FC2_SKILLS as SKILLS_PLAYER} from "../data/fc2-profile-v1.mjs";
@@ -68,7 +69,7 @@ function removeOwned(s,uid){s.owned=s.owned.filter(x=>x.uid!==uid);s.cooperation
 function requireIdle(s){ensure(!s.sortie,"出征中不能變更隊伍或養成");}
 function stopSortie(s,reason){s.lastSortie={lane:s.sortie.lane,wins:s.sortie.wins,reason};s.sortie=null;}
 function laneOf(s,id){const l=s.campaign.lanes.find(l=>l.id===id);ensure(l,"戰線不存在");return l;}
-export function campaignScenario(s){
+export function campaignScenario(s,defender=null){
  ensure(s.sortie,"尚未出征");const t=s.sortie,l=LANES.find(l=>l.id===t.lane),us=validateArmy(s,t),ids=us.map(u=>u.cardId),captain=ownedById(s,t.captain).cardId;
  const scenario=makeScenarioV3({skillEffectProfile:SKILL_EFFECT_PROFILE,team:ids,captain,formation:t.formation,map:l.map,weather:l.weather,loadouts:Object.fromEntries(us.map(u=>[u.cardId,u.skills.filter(n=>cardById(u.cardId).availableSkills.includes(n))]))});
  if(s.rules.skillGrowth)scenario.skillGrowthProfile=SKILL_GROWTH_PROFILE;
@@ -77,11 +78,11 @@ export function campaignScenario(s){
  for(const u of scenario.teams[0].units){const own=us.find(c=>c.cardId===u.cardId);Object.assign(u,effectiveStats(own,s.rules));u.initialHp=own.hp;u.skills=[...own.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,skillLevel(own,n)]));}
  scenario.teams[0].ultimates=s.ultimateLoadout.filter(a=>s.ultimateStock[a.name]>0).map(a=>({name:a.name,casterId:"a"+ownedById(s,a.caster).cardId,linkerId:"a"+ownedById(s,a.linker).cardId,linkBonus:villageStats(s).linkBonus+(s.rules.historicalProgression&&s.cooperation.includes([a.caster,a.linker].sort().join(":"))?5:0)}));
  const foe=buildOpponent(s,l);for(const u of foe.units)u.x=scenario.board.width-1-u.x;
- scenario.teams[1]=foe;return scenario;
+ scenario.teams[1]=defender?snapshotEnemy(scenario,defender):foe;return scenario;
 }
 export const defenseBonus=progress=>progress<=-2?{score:1.4,orbs:1.5}:progress===-1?{score:1.2,orbs:1.2}:{score:1,orbs:1};
-function battleOnce(s,trace){
- ensure(s.sortie,"尚未出征");const t=s.sortie,cost=sortieRice(s,t),us=validateArmy(s,t);ensure(s.wallet.rice>=cost&&us.every(u=>u.hp>0),"糧食或兵力不足");const scenario=campaignScenario(s),seed=t.seed;
+function battleOnce(s,trace,defender=null){
+ ensure(s.sortie,"尚未出征");const t=s.sortie,cost=sortieRice(s,t),us=validateArmy(s,t);ensure(s.wallet.rice>=cost&&us.every(u=>u.hp>0),"糧食或兵力不足");const scenario=campaignScenario(s,defender),seed=t.seed;
  const result=simulateV3(scenario,{seed,trace});s.wallet.rice-=cost;const r=s.rules,outcome=result.winner===0?"win":result.winner===1?"loss":"draw";
  s.stats[outcome==="win"?"wins":outcome==="loss"?"losses":"draws"]++;
  const title=outcome==="win"?"勝利":outcome==="loss"?"戰敗":"和局",l=laneOf(s,t.lane),defense=r.historicalCampaign&&outcome==="win"?defenseBonus(l.progress):{score:1,orbs:1},score=Math.round((r[outcome+"Score"]+(outcome==="win"?t.wins*r.streakScore:0))*defense.score);l.today+=score;l.mine+=score;s.campaign.points+=score;s.wallet.np+=r[outcome+"NP"];s.wallet.gems+=r[outcome+"Gems"];
@@ -90,13 +91,15 @@ function battleOnce(s,trace){
  else s.wallet.orbs[primary]+=r.skillOrbBonus*(r.skillGrowth?Object.entries(m.skillCounts).reduce((n,[k,v])=>n+(scenario.skillDefinitions[k]?.trigger==="turn"?v:0),0):m.skillActivations);}
  for(const a of result.ultimateUses??[]){if(a.side!==0)continue;const d=ULTIMATES[a.name],caster=us.find(u=>"a"+u.cardId===a.casterId),linker=us.find(u=>"a"+u.cardId===a.linkerId);s.ultimateStock[a.name]--;if(outcome==="win"){s.wallet.orbs[d.element]+=Math.round(d.reward*meritRank(caster.merit)[2]*defense.orbs);s.wallet.orbs[cardById(linker.cardId).element]+=Math.round(10*defense.orbs);}}
  if(outcome==="win")t.wins++;
- s.lastBattle={title,seed,lane:t.lane,rounds:result.rounds,winner:result.winner,score,cost,gems:r[outcome+"Gems"],enemy:scenario.teams[1].name,sequence:s.stats.wins+s.stats.losses+s.stats.draws};
+ s.lastBattle={title,seed,lane:t.lane,rounds:result.rounds,winner:result.winner,score,cost,gems:r[outcome+"Gems"],enemy:scenario.teams[1].name,sequence:s.stats.wins+s.stats.losses+s.stats.draws,...(defender?{opponentSnapshot:snapshotReference(defender)}:{})};
  if(outcome!=="win"||t.wins>=r.maxStreak||us.some(u=>u.hp===0)||s.wallet.rice<sortieRice(s,t))stopSortie(s,outcome!=="win"?title:t.wins>=r.maxStreak?"連勝上限":"兵力／糧食不足");
  else t.seed=Math.floor(nextRandom(s)*4294967296);
  return {scenario,result,summary:s.lastBattle};
 }
-export function campaignStep(raw,action,{trace=true}={}){
+export function campaignStep(raw,action,{trace=true,formal=null}={}){
  raw=validateCampaign(raw);ensure(action&&typeof action.type==="string"&&typeof trace==="boolean","行動無效");const s=clone(raw),r=s.rules,c=s.campaign;let event="",battle=null,drawn=null;
+ const formalBattles=[],remember=b=>{if(b?.summary.opponentSnapshot)formalBattles.push(b);};
+ const warBattle=()=>battleOnce(s,trace,formal?.war?.[s.sortie?.wins]??null);
  switch(action.type){
  case "join":ensure(c.status==="open"&&!c.faction&&Object.hasOwn(FACTIONS,action.faction),"本合戰已選邊或已結束");c.faction=action.faction;event="加入"+FACTIONS[c.faction];break;
  case "setArmy":requireIdle(s);{const a={ids:action.ids,captain:action.captain,formation:action.formation};validateArmy(s,a);s.army=clone(a);s.ultimateLoadout=s.ultimateLoadout.filter(x=>a.ids.includes(x.caster)&&a.ids.includes(x.linker));event="已更新出戰隊伍";}break;
@@ -116,8 +119,8 @@ export function campaignStep(raw,action,{trace=true}={}){
  case "cooperate":requireIdle(s);{const a=ownedById(s,action.uid),b=ownedById(s,action.partnerUid),q=coopQuote(s,a,b);ensure(canAffordOrbs(s,q.orbs),"五輪玉不足");spendOrbs(s,q.orbs);s.cooperation.push(q.key);for(const u of [a,b])u.merit=Math.min(255,u.merit+1);event="合作強化完成：相性距離 "+(q.before??"未知")+" → "+(q.after??"未知");}break;
  case "rest":requireIdle(s);{const us=action.uid?[ownedById(s,action.uid)]:validateArmy(s,s.army);const cost=Math.ceil(us.reduce((n,u)=>n+1000-u.hp,0)/r.restHpPerRice*villageStats(s).restFactor);ensure(s.wallet.rice>=cost,"糧食不足");s.wallet.rice-=cost;us.forEach(u=>u.hp=1000);event="修整完成，消耗糧 "+cost;}break;
  case "startSortie":requireIdle(s);ensure(c.status==="open"&&c.faction,"先選擇參戰陣營");laneOf(s,action.lane);ensure(s.army.ids.length>=2&&validateArmy(s,s.army).every(u=>u.hp>0)&&s.wallet.rice>=sortieRice(s),"兵力或糧食不足");s.sortie={...clone(s.army),lane:action.lane,wins:0,seed:Math.floor(nextRandom(s)*4294967296)};event="出征，準備交鋒";break;
- case "battle":battle=battleOnce(s,trace);event=battle.summary.title+"・戰功 +"+battle.summary.score;break;
- case "chain":{ensure(s.sortie,"尚未出征");let n=0;while(s.sortie&&n<r.maxStreak){battle=battleOnce(s,trace);n++;}event="連續出征 "+n+" 場，"+s.lastSortie?.reason;}break;
+ case "battle":battle=warBattle();remember(battle);event=battle.summary.title+"・戰功 +"+battle.summary.score;break;
+ case "chain":{ensure(s.sortie,"尚未出征");let n=0;while(s.sortie&&n<r.maxStreak){battle=warBattle();remember(battle);n++;}event="連續出征 "+n+" 場，"+s.lastSortie?.reason;}break;
  case "retreat":ensure(s.sortie,"尚未出征");s.wallet.rice=Math.max(0,s.wallet.rice-r.retreatRice);stopSortie(s,"撤退");event="撤退回營";break;
  case "settleDay":requireIdle(s);ensure(c.status==="open"&&c.faction,"無進行中的合戰");{let played=false;for(const l of c.lanes){played||=l.today>0;const a=r.allyMin+Math.floor(nextRandom(s,"frontRngState")*(r.allyMax-r.allyMin+1))+l.today,b=r.rivalMin+Math.floor(nextRandom(s,"frontRngState")*(r.rivalMax-r.rivalMin+1));l.allied+=a;l.enemy+=b;l.progress=Math.max(-r.frontLimit,Math.min(r.frontLimit,l.progress+Math.sign(a-b)));l.today=0;}
  const total=c.lanes.reduce((n,l)=>n+l.progress,0),advance=c.lanes.filter(l=>l.progress===r.frontLimit).length,fall=c.lanes.filter(l=>l.progress===-r.frontLimit).length;
@@ -125,7 +128,7 @@ export function campaignStep(raw,action,{trace=true}={}){
  s.worldDay++;const complete=settleVillage(s);s.owned.forEach(u=>u.hp=Math.min(1000,u.hp+villageStats(s).recovery));if(c.status!=="open"&&c.points>0){s.wallet.np+=r[c.status==="won"?"endWinNP":c.status==="lost"?"endLossNP":"endDrawNP"];if(c.status==="won")s.wallet.gems+=r.endWinGems;}event=c.status==="open"?"新的一日：第 "+c.day+" 日":"合戰結束："+({won:"勝利",lost:"戰敗",draw:"和局"}[c.status]);if(complete)event+="・"+complete;}break;
  case "advanceWorldDay":requireIdle(s);ensure(!c.faction||c.status!=="open","進行中的合戰請使用結算今日");{s.worldDay++;const complete=settleVillage(s);s.owned.forEach(u=>u.hp=Math.min(1000,u.hp+villageStats(s).recovery));event="新的一日：第 "+s.worldDay+" 日"+(complete?"・"+complete:"");}break;
  case "newCampaign":requireIdle(s);ensure(c.status!=="open","合戰尚未結束");s.campaign=freshCampaign(c.number+1);event="新一輪川中島之戰";break;
- default:{const z=dispatchMode(s,action,{trace});event=z.event;battle=z.battle??null;}
+ default:{const z=dispatchMode(s,action,{trace,formal});event=z.event;battle=z.battle??null;remember(battle);}
  }
- s.history=[event.slice(0,500),...s.history].slice(0,40);validateCampaign(s);return {state:s,event,...(battle?{battle}:{}),...(drawn?{drawn:clone(drawn)}:{})};
+ s.history=[event.slice(0,500),...s.history].slice(0,40);validateCampaign(s);return {state:s,event,...(battle?{battle}:{}),...(drawn?{drawn:clone(drawn)}:{}),...(formalBattles.length?{formalBattles}:{})};
 }

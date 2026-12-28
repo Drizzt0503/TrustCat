@@ -105,16 +105,16 @@ export function leagueOpponent(l,index){
  return {id:index,name:"NPC 力士"+String(index).padStart(2,"0"),ids:cards.map(c=>c.id),formation,map,weather:index%4===0?"rain":"clear",hp:1000,specialty:spec,other,skillSlots:3};
 }
 export const nextLeagueOpponent=l=>leagueOpponent(l,l.today.played%(R.participants-1)+1);
-export function leagueConfig(s){
+export function leagueConfig(s,enemySnapshot=null){
  const l=s.modes.league;ensure(leagueActive(s),"尚未加入貓場所");ensure(leagueEligible(s),"目前軍團不符合貓場所主題限制");
- return {...nextLeagueOpponent(l),riceCost:leagueRice(s),useUltimates:true,consumeUltimates:false,persistHp:false,fullHp:true,merit:false,rewards:{},countRewards:false};
+ return {...nextLeagueOpponent(l),...(enemySnapshot?{enemySnapshot,name:enemySnapshot.name}:{}),riceCost:leagueRice(s),useUltimates:true,consumeUltimates:false,persistHp:false,fullHp:true,merit:false,rewards:{},countRewards:false};
 }
-export const previewLeague=s=>modeScenario(s,leagueConfig(s));
-export function leagueStandings(l){
+export const previewLeague=(s,snapshot=null)=>modeScenario(s,leagueConfig(s,snapshot));
+export function leagueStandings(l,slots=null){
  if(!l.today)return [];
  // NPC ID ascending is deterministic tie-break; player last on exact ties
  // so an inactive entrant cannot promote merely from 0 points.
- return [{id:0,name:"我方",...l.today},...l.rivals.map(o=>({name:"NPC 力士"+String(o.id).padStart(2,"0"),...o}))].sort((a,b)=>b.points-a.points||b.wins-a.wins||(a.id||R.participants)-(b.id||R.participants)).map((v,i)=>({...v,position:i+1}));
+ return [{id:0,name:"我方",...l.today},...l.rivals.map(o=>({name:slots?.[o.id-1]?.name??"NPC 力士"+String(o.id).padStart(2,"0"),...o}))].sort((a,b)=>b.points-a.points||b.wins-a.wins||(a.id||R.participants)-(b.id||R.participants)).map((v,i)=>({...v,position:i+1}));
 }
 const adjustRank=(rank,position)=>Math.min(LEAGUE_RANKS.length-1,Math.max(0,rank+(position<=R.promoteTop?1:position>R.participants-R.demoteBottom?-1:0)));
 export function leagueReward(rank,position,played,points,theme){
@@ -146,7 +146,7 @@ function settleRivals(l,opponent,outcome,opponentBonus){
   else {addScore(a,"loss");addScore(b,"win",5+Math.floor(rng()*8));}
  }
 }
-export function leagueStep(s,action,{trace=true}={}){
+export function leagueStep(s,action,{trace=true,formal=null}={}){
  ensure(!s.sortie,"合戰出征中，請先撤退或結束出征");
  const l=s.modes.league;validateLeague(l);
  let event,battle;
@@ -159,7 +159,7 @@ export function leagueStep(s,action,{trace=true}={}){
   }
   case "leagueFight":{
    ensure(leagueActive(s),"尚未加入貓場所");ensure(l.today.played<R.maxDailyBattles,"本日場所對戰已達安全上限，可結算");
-   const q=leagueConfig(s);ensure(s.wallet.rice>=q.riceCost,"糧食不足");
+   const q=leagueConfig(s,formal?.league?.[l.today.played%(R.participants-1)]??null);ensure(s.wallet.rice>=q.riceCost,"糧食不足");
    const lucky=R.luckyCat,c=l.luckyCat;let triggered=false;
    if(!c.used&&s.wallet.rice<villageStats(s).riceCap*lucky.threshold&&modeRandom(s)<lucky.chance){c.used=true;c.remaining=lucky.minBattles+Math.floor(modeRandom(s)*(lucky.maxBattles-lucky.minBattles+1));triggered=true;}
    const multiplier=c.remaining>0?lucky.multiplier:1;if(c.remaining>0)c.remaining--;
