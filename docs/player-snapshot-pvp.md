@@ -46,7 +46,8 @@ npm start -- --player-db runtime/players.sqlite
 | POST | /action | `{revision,action,trace?}`；既有所有養成 action，回傳新 state/revision |
 | POST | /publish | `{revision}`；從目前存檔產生或沿用快照 |
 | POST | /withdraw | `{}`；停止供新挑戰 |
-| GET | /teams?limit=20&offset=0 | 其他玩家已發布的隊伍 |
+| GET | /teams?limit=20&offset=0 | 其他玩家已發布的隊伍（標記 simulated/human） |
+| GET | /match?kind=simulated | 簡單實力距離配對，供練習用（v0.15.1） |
 | POST | /challenge | `{revision,snapshotId}`；回傳戰報 ID、scenario/result |
 | GET | /history | 自己參與的最近 50 戰 |
 | GET | /replay/:id | 僅參戰雙方讀取戰報 |

@@ -1,3 +1,4 @@
+import {PVE_ENCOUNTER_REFERENCE} from "./pve-encounter-reference.mjs";
 import {GAME_MODE_CATALOG} from "./game-modes-v1.mjs";
 import {FC2_CURVES,FC2_CARD_SOURCES,FC2_AFFINITY,FC2_SPECIAL_AFFINITY} from "../data/fc2-card-data-v1.mjs";
 import {TRAIN_COSTS,TRAIN_ORBS,SKILL_CLASS,HISTORICAL_PROGRESSION_SOURCES} from "../data/historical-progression-v2.mjs";
@@ -59,6 +60,7 @@ createServer(async(req,res)=>{
       finally{active--;}
     }
     if(req.method==="GET"){
+      if(path==="/api/pve/encounter-references")return json(res,200,PVE_ENCOUNTER_REFERENCE);
       if(path==="/api/modes/catalog")return json(res,200,GAME_MODE_CATALOG);
       if(path==="/api/campaign/catalog")return json(res,200,{skillBookLimit:SKILL_BOOK_LIMIT,activeSkillLimit:3,rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:{...CAMPAIGN_SOURCES,...HISTORICAL_PROGRESSION_SOURCES},training:{costs:TRAIN_COSTS,orbTypes:TRAIN_ORBS,facilityCaps:[4,6,8,10,12,14,16,18,20]},formations:FC2_FORMATIONS,ultimates:ULTIMATES,ultimateRules:ULTIMATE_RULES,ultimateSources:ULTIMATE_SOURCES,village:{facilities:FACILITIES,rules:VILLAGE_RULES},opponents:{styles:NPC_STYLES,tiers:NPC_TIER_RULES},growth:{profile:"fc2-archive-v1",sources:FC2_CARD_SOURCES,values:Object.fromEntries(Object.entries(FC2_CURVES).map(([id,stats])=>[id,Object.fromEntries(Object.entries(stats).map(([stat,curve])=>[stat,[curve.at(-1),"fc2-archive"]]))])),curves:FC2_CURVES,affinity:FC2_AFFINITY,specialAffinity:FC2_SPECIAL_AFFINITY,legacy:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}}});
       if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});

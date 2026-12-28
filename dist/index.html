@@ -3823,7 +3823,7 @@ function mountCampaignUI({replay,download,research}){
   const result=await response.json();if(!response.ok){const error=new Error(result.error??"伺服器錯誤");error.status=response.status;throw error;}return result;
  };
  async function networkTask(task){
-  if(onlineBusy)return;onlineBusy=true;
+  if(onlineBusy)return;onlineBusy=true;render();
   try{await task();}catch(e){
    message=e.message;
    if(e.status===409&&online){try{const latest=await api("me");s=validateCampaign(latest.state);online.revision=latest.revision;}catch{}}
@@ -3855,9 +3855,10 @@ function mountCampaignUI({replay,download,research}){
   }
   panel.append(node("p","玩家 "+online.name+" · 存檔版本 "+online.revision+"。可在養成頁配置隊伍後回此發布；更新養成不會自動變更已發布快照。"));
   row(panel,btn("發布目前隊伍",()=>networkTask(async()=>{await api("publish",{revision:online.revision});message="目前隊伍已發布";await refreshOpponents();}),onlineBusy||!!s.sortie),btn("停止發布",()=>networkTask(async()=>{await api("withdraw",{});message="已停止發布";}),onlineBusy),btn("重新整理隊伍",()=>networkTask(()=>refreshOpponents()),onlineBusy),btn("顯示登入金鑰",()=>prompt("保存此登入金鑰；勿給其他人",online.token),onlineBusy),btn("登出回本機",offline,onlineBusy));
+  row(panel,btn("自動配對模擬玩家",()=>networkTask(async()=>{const match=await api("match?kind=simulated");if(!match.team){message="尚無模擬玩家已發布隊伍";return;}const battle=await api("challenge",{revision:online.revision,snapshotId:match.team.id});lastByMode.duel=battle;message="模擬玩家練習戰："+({0:"勝利",1:"戰敗"}[battle.result.winner]??"和局");replay(battle.scenario,battle.result);await refreshOpponents(offset);}),onlineBusy||!!s.sortie));
   if(!opponents.length)panel.append(node("p","目前這一頁沒有其他玩家已發布隊伍。可用另一個玩家帳號發布隊伍供測試。"));
   for(const opponent of opponents){
-   const label=opponent.name+"｜"+(FC2_FORMATIONS[opponent.team.formation]?.name??opponent.team.formation)+"｜"+opponent.team.units.map(u=>u.name+(u.captain?" ♛":"")+"（"+u.skills.join("／")+"）").join("、");
+   const label=opponent.name+"｜"+(opponent.kind==="simulated"?"模擬玩家 · "+opponent.strategy:"真實玩家")+"｜"+(FC2_FORMATIONS[opponent.team.formation]?.name??opponent.team.formation)+"｜"+opponent.team.units.map(u=>u.name+(u.captain?" ♛":"")+"（"+u.skills.join("／")+"）").join("、");
    row(panel,node("span",label),btn("挑戰・觀看",()=>networkTask(async()=>{const battle=await api("challenge",{revision:online.revision,snapshotId:opponent.id});lastByMode.duel=battle;message="快照練習戰："+({0:"勝利",1:"戰敗"}[battle.result.winner]??"和局");replay(battle.scenario,battle.result);await refreshOpponents(offset);}),onlineBusy||!!s.sortie));
   }
   row(panel,btn("上一頁",()=>networkTask(()=>refreshOpponents(Math.max(0,offset-20))),onlineBusy||offset===0),btn("下一頁",()=>networkTask(()=>refreshOpponents(offset+20)),onlineBusy||opponents.length<20));

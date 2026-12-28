@@ -3,6 +3,9 @@ import assert from "node:assert/strict";
 import vm from "node:vm";
 import {spawn} from "node:child_process";
 import {once} from "node:events";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
 const sqlite=await import("node:sqlite").catch(()=>null);
 class El{
  constructor(tag="div"){this.tagName=tag;this.children=[];this.style={};this.classList={toggle(){}};this._text="";this._value="";this.hidden=false;}
@@ -16,7 +19,11 @@ class El{
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
 async function wait(fn){for(let i=0;i<100;i++){if(fn())return;await new Promise(r=>setTimeout(r,25));}assert.fail("UI condition timed out");}
 test("served browser bundle: two distinct players publish, challenge, replay and resume without changing local save",{skip:!sqlite,timeout:15000},async t=>{
- const child=spawn(process.execPath,["src/server.mjs","--port","18768","--player-db",":memory:"],{stdio:["ignore","pipe","pipe"]});t.after(()=>child.kill());
+ const {PlayerPvpStore}=await import("../src/player-pvp-v1.mjs"),{runPopulation}=await import("../src/simulated-players-v1.mjs");
+ const dir=await mkdtemp(join(tmpdir(),"trustcat-pvp-ui-")),db=join(dir,"players.sqlite");
+ const store=new PlayerPvpStore(db);runPopulation(store,{pool:"ui",players:1,days:1});store.close();
+ const child=spawn(process.execPath,["src/server.mjs","--port","18768","--player-db",db],{stdio:["ignore","pipe","pipe"]});
+ t.after(async()=>{child.kill();await once(child,"exit");await rm(dir,{recursive:true,force:true});});
  await once(child.stdout,"data");const base="http://127.0.0.1:18768";
  const html=await (await fetch(base)).text(),script=html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
  const page=saved=>{
@@ -29,9 +36,13 @@ test("served browser bundle: two distinct players publish, challenge, replay and
  const button=(p,label,area="duelPane")=>find(p.get(area),n=>n.tagName==="button"&&n.textContent===label);
  const tap=(p,label,area)=>{const el=button(p,label,area);assert.ok(el&&!el.disabled,label);el.click();};
  async function register(p,name){await wait(()=>button(p,"建立新玩家"));find(p.get("duelPane"),e=>e.placeholder==="玩家名稱").value=name;tap(p,"建立新玩家");await wait(()=>button(p,"發布目前隊伍")&&!button(p,"發布目前隊伍").disabled);}
- await register(a,"進攻");await register(b,"防守");tap(b,"發布目前隊伍");
+ await register(a,"進攻");await register(b,"防守");
+ assert.match(a.get("duelPane").textContent,/模擬玩家 · balanced/);
+ tap(a,"自動配對模擬玩家");await wait(()=>!a.get("battle").hidden&&a.get("resultline").textContent.includes("模擬 ui-001"));a.get("back").click();
+ await wait(()=>button(a,"發布目前隊伍")&&!button(a,"發布目前隊伍").disabled);
+ tap(b,"發布目前隊伍");
  await wait(()=>b.get("campaignNotice").textContent==="目前隊伍已發布");
- tap(a,"重新整理隊伍");await wait(()=>button(a,"挑戰・觀看")&&!button(a,"挑戰・觀看").disabled);
+ tap(a,"重新整理隊伍");await wait(()=>a.get("duelPane").textContent.includes("防守｜真實玩家")&&button(a,"挑戰・觀看")&&!button(a,"挑戰・觀看").disabled);
  tap(a,"挑戰・觀看");await wait(()=>!a.get("battle").hidden&&a.get("board").innerHTML?.includes("iso-svg"));
  a.get("skip").click();a.get("back").click();
  await wait(()=>button(a,"回放")&&!button(a,"回放").disabled);
