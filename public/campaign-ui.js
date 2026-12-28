@@ -1,3 +1,6 @@
+import {renderLeague} from "./league-ui.js";
+import {renderDuel} from "./duel-ui.js";
+import {renderExplore} from "./explore-ui.js";
 import {renderBandit} from "./bandit-ui.js";
 import {renderStory} from "./story-ui.js";
 import {FC2_FORMATIONS} from "../data/fc2-battle-v1.mjs";
@@ -32,7 +35,7 @@ export function mountCampaignUI({replay,download,research}){
   const c=s.campaign,r=s.rules,locked=!!s.sortie;
   wallet.textContent="糧 "+s.wallet.rice+"　NP "+s.wallet.np+"　寶石 "+s.wallet.gems+"　"+ELEMENTS.map(e=>e+" "+s.wallet.orbs[e]).join("　");
   notice.textContent=message;
-  const modeViews={bandit:renderBandit,story:renderStory};
+  const modeViews={bandit:renderBandit,story:renderStory,league:renderLeague,duel:renderDuel,explore:renderExplore};
   if(Object.hasOwn(modeViews,activeMode)){
    const parent=document.getElementById(activeMode+"Pane");
    parent.replaceChildren();

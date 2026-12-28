@@ -31,7 +31,7 @@ export function modeScenario(s,{
  for(const u of foe.units){
   const c=cardById(u.cardId),own={cardId:c.id,training:Object.fromEntries(ELEMENTS.map(e=>[e,e===c.element?specialty:Math.min(other,specialty)]))};
   const override=enemyStats[u.cardId]??{};u.x=sc.board.width-1-u.x;u.id="b"+u.cardId;
-  Object.assign(u,effectiveStats(own,r));for(const k of ["attack","defense","speed","virtue","strategy"])if(override[k]!==undefined)u[k]=override[k];
+  Object.assign(u,effectiveStats(own,r));for(const k of ["attack","defense","speed","virtue","strategy","job"])if(override[k]!==undefined)u[k]=override[k];
   const hit=override.hp??hp;u.maxHp=Math.max(1000,hit);u.initialHp=enemyHp[u.cardId]??hit;
   const learned=nativeAvailable(own);own.skillBook=learned;u.skills=[...new Set([...c.skills.filter(n=>learned.includes(n)),...learned])].slice(0,skillSlots);
   if(override.skills!==undefined)u.skills=[...override.skills];u.skillLevels=Object.fromEntries(u.skills.filter(n=>LEVEL_SKILLS.includes(n)).map(n=>[n,override.skillLevels?.[n]??Math.max(1,skillLevel(own,n))]));

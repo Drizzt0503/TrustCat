@@ -38,5 +38,20 @@ test("built UI executes campaign, training, battle replay, day settlement, reloa
  p.get("navStory").click();assert.match(p.get("storyPane").textContent,/150 幕/);const launch=find(p.get("storyPane"),n=>n.tagName==="button"&&n.textContent.endsWith("・出征觀看"));assert.ok(launch&&!launch.disabled);launch.click();
  p.get("skip").click();p.get("back").click();assert.equal(p.get("storyPane").hidden,false);assert.equal(state().modes.story.totalBattles,1);assert.deepEqual(state().campaign,legacy.campaign);
  p=newPage();p.get("navStory").click();assert.match(p.get("storyPane").textContent,/1 次出征/);
+ // Second-phase modes share only permitted resources, and keep v0.13 progress.
+ p.get("navDuel").click();tap("duelPane","全國對戰・觀看");p.get("skip").click();p.get("back").click();assert.equal(p.get("duelPane").hidden,false);
+ assert.equal(Object.values(state().modes.duel.national).reduce((a,b)=>a+b,0),1);
+ p.get("navLeague").click();tap("leaguePane","報名貓場所");tap("leaguePane","參賽・觀看");p.get("skip").click();p.get("back").click();assert.equal(p.get("leaguePane").hidden,false);
+ assert.equal(state().modes.league.today.played,1);
+ p.get("navDuel").click();const national=find(p.get("duelPane"),n=>n.tagName==="button"&&n.textContent==="全國對戰・觀看");assert.equal(national.disabled,true);
+ p.get("navLeague").click();for(let i=1;i<=3;i++){const settle=find(p.get("leaguePane"),n=>n.tagName==="button"&&n.textContent.startsWith("結算貓場所第 "+i+" 日"));assert.ok(settle);settle.click();}assert.equal(state().modes.league.status,"completed");
+ assert.deepEqual(state().campaign,legacy.campaign);assert.equal(state().modes.story.totalBattles,1);
+ // Eligible historical exploration fixture. No live player's save is touched.
+ const ex=state();ex.campaign.faction=null;ex.wallet.rice=10000;ex.owned.forEach(u=>u.hp=1000);ex.modes.bandit.location="date";ex.modes.bandit.territories.oda={intimacy:4,progress:0,wins:41,losses:0,draws:0,enemyWins:4,encounters:45};saved.set("trustcat-campaign-v1",JSON.stringify(ex));p=newPage();
+ p.get("navExplore").click();tap("explorePane","接受今日委託");assert.equal(state().modes.explore.phase,"searching");
+ for(let j=0;j<3&&!state().modes.explore.clues.length;j++){const fight=find(p.get("explorePane"),n=>n.tagName==="button"&&n.textContent.includes("找線索"));assert.ok(fight&&!fight.disabled);fight.click();p.get("skip").click();p.get("back").click();assert.equal(p.get("explorePane").hidden,false);}
+ assert.ok(state().modes.explore.clues.length>=1);
+ p=newPage();p.get("navExplore").click();assert.match(p.get("explorePane").textContent,/已取得/);
+
 
 });
