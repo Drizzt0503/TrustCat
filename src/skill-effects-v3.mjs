@@ -11,25 +11,25 @@ function effectValue(ctx,a,k,e,u){
  switch(e.type){
  case "damage":return 1+Math.min(1,(1-t.hp/t.maxHp))*.3;
  case "heal":return t.hp/t.maxHp<ctx.r.healThreshold?(1-t.hp/t.maxHp)*3:0;
- case "modify":return ctx.modifierUseful(t,e,k,a)?.6:0;
+ case "modify":if(e.stat==="ultimateCharge"&&!ctx.ultimateSlots?.some(x=>x.casterId===t.id&&!x.used))return 0;return ctx.modifierUseful(t,e,k,a)?.6:0;
  case "status":return statusUseful(ctx,t,e,a)?1:0;
  case "dispel":return ctx.dispelUseful(t,e)?1.6:0;
  default:return 0;
  }
 }
 function selectorTargets(ctx,a,k,p){
- const q=k.selector,range=q.range==="weapon"?a.range:q.range;
+ const q=k.selector,range=q.range==="weapon"?a.range:q.range,areaDistance=q.shape==="square"?(x,y)=>Math.max(Math.abs(x.x-y.x),Math.abs(x.y-y.y)):distance;
  // Simulated position substitutes for actor in distance calculations.
  const pos=u=>u.id===a.id?p:u;
  const hidden=u=>ctx.hasStatus(u,"hidden");
- const pool=ctx.pools(a,q.team).filter(u=>ctx.condition(u,q.filter));
+ const pool=ctx.pools(a,q.team).filter(u=>ctx.condition(u,q.filter,{actor:a}));
  const isEnemy=q.team==="enemy";
- let selectable=pool.filter(u=>!isEnemy||q.includeHidden||!hidden(u));
+ let selectable=pool.filter(u=>(!isEnemy||q.includeHidden||!hidden(u))&&ctx.condition(u,q.anchorFilter,{actor:a}));
  const taunt=isEnemy&&a.statuses.taunted?ctx.byId(a.statuses.taunted.source):null;
  if(taunt&&living(taunt)&&pool.includes(taunt)&&!hidden(taunt))selectable=selectable.filter(u=>u===taunt);
  if(q.team==="self")return [[a]];
  if(q.mode==="all")return [isEnemy&&taunt&&living(taunt)&&selectable.includes(taunt)?[taunt]:pool];
- if(q.mode==="area"&&q.anchor==="self")return [pool.filter(u=>distance(p,pos(u))<=q.radius)];
+ if(q.mode==="area"&&q.anchor==="self")return [pool.filter(u=>areaDistance(p,pos(u))<=q.radius)];
  if(q.mode==="line"){
   const groups=[];for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const targets=[];for(let i=1;i<=range;i++){const x=p.x+dx*i,y=p.y+dy*i;if(x<0||y<0||x>=ctx.b.width||y>=ctx.b.height||ctx.tile({x,y})==="blocked")break;
@@ -41,7 +41,7 @@ function selectorTargets(ctx,a,k,p){
  const anchors=selectable.filter(u=>distance(p,pos(u))<=range).sort((x,y)=>distance(p,pos(x))-distance(p,pos(y))||x.hp-y.hp||stable(x.id,y.id));
  if(q.mode==="single")return anchors.map(u=>[u]);
  // Hidden units may be collateral damage of an AOE anchored to a visible target.
- return anchors.map(anchor=>pool.filter(u=>distance(pos(u),pos(anchor))<=q.radius));
+ return anchors.map(anchor=>pool.filter(u=>areaDistance(pos(u),pos(anchor))<=q.radius));
 }
 export function planAction(ctx,a,k,positions){
  let best=null;

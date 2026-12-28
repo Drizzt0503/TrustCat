@@ -1,0 +1,407 @@
+[
+  {
+    "card_id": "1014",
+    "skill": "連擊",
+    "training": "火0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "猫泉信纲",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1021",
+    "skill": "連擊",
+    "training": "火3",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "喵本武藏",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "2027",
+    "skill": "必殺",
+    "training": "火0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "本多猫胜",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2037",
+    "skill": "必殺",
+    "training": "火3",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "佐佐喵小次郎",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "4003",
+    "skill": "威壓",
+    "training": "火8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "宇佐美定喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "3083",
+    "skill": "威壓・改",
+    "training": "火8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "猫田祐光",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1019",
+    "skill": "侍筒",
+    "training": "火3",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "长宗猫部元亲",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1001",
+    "skill": "越後之龍",
+    "training": "火0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "上杉喵信",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1003",
+    "skill": "第六天魔王",
+    "training": "火0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "source_tag": "material2013-1",
+    "source_display_name": "织田信喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3100",
+    "skill": "投石",
+    "training": "地8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "黑喵官兵卫",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1019",
+    "skill": "援護射擊",
+    "training": "地6",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "长宗猫部元亲",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1012",
+    "skill": "底力",
+    "training": "地0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "浅井喵政",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3083",
+    "skill": "竹束",
+    "training": "地1",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "猫田祐光",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1021",
+    "skill": "橫槍",
+    "training": "地8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "喵本武藏",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "3083",
+    "skill": "橫槍",
+    "training": "地4",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "猫田祐光",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1005",
+    "skill": "鬼島津",
+    "training": "地0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_2.shtml",
+    "source_tag": "material2013-2",
+    "source_display_name": "岛津猫弘",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2010",
+    "skill": "反擊",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "足利喵辉",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2037",
+    "skill": "反擊",
+    "training": "風8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "佐佐喵小次郎",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1021",
+    "skill": "迅速",
+    "training": "風6",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "喵本武藏",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "2011",
+    "skill": "迅速",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "石川猫右卫门",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1021",
+    "skill": "熟練",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "喵本武藏",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2037",
+    "skill": "貓足",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "佐佐喵小次郎",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2012",
+    "skill": "貓足",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "出云阿喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1010",
+    "skill": "早合",
+    "training": "風0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_3.shtml",
+    "source_tag": "material2013-3",
+    "source_display_name": "浓姬喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1019",
+    "skill": "陣太鼓",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "长宗猫部元亲",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2018",
+    "skill": "陣中見舞",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "伽罗喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "5003",
+    "skill": "德之心",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "五郎八姬",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1002",
+    "skill": "治療",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "阿市喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3050",
+    "skill": "加護",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "本愿寺猫如",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "5005",
+    "skill": "緩兵",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "通口喵六",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3008",
+    "skill": "茶之湯",
+    "training": "水0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_4.shtml",
+    "source_tag": "material2013-4",
+    "source_display_name": "喵利休",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3083",
+    "skill": "焙烙玉",
+    "training": "空8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "猫田祐光",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "1009",
+    "skill": "木天蓼",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "喵臣秀吉",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "5006",
+    "skill": "鼓舞",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "真田幸喵",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2002",
+    "skill": "伏兵看破",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "石田喵成",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3083",
+    "skill": "伏兵看破",
+    "training": "空3",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "猫田祐光",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "2019",
+    "skill": "伏兵看破",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "黑喵官兵卫",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1019",
+    "skill": "喝破",
+    "training": "空8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "长宗猫部元亲",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "3100",
+    "skill": "貓叫聲",
+    "training": "空8",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "黑喵官兵卫",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "3048",
+    "skill": "幻術",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "风喵小太郎",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1021",
+    "skill": "明鏡止水",
+    "training": "空10",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "喵本武藏",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  },
+  {
+    "card_id": "2015",
+    "skill": "神之恩惠",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "大友猫麟",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "2020",
+    "skill": "美濃蝮蛇",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "斋藤猫三",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "1006",
+    "skill": "甲斐之虎",
+    "training": "空0",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "武田喵玄",
+    "confidence": "unique card within early roster by name/rarity/affinity, later card pool may be ambiguous, 2013 material evidence; earliest table excluded Lv0"
+  },
+  {
+    "card_id": "3100",
+    "skill": "策士",
+    "training": "空12",
+    "source_url": "https://xm-game.yeyou.com/news/05032013/114330631_5.shtml",
+    "source_tag": "material2013-5",
+    "source_display_name": "黑喵官兵卫",
+    "confidence": "unique card within early roster by name/rarity/affinity, 2013 supplemental evidence (possible later revision or same-name card outside roster)"
+  }
+]

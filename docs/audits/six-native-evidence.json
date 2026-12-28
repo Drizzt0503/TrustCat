@@ -1,0 +1,283 @@
+{
+  "definitions": {
+    "越後之龍": {
+      "trigger": "turn",
+      "source": "historical-2012-2013",
+      "desc": "主將使用，全部我方貓將攻擊、防禦提升4回合；效果倍率估值。",
+      "chance": 0.3,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.3,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.3,
+          "duration": 4
+        }
+      ],
+      "condition": {
+        "captain": true
+      },
+      "priority": 35,
+      "weight": 15
+    },
+    "第六天魔王": {
+      "trigger": "turn",
+      "source": "historical-2012-2013",
+      "desc": "早期版：主將使用，全體我方鐵砲攻、防、策提升4回合；效果倍率估值。",
+      "chance": 0.15,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0,
+        "filter": {
+          "type": "ranged"
+        }
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.3,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.3,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.3,
+          "duration": 4
+        }
+      ],
+      "condition": {
+        "captain": true
+      },
+      "priority": 35,
+      "weight": 15
+    },
+    "鬼島津": {
+      "trigger": "turn",
+      "source": "historical-2012-2013",
+      "desc": "早期版：主將提升自身及全部我方足輕攻、防、移動力5回合；數值估計。",
+      "chance": 0.15,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.3,
+          "duration": 5,
+          "when": {
+            "type": "infantry"
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.3,
+          "duration": 5,
+          "when": {
+            "type": "infantry"
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "add": 1,
+          "duration": 5,
+          "when": {
+            "type": "infantry"
+          }
+        },
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.3,
+          "duration": 5,
+          "to": "self"
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.3,
+          "duration": 5,
+          "to": "self"
+        },
+        {
+          "type": "modify",
+          "stat": "move",
+          "add": 1,
+          "duration": 5,
+          "to": "self"
+        }
+      ],
+      "condition": {
+        "captain": true
+      },
+      "priority": 35,
+      "weight": 10
+    },
+    "神之恩惠": {
+      "trigger": "passive",
+      "source": "historical-2012-2013",
+      "desc": "常駐德與策各加40%；2012攻略及2014實測一致。",
+      "modifiers": [
+        {
+          "type": "modify",
+          "stat": "virtue",
+          "factor": 1.4
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.4
+        }
+      ],
+      "weight": 10
+    },
+    "美濃蝮蛇": {
+      "trigger": "turn",
+      "source": "historical-2012-2013",
+      "desc": "主將使用，降低全敵策及抵抗策略技能的能力；時長、倍率與weight為估值。",
+      "chance": 0.15,
+      "selector": {
+        "team": "enemy",
+        "mode": "all",
+        "range": 0,
+        "radius": 0
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 0.78,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "statusTaken",
+          "factor": 1.25,
+          "duration": 4
+        }
+      ],
+      "condition": {
+        "captain": true
+      },
+      "priority": 35,
+      "weight": 10
+    },
+    "甲斐之虎": {
+      "trigger": "turn",
+      "source": "historical-2012-2013",
+      "desc": "騎馬主將使用，提升全部我方騎馬武將能力4回合。早期未明確能力項，攻防策採跨版參照、倍率估值。",
+      "chance": 0.15,
+      "selector": {
+        "team": "ally",
+        "mode": "all",
+        "range": 0,
+        "radius": 0,
+        "filter": {
+          "type": "cavalry"
+        }
+      },
+      "effects": [
+        {
+          "type": "modify",
+          "stat": "attack",
+          "factor": 1.3,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "defense",
+          "factor": 1.3,
+          "duration": 4
+        },
+        {
+          "type": "modify",
+          "stat": "strategy",
+          "factor": 1.3,
+          "duration": 4
+        }
+      ],
+      "condition": {
+        "captain": true,
+        "type": "cavalry"
+      },
+      "priority": 35,
+      "weight": 10
+    }
+  },
+  "nativeCards": {
+    "1001": {
+      "skill": "越後之龍",
+      "unlock": "火0"
+    },
+    "1003": {
+      "skill": "第六天魔王",
+      "unlock": "火0"
+    },
+    "1005": {
+      "skill": "鬼島津",
+      "unlock": "地0"
+    },
+    "2015": {
+      "skill": "神之恩惠",
+      "unlock": "空0"
+    },
+    "2020": {
+      "skill": "美濃蝮蛇",
+      "unlock": "空0"
+    },
+    "1006": {
+      "skill": "甲斐之虎",
+      "unlock": "空0"
+    }
+  },
+  "carrierRestrictions": {
+    "甲斐之虎": {
+      "types": [
+        "cavalry"
+      ]
+    }
+  },
+  "sources": {
+    "earlyLearnable": "https://dude531.pixnet.net/blog/posts/5044989547",
+    "earlyPlayerDetailed": "https://papipo.pixnet.net/blog/posts/8024582207",
+    "material2013": "https://xm-game.yeyou.com/news/05032013/114330631_1.shtml",
+    "effects2013": "https://xm-game.yeyou.com/ziliao/jineng_all.shtml",
+    "detail2013": "https://article.yeyou.com/other/51846/skill5.shtml",
+    "passiveTest": "https://forum.gamer.com.tw/C.php?bsn=19881&snA=49713",
+    "weights": "https://forum.gamer.com.tw/C.php?bsn=19881&snA=50385",
+    "weights3": "https://forum.gamer.com.tw/C.php?bsn=19881&page=3&snA=50385"
+  },
+  "notes": {
+    "越後之龍": "4 rounds and medium probability from player guide; 2014 table changed captain condition. 1.3 estimate, weight15 from player observations.",
+    "第六天魔王": "4 rounds, low; mid/later table affects all, more for firearms. Early firearms-only. 1.3 estimates; weight15 observed.",
+    "鬼島津": "5 rounds, low; caster benefit regardless of troop, all other infantry. 1.3/+1 and weight10 estimates. Source 2014 changed recipients.",
+    "神之恩惠": "1.4 virtue/strategy independently corroborated by 2012 + 2014 player sources; weights10 observed.",
+    "美濃蝮蛇": "All enemies, captain, low; strategy skills more easily succeed; statusTaken applies generally to statuses, not every debuff or magic damage, so only a partial approximation. Duration4, .78/1.25 and weight10 estimated.",
+    "甲斐之虎": "4 rounds, low, early description only multiple abilities for cavalry; attack/defense/strategy inference from later mobile adaptation—not verified early. Weight10 observed."
+  }
+}

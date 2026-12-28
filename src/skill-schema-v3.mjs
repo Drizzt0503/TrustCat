@@ -1,9 +1,10 @@
+import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE} from "../data/skill-audit-v1.mjs";
 import {ULTIMATES,ULTIMATE_RULES} from "../data/ultimates-v1.mjs";
 import {validate as validateV2} from "./v2.mjs";
 import {RULES_V3} from "../data/catalog-v3.mjs";
 import {PLAYER_PROFILE,PLAYER_RULES,SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
 import {SKILLS_V3} from "../data/skills-v3.mjs";
-export const STATS=["attack","defense","speed","virtue","strategy","move","healing","receivedHealing","statusChance","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance","ultimateCharge"];
+export const STATS=["attack","defense","speed","virtue","strategy","move","healing","receivedHealing","statusChance","accuracy","evasion","critChance","critDamage","skillChance","reactionChance","statusTaken","damageTaken","rainSafe","waterWalk","enemySkillChance","ultimateCharge","guardReactionChance"];
 export const STATUS_NAMES=["hidden","taunted","confused","charmed","guardVulnerable"];
 export const clone=x=>JSON.parse(JSON.stringify(x));
 export function ensure(ok,msg){if(!ok)throw new Error(msg);}
@@ -15,14 +16,15 @@ const bool=(o,k)=>{if(o[k]!==undefined)ensure(typeof o[k]==="boolean",k+" 必須
 const inList=(v,list,label)=>ensure(list.includes(v),label+" 無效");
 const strings=(v,list,label)=>ensure(Array.isArray(v)&&v.length>0&&v.every(x=>list?list.includes(x):typeof x==="string"),label+" 無效");
 function cond(c){
- keys(c,["captain","hpBelow","status","anyStatus","terrain","tile","jobs","anyPositive","positive","type","mode"],"條件");
- bool(c,"captain");bool(c,"positive");optNum(c,"hpBelow",0,1);
+ keys(c,["captain","hpBelow","status","statusFromActor","anyStatus","terrain","tile","jobs","anyPositive","positive","type","element","mode"],"條件");
+ bool(c,"captain");bool(c,"positive");bool(c,"statusFromActor");if(c.statusFromActor)ensure(c.status!==undefined,"來源條件需要 status");optNum(c,"hpBelow",0,1);
  if(c.status!==undefined)inList(c.status,STATUS_NAMES,"status");
  if(c.anyStatus!==undefined)strings(c.anyStatus,STATUS_NAMES,"anyStatus");
  if(c.terrain!==undefined)inList(c.terrain,["plain","mountain"],"terrain");
  if(c.tile!==undefined)strings(c.tile,["forest","grass","rock","water","plain"],"tile");
  if(c.jobs!==undefined)strings(c.jobs,null,"jobs");
  if(c.anyPositive!==undefined)strings(c.anyPositive,STATS,"anyPositive");
+ if(c.element!==undefined)inList(c.element,["火","地","風","水","空"],"element");
  if(c.type!==undefined)inList(c.type,["infantry","cavalry","ranged"],"type");
  if(c.mode!==undefined)inList(c.mode,["physical","magic"],"mode");
 }
@@ -47,7 +49,7 @@ function effect(x,nested=false){
  case "status":
   keys(x,[...common,"status","duration"],"status");inList(x.status,STATUS_NAMES,"status");optNum(x,"duration",1,100,true);break;
  case "dispel":
-  keys(x,[...common,"statuses","positive","negative","limit"],"dispel");bool(x,"positive");bool(x,"negative");if(x.statuses!==undefined)strings(x.statuses,STATUS_NAMES,"statuses");optNum(x,"limit",1,30,true);ensure(x.positive||x.negative||x.statuses,"dispel 需要目標");break;
+  keys(x,[...common,"statuses","positive","negative","limit","statOrder"],"dispel");bool(x,"positive");bool(x,"negative");if(x.statuses!==undefined)strings(x.statuses,STATUS_NAMES,"statuses");optNum(x,"limit",1,30,true);if(x.statOrder!==undefined)strings(x.statOrder,STATS,"statOrder");ensure(x.positive||x.negative||x.statuses,"dispel 需要目標");break;
  default:throw new Error("未知 effect type "+x.type);
  }
 }
@@ -62,10 +64,10 @@ export function validateSkillV3(name,s){
  if(s.trigger==="passive"){ensure(s.modifiers?.length||s.weight!==undefined,"passive 需要 modifiers 或行動重量");return;}
  numeric(s.chance,0,1,name+" chance");
  if(s.trigger==="turn"){
-  keys(s.selector,["team","mode","range","radius","anchor","includeHidden","filter"],"selector");
-  const t=s.selector;inList(t.team,["ally","enemy","self"],"team");inList(t.mode,["single","area","all","line"],"mode");
+  keys(s.selector,["team","mode","range","radius","anchor","includeHidden","filter","anchorFilter","shape"],"selector");
+  const t=s.selector;if(t.shape!==undefined)inList(t.shape,["diamond","square"],"shape");inList(t.team,["ally","enemy","self"],"team");inList(t.mode,["single","area","all","line"],"mode");
   if(t.range!=="weapon")numeric(t.range,0,20,"range",true);numeric(t.radius,0,20,"radius",true);
-  if(t.anchor!==undefined)inList(t.anchor,["self","target"],"anchor");bool(t,"includeHidden");if(t.filter!==undefined)cond(t.filter);
+  if(t.anchor!==undefined)inList(t.anchor,["self","target"],"anchor");bool(t,"includeHidden");if(t.filter!==undefined)cond(t.filter);if(t.anchorFilter!==undefined){ensure(t.mode==="area"&&t.anchor!=="self","anchorFilter 需目標中心範圍");cond(t.anchorFilter);}
   if(t.mode==="line")ensure(t.team==="enemy"&&!t.anchor,"line 需要敵方目標");
   effects(s.effects);optNum(s,"priority",0,100,true);
  }else{
@@ -77,7 +79,8 @@ export function validateSkillV3(name,s){
 }
 export function validateV3(raw){
  ensure(raw&&raw.version===3,"需要 scenario version:3");const s=clone(raw);ensure(s.balanceProfile===undefined||s.balanceProfile===PLAYER_PROFILE,"未知 balanceProfile");const player=s.balanceProfile===PLAYER_PROFILE;
- ensure(s.skillGrowthProfile===undefined||s.skillGrowthProfile==="growth-v1","技能成長方案無效");
+ ensure(s.skillEffectProfile===undefined||s.skillEffectProfile===SKILL_EFFECT_PROFILE,"技能效果方案無效");
+ ensure(s.skillGrowthProfile===undefined||["growth-v1","growth-v2"].includes(s.skillGrowthProfile),"技能成長方案無效");
  ensure(s.roundLimitResolution===undefined||["draw","survivorCount"].includes(s.roundLimitResolution),"勝負判定無效");
  ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
  const extra=s.board.tiles.filter(t=>["water","grass","rock"].includes(t.kind));
@@ -91,7 +94,7 @@ export function validateV3(raw){
  for(const k of ["mountainCavalryMovePenalty","windMoveBonus"])numeric(s.rules[k],0,10,k,true);
  const locations=new Set();for(const t of s.board.tiles){numeric(t.x,0,s.board.width-1,"tile x",true);numeric(t.y,0,s.board.height-1,"tile y",true);inList(t.kind,["blocked","forest","water","grass","rock"],"tile.kind");const k=t.x+","+t.y;ensure(!locations.has(k),"地圖格重複");locations.add(k);}
  if(s.skillDefinitions!==undefined)obj(s.skillDefinitions,"skillDefinitions");
- s.skillDefinitions={...clone(player?SKILLS_PLAYER:SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
+ s.skillDefinitions={...clone(s.skillEffectProfile===SKILL_EFFECT_PROFILE?REVIEWED_SKILLS:player?SKILLS_PLAYER:SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
  for(const [name,k] of Object.entries(s.skillDefinitions))validateSkillV3(name,k);
  for(let i=0;i<s.teams.length;i++)for(let j=0;j<s.teams[i].units.length;j++){
   const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;if(u.initialHp!==undefined)numeric(u.initialHp,1,u.maxHp,"initialHp",true);

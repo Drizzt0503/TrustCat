@@ -10,7 +10,7 @@ class El{
  get textContent(){return this._text+this.children.map(n=>n.textContent??"").join("");}
  set textContent(x){this._text=String(x);this.children=[];}
  set value(v){this._value=String(v);}get value(){return this._value;}
- setAttribute(){} scrollIntoView(){} click(){this.onclick?.();}
+ setAttribute(k,v){this[k]=v;} scrollIntoView(){} click(){this.onclick?.();}
 }
 const find=(n,p)=>p(n)?n:n.children.map(x=>find(x,p)).find(Boolean);
 test("built UI executes campaign, training, battle replay, day settlement, reload and old lab",{timeout:15000},async()=>{
@@ -28,4 +28,6 @@ test("built UI executes campaign, training, battle replay, day settlement, reloa
  p.get("navLab").click();p.get("fight").click();p.get("skip").click();assert.ok(["大勝！","戰敗","和局"].includes(p.get("battleTitle").textContent));
  p.get("navLab").click();p.get("captureBaseline").click();p.get("count").value="3";p.get("seed").value="42";p.get("compareExperiment").click();await new Promise(r=>setTimeout(r,600));assert.match(p.get("experimentResult").textContent,/完成 6 場/);assert.match(p.get("experimentDetails").textContent,/勝率差/);
  p.get("matrixExperiment").click();await new Promise(r=>setTimeout(r,600));assert.match(p.get("experimentResult").textContent,/完成 12 場/);
+ const prev=state(),u=prev.owned[0];u.learnedExtra={...u.learnedExtra,活法:1,守護:1,早合:1,治療:1};u.skillBook=[...new Set([...u.skillBook,"活法","守護","早合","治療"])];u.skills=["活法","守護","早合"];saved.set("trustcat-campaign-v1",JSON.stringify(prev));p=newPage();p.get("navGrowth").click();
+ const active=find(p.get("growthPane"),n=>n.tagName==="select"&&n["aria-label"]==="Active 3");assert.ok(active);active.value="治療";active.onchange();assert.deepEqual(state().owned[0].skills,["活法","守護","治療"]);assert.ok(state().owned[0].skillBook.includes("早合"));assert.equal(state().wallet.np,prev.wallet.np);
 });

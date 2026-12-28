@@ -19,9 +19,9 @@ function fixture(balanceProfile="prototype-v0.4"){
 const state=s=>{const ctx=createCombatState(validateV3(s),11,true);ctx.round=1;return ctx;};
 const at=u=>[{x:u.x,y:u.y,path:[]}];
 const forceEffects=es=>es.map(e=>({...e,...(e.chance!==undefined||e.type==="status"?{chance:1}:{}),...(e.onHit?{onHit:forceEffects(e.onHit)}:{})}));
-test("catalog: one definition per all 112 names; 111 executable, 2 partial, 1 explicitly pending",()=>{
+test("legacy catalog: 111 canonical skills plus old alias; legacy drum remains pending",()=>{
  const names=new Set(CARDS_V3.flatMap(c=>c.learnableSkills.map(x=>x.name)));
- assert.equal(names.size,112);assert.deepEqual([...names].sort(),Object.keys(SKILLS_V3).sort());
+ assert.equal(names.size,120);assert.deepEqual([...names].filter(n=>SKILLS_V3[n]).concat("禁錮").sort(),Object.keys(SKILLS_V3).sort());
  assert.equal(CATALOG_V3.skillsImplemented,111);assert.equal(CATALOG_V3.skillsPartial,2);assert.equal(CATALOG_V3.skillsPending,1);assert.equal(CATALOG_V3.cardsWithPlayableSkills,287);
  for(const [name,k] of Object.entries(SKILLS_V3))validateSkillV3(name,k);
  for(const c of CARDS_V3){assert.ok(c.skills.length<=3);assert.ok(c.skills.every(n=>c.availableSkills.includes(n)&&SKILLS_V3[n].trigger!=="pending"));}

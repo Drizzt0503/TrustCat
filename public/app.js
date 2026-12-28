@@ -1,10 +1,11 @@
+import {REVIEWED_SKILLS as SKILLS,SKILL_EFFECT_PROFILE,CARDS_REVIEWED as CARDS,CATALOG_REVIEWED as CATALOG_SUMMARY,SKILL_AUDIT_SOURCES} from "../data/skill-audit-v1.mjs";
 import {runExperiment} from "../src/experiments-v1.mjs";
 import {isoBattleMarkup} from "./iso-battle.js";
 import {mountCampaignUI} from "./campaign-ui.js";
 import {TYPES,FORMATIONS,ENEMIES,DEFAULT_TEAM,SOURCES} from "../data/cards.mjs";
-import {CARDS_V3 as CARDS,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
+import {CARDS_V3 as LEGACY_CARDS,MAPS_V3 as MAPS} from "../data/catalog-v3.mjs";
 import {SKILLS_V3 as LEGACY_SKILLS} from "../data/skills-v3.mjs";
-import {SKILLS_PLAYER as SKILLS,CATALOG_PLAYER as CATALOG_SUMMARY,BALANCE_SOURCES,SKILL_EVIDENCE,PLAYER_PROFILE,PROTOTYPE_PROFILE} from "../data/player-balance-v1.mjs";
+import {BALANCE_SOURCES,SKILL_EVIDENCE,PLAYER_PROFILE,PROTOTYPE_PROFILE} from "../data/player-balance-v1.mjs";
 import {simulateV2,batchV2} from "../src/v2.mjs";
 import {makeScenarioV3 as makeScenario,simulateV3,batchV3} from "../src/v3.mjs";
 let experimentBaseline=null;
@@ -20,7 +21,7 @@ function face(c){const el=elem("div","face");const color={"火":"#d58d69","地":
 function button(t,fn,cls=""){const b=elem("button",cls,t);b.type="button";b.onclick=fn;return b;}
 function choices(select,arr){for(const [value,label] of arr){const o=elem("option","",label);o.value=value;select.append(o);}}
 choices($("stage"),ENEMIES.map((e,i)=>[i,e.name]));choices($("map"),Object.entries(MAPS).map(([id,m])=>[id,m.name]));choices($("formation"),Object.entries(FORMATIONS).map(([id,f])=>[id,f.name]));$("formation").value="defense";
-function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,balanceProfile:$("balanceProfile").value,map:$("map").value||undefined,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
+function current(){const s=makeScenario({team,captain,enemy:Number($("stage").value),formation:$("formation").value,balanceProfile:$("balanceProfile").value,...($("balanceProfile").value===PLAYER_PROFILE?{skillEffectProfile:SKILL_EFFECT_PROFILE}:{}),map:$("map").value||undefined,weather:$("weather").value,loadouts});for(const u of s.teams[0].units)if(placements[u.cardId])Object.assign(u,placements[u.cardId]);return s;}
 function resetPositions(){placements={};stationId=null;}
 function renderDeployment(){
  const grid=$("setupBoard");grid.replaceChildren();
@@ -94,7 +95,7 @@ function showDetails(id){
  const container=$("detailSkills");container.replaceChildren();
  container.append(elem("p","", "已選 "+chosen.length+" / 3。可在已實作技能中自由配置；修練等級僅供查閱。數值與技能效果為研究原型。"));
  for(const info of c.learnableSkills){
-  const n=info.name,row=elem("div","skillRow"),input=elem("input");const isPlayer=$("balanceProfile").value===PLAYER_PROFILE,definition=(isPlayer?SKILLS:LEGACY_SKILLS)[n];input.type="checkbox";input.checked=chosen.includes(n);input.disabled=info.status==="pending";input.setAttribute("aria-label",n);
+  const n=info.name,row=elem("div","skillRow"),input=elem("input");const isPlayer=$("balanceProfile").value===PLAYER_PROFILE,definition=(isPlayer?SKILLS:LEGACY_SKILLS)[n];input.type="checkbox";input.checked=chosen.includes(n);input.disabled=!definition||definition.trigger==="pending";input.setAttribute("aria-label",n);
   input.onchange=()=>{
    const v=new Set(loadouts[id]??c.skills);
    if(input.checked&&v.size>=3){input.checked=false;say("最多配置 3 個技能。",true);return;}
@@ -102,11 +103,11 @@ function showDetails(id){
    loadouts[id]=[...v];syncJSON();say("已更新 "+c.name+" 的技能配置。");showDetails(id);
   };
   const label=elem("label"),desc=elem("div");label.append(input,elem("strong","",n));
-  const status=info.status==="pending"?"待實作":info.status==="partial"?"部分實作":"可用";
+  const status=definition?.trigger==="pending"?"待實作":definition?.partial?"部分實作":"可用";
   desc.append(label,elem("p","",(info.training?"修練 "+info.training+" · ":"")+status+" · "+(definition?.desc??"尚未建立可信的戰鬥行為定義。")));
-  for(const [key,title] of [[info.source,"習得來源"],[definition?.source,"效果來源"]]){const url=SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
+  for(const [key,title] of [[info.source,"習得來源"],[definition?.source,"效果來源"]]){const url=SOURCES[key]??SKILL_AUDIT_SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
   if(isPlayer&&definition){const meta=elem("p","meta","行動重量 "+definition.weight+(definition.chance!==undefined?" · 基礎發動 "+pct(definition.chance):"")+"（來源見下）");desc.append(meta);
-   const changes=SKILL_EVIDENCE[n]??[];if(changes.length){const details=elem("details","skillEvidence"),summary=elem("summary","","數值來源與估計 · "+changes.length+" 項");details.append(summary);const names={"player-fit":"玩家擬合／驗證","player-estimate":"玩家數值","qualitative-prior":"定性資料轉估值","prior":"未測暫定"};
+   const changes=SKILL_EVIDENCE[n]??[];if(changes.length){const details=elem("details","skillEvidence"),summary=elem("summary","","舊玩家推估基線（與新版效果校訂分開） · "+changes.length+" 項");details.append(summary);const names={"player-fit":"玩家擬合／驗證","player-estimate":"玩家數值","qualitative-prior":"定性資料轉估值","prior":"未測暫定"};
    for(const c of changes){const line=elem("p","meta",c.field+" = "+JSON.stringify(c.value)+" · "+names[c.kind]+(c.note?" · "+c.note:""));const link=BALANCE_SOURCES[c.source];if(link){const anchor=elem("a","sourceLink"," 查來源");anchor.href=link;anchor.target="_blank";anchor.rel="noopener";line.append(anchor);}details.append(line);}
    desc.append(details);}
   }
@@ -170,7 +171,7 @@ function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
-$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("balanceProfile").onchange=()=>{renderSetup();if(detailId)showDetails(detailId);say("已切換數值方案，可用相同 seed 對照。");};const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("balanceProfile").onchange=()=>{if($("balanceProfile").value===PROTOTYPE_PROFILE)for(const id of Object.keys(loadouts))loadouts[id]=loadouts[id].filter(n=>LEGACY_CARDS.find(c=>c.id===id)?.availableSkills.includes(n));renderSetup();if(detailId)showDetails(detailId);say("已切換數值方案，可用相同 seed 對照。");};const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
 for(const id of ["filter","rarityFilter","elementFilter","sortCards","skillFilter"])$(id).onchange=applyRosterFilter;
 $("searchCard").oninput=applyRosterFilter;
 $("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};

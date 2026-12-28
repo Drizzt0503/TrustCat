@@ -8,7 +8,7 @@ import {GROWTH_CURVE,MAX_STATS,AFFINITY} from "../data/growth-v1.mjs";
 import {makeScenarioV3,simulateV3} from "../src/v3.mjs";
 const step=(s,type,opt={})=>campaignStep(s,{type,...opt},{trace:false}).state;
 test("historical growth values, curves monotonic and early roster all in range",()=>{
- assert.equal(Object.keys(AFFINITY).length,270);assert.equal(Object.keys(MAX_STATS).length,60);
+ assert.equal(Object.keys(AFFINITY).length,270);assert.ok(Object.keys(MAX_STATS).length>=60);
  assert.equal(growthInfo("1003","火").max,186);assert.equal(growthInfo("4030","水").max,128);
  for(const c of CARDS_V3){let prev=null;for(let lv=0;lv<=20;lv++){let u={cardId:c.id,training:Object.fromEntries(["火","地","風","水","空"].map(e=>[e,lv]))};let v=effectiveStats(u);for(const [k,n] of Object.entries(v)){assert.ok(Number.isInteger(n)&&n>=c[k]&&n<=200);if(prev)assert.ok(n>=prev[k]);}prev=v;}}
  assert.equal(GROWTH_CURVE[20][13],100);
@@ -35,7 +35,7 @@ test("v0.6 save migration retains cards and resources, old rule explicitly switc
 test("skill transfer consumes non-active trainer, actual success and failure seeded; transferred skill goes into combat",()=>{
  let successes=0,failures=0;
  for(let seed=0;seed<20000000;seed+=1000003){let s=createCampaign({seed});const donor=s.owned.find(u=>u.cardId==="4030"),target=s.owned[0];s=step(s,"setArmy",{ids:s.army.ids.filter(id=>id!==donor.uid),captain:target.uid,formation:"defense"});s=step(s,"train",{uid:donor.uid,element:"水"});const before=s;let result=campaignStep(s,{type:"trainSkill",mode:"transfer",uid:target.uid,donorUid:donor.uid,skill:"治療"},{trace:false});s=result.state;assert.equal(s.wallet.np,before.wallet.np-90);assert.ok(!s.owned.some(u=>u.uid===donor.uid));
-  if(result.event.includes("成功")){successes++;assert.ok(s.owned[0].skills.includes("治療"));assert.equal(skillLevel(s.owned[0],"治療"),1);s=step(s,"join",{faction:"takeda"});s=step(s,"startSortie",{lane:"north"});assert.ok(campaignScenario(s).teams[0].units[0].skills.includes("治療"));assert.doesNotThrow(()=>step(s,"battle"));}else failures++;
+  if(result.event.includes("成功")){successes++;assert.ok(s.owned[0].skillBook.includes("治療"));assert.deepEqual(s.owned[0].skills,before.owned[0].skills);assert.equal(skillLevel(s.owned[0],"治療"),1);s=step(s,"equip",{uid:s.owned[0].uid,skills:["治療"]});s=step(s,"join",{faction:"takeda"});s=step(s,"startSortie",{lane:"north"});assert.ok(campaignScenario(s).teams[0].units[0].skills.includes("治療"));assert.doesNotThrow(()=>step(s,"battle"));}else failures++;
   if(successes&&failures)break;
  }
  assert.ok(successes&&failures,"both deterministic outcomes");

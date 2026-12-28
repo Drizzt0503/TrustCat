@@ -1,0 +1,2899 @@
+{
+  "baseline": {
+    "source": "https://dude531.pixnet.net/blog/posts/5044965331",
+    "entries": 563,
+    "cards": 287,
+    "duplicate_card_rows": {
+      "2": 276,
+      "1": 11
+    },
+    "differences": [],
+    "missing_card_ids": [],
+    "comparison_by_id": {
+      "1001": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1002": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1003": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1004": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1005": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1006": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1007": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1008": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1009": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1010": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1011": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1012": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1013": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1014": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1015": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1016": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1017": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1018": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1019": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1020": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1021": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1022": {
+        "sourceTableIndices": [
+          0,
+          5
+        ],
+        "match": true
+      },
+      "1024": {
+        "sourceTableIndices": [
+          5
+        ],
+        "match": true
+      },
+      "2001": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2002": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2003": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2004": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2005": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2006": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2007": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2008": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2009": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2010": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2011": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2012": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2013": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2014": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2015": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2016": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2017": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2018": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2019": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2020": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2021": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2022": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2023": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2024": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2025": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2026": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2027": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2028": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2029": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2030": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2031": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2032": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2033": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2034": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2035": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2036": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2037": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2038": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2039": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2040": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2041": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2042": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2043": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2044": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2045": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2046": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2047": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2048": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2049": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2050": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2051": {
+        "sourceTableIndices": [
+          1,
+          6
+        ],
+        "match": true
+      },
+      "2052": {
+        "sourceTableIndices": [
+          6
+        ],
+        "match": true
+      },
+      "2053": {
+        "sourceTableIndices": [
+          6
+        ],
+        "match": true
+      },
+      "3001": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3002": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3003": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3004": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3005": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3006": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3007": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3008": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3009": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3010": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3011": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3012": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3013": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3014": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3015": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3016": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3017": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3018": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3019": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3020": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3021": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3022": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3023": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3024": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3025": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3026": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3027": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3028": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3029": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3030": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3031": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3032": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3033": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3034": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3035": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3036": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3037": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3038": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3039": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3040": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3041": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3042": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3043": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3044": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3045": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3046": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3047": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3048": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3049": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3050": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3051": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3052": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3053": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3054": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3055": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3056": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3057": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3058": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3059": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3060": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3061": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3062": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3063": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3064": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3065": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3066": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3067": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3068": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3069": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3070": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3071": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3072": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3073": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3074": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3075": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3076": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3077": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3078": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3079": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3080": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3082": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3083": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3084": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3085": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3086": {
+        "sourceTableIndices": [
+          7
+        ],
+        "match": true
+      },
+      "3087": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3088": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3089": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3090": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3091": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3092": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3093": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3094": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3095": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3096": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3097": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3098": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3099": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3100": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3101": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3102": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3103": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3104": {
+        "sourceTableIndices": [
+          7
+        ],
+        "match": true
+      },
+      "3105": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3106": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3107": {
+        "sourceTableIndices": [
+          2,
+          7
+        ],
+        "match": true
+      },
+      "3108": {
+        "sourceTableIndices": [
+          7
+        ],
+        "match": true
+      },
+      "3109": {
+        "sourceTableIndices": [
+          7
+        ],
+        "match": true
+      },
+      "3111": {
+        "sourceTableIndices": [
+          7
+        ],
+        "match": true
+      },
+      "4001": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4002": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4003": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4004": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4005": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4006": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4007": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4008": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4009": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4010": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4011": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4012": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4013": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4014": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4015": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4016": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4017": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4018": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4019": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4020": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4021": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4022": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4023": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4024": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4025": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4026": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4027": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4028": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4029": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4030": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4031": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4032": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4033": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4034": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4035": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4036": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4037": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4039": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4040": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4041": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4042": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4043": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4044": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4045": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4046": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4047": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4048": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4049": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4050": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4051": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4052": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4053": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4054": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4055": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4056": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4057": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4058": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4059": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4060": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4061": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4062": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4063": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4064": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4065": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4066": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4067": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4068": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4069": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4070": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4071": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4072": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4073": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4074": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4075": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4076": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4077": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4078": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4079": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4080": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4081": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4082": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4083": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4085": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4086": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4087": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4088": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4089": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4093": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4094": {
+        "sourceTableIndices": [
+          3,
+          8
+        ],
+        "match": true
+      },
+      "4095": {
+        "sourceTableIndices": [
+          8
+        ],
+        "match": true
+      },
+      "4096": {
+        "sourceTableIndices": [
+          8
+        ],
+        "match": true
+      },
+      "5000": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5001": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5002": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5003": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5004": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5005": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5006": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5007": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5008": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5009": {
+        "sourceTableIndices": [
+          4,
+          9
+        ],
+        "match": true
+      },
+      "5011": {
+        "sourceTableIndices": [
+          9
+        ],
+        "match": true
+      }
+    }
+  },
+  "lv20": {
+    "source": "https://dude531.pixnet.net/blog/posts/5044965331",
+    "tableIndex": 10,
+    "new": [
+      [
+        "1017",
+        "attack",
+        166,
+        null
+      ],
+      [
+        "1017",
+        "defense",
+        191,
+        null
+      ],
+      [
+        "1017",
+        "speed",
+        108,
+        null
+      ],
+      [
+        "1017",
+        "strategy",
+        156,
+        null
+      ],
+      [
+        "1018",
+        "attack",
+        184,
+        null
+      ],
+      [
+        "1018",
+        "defense",
+        138,
+        null
+      ],
+      [
+        "1018",
+        "speed",
+        186,
+        null
+      ],
+      [
+        "1018",
+        "strategy",
+        191,
+        null
+      ],
+      [
+        "1019",
+        "attack",
+        184,
+        null
+      ],
+      [
+        "1019",
+        "defense",
+        166,
+        null
+      ],
+      [
+        "1019",
+        "speed",
+        142,
+        null
+      ],
+      [
+        "1019",
+        "virtue",
+        196,
+        null
+      ],
+      [
+        "1019",
+        "strategy",
+        162,
+        null
+      ],
+      [
+        "1020",
+        "attack",
+        121,
+        null
+      ],
+      [
+        "1020",
+        "defense",
+        172,
+        null
+      ],
+      [
+        "1020",
+        "speed",
+        148,
+        null
+      ],
+      [
+        "1020",
+        "virtue",
+        107,
+        null
+      ],
+      [
+        "1020",
+        "strategy",
+        192,
+        null
+      ],
+      [
+        "1024",
+        "attack",
+        178,
+        null
+      ],
+      [
+        "1024",
+        "defense",
+        196,
+        null
+      ],
+      [
+        "1024",
+        "speed",
+        162,
+        null
+      ],
+      [
+        "1024",
+        "strategy",
+        164,
+        null
+      ],
+      [
+        "2049",
+        "attack",
+        184,
+        null
+      ],
+      [
+        "2049",
+        "defense",
+        142,
+        null
+      ],
+      [
+        "2049",
+        "speed",
+        187,
+        null
+      ],
+      [
+        "2049",
+        "strategy",
+        121,
+        null
+      ],
+      [
+        "2050",
+        "attack",
+        145,
+        null
+      ],
+      [
+        "2050",
+        "defense",
+        162,
+        null
+      ],
+      [
+        "2050",
+        "speed",
+        128,
+        null
+      ],
+      [
+        "2050",
+        "virtue",
+        118,
+        null
+      ],
+      [
+        "2050",
+        "strategy",
+        172,
+        null
+      ],
+      [
+        "2051",
+        "attack",
+        182,
+        null
+      ],
+      [
+        "2051",
+        "defense",
+        149,
+        null
+      ],
+      [
+        "2051",
+        "speed",
+        123,
+        null
+      ],
+      [
+        "2051",
+        "strategy",
+        161,
+        null
+      ],
+      [
+        "2052",
+        "attack",
+        57,
+        null
+      ],
+      [
+        "2052",
+        "defense",
+        181,
+        null
+      ],
+      [
+        "2052",
+        "speed",
+        141,
+        null
+      ],
+      [
+        "2052",
+        "virtue",
+        86,
+        null
+      ],
+      [
+        "2052",
+        "strategy",
+        151,
+        null
+      ],
+      [
+        "2053",
+        "attack",
+        179,
+        null
+      ],
+      [
+        "2053",
+        "defense",
+        153,
+        null
+      ],
+      [
+        "2053",
+        "speed",
+        118,
+        null
+      ],
+      [
+        "2053",
+        "strategy",
+        186,
+        null
+      ],
+      [
+        "3097",
+        "attack",
+        168,
+        null
+      ],
+      [
+        "3097",
+        "defense",
+        75,
+        null
+      ],
+      [
+        "3097",
+        "speed",
+        86,
+        null
+      ],
+      [
+        "3097",
+        "virtue",
+        75,
+        null
+      ],
+      [
+        "3097",
+        "strategy",
+        82,
+        null
+      ],
+      [
+        "3098",
+        "attack",
+        151,
+        null
+      ],
+      [
+        "3098",
+        "defense",
+        168,
+        null
+      ],
+      [
+        "3098",
+        "speed",
+        148,
+        null
+      ],
+      [
+        "3098",
+        "strategy",
+        147,
+        null
+      ],
+      [
+        "3099",
+        "attack",
+        142,
+        null
+      ],
+      [
+        "3099",
+        "defense",
+        108,
+        null
+      ],
+      [
+        "3099",
+        "speed",
+        144,
+        null
+      ],
+      [
+        "3099",
+        "strategy",
+        118,
+        null
+      ],
+      [
+        "3100",
+        "attack",
+        74,
+        null
+      ],
+      [
+        "3100",
+        "defense",
+        147,
+        null
+      ],
+      [
+        "3100",
+        "speed",
+        133,
+        null
+      ],
+      [
+        "3100",
+        "virtue",
+        82,
+        null
+      ],
+      [
+        "3100",
+        "strategy",
+        133,
+        null
+      ],
+      [
+        "3101",
+        "attack",
+        71,
+        null
+      ],
+      [
+        "3101",
+        "defense",
+        132,
+        null
+      ],
+      [
+        "3101",
+        "speed",
+        137,
+        null
+      ],
+      [
+        "3101",
+        "virtue",
+        102,
+        null
+      ],
+      [
+        "3101",
+        "strategy",
+        167,
+        null
+      ],
+      [
+        "3102",
+        "attack",
+        80,
+        null
+      ],
+      [
+        "3102",
+        "defense",
+        146,
+        null
+      ],
+      [
+        "3102",
+        "speed",
+        157,
+        null
+      ],
+      [
+        "3102",
+        "virtue",
+        84,
+        null
+      ],
+      [
+        "3102",
+        "strategy",
+        141,
+        null
+      ],
+      [
+        "3103",
+        "attack",
+        123,
+        null
+      ],
+      [
+        "3103",
+        "defense",
+        174,
+        null
+      ],
+      [
+        "3103",
+        "speed",
+        121,
+        null
+      ],
+      [
+        "3103",
+        "virtue",
+        84,
+        null
+      ],
+      [
+        "3103",
+        "strategy",
+        120,
+        null
+      ],
+      [
+        "3104",
+        "attack",
+        51,
+        null
+      ],
+      [
+        "3104",
+        "defense",
+        122,
+        null
+      ],
+      [
+        "3104",
+        "speed",
+        152,
+        null
+      ],
+      [
+        "3104",
+        "virtue",
+        110,
+        null
+      ],
+      [
+        "3104",
+        "strategy",
+        126,
+        null
+      ],
+      [
+        "3105",
+        "attack",
+        82,
+        null
+      ],
+      [
+        "3105",
+        "defense",
+        160,
+        null
+      ],
+      [
+        "3105",
+        "speed",
+        96,
+        null
+      ],
+      [
+        "3105",
+        "virtue",
+        77,
+        null
+      ],
+      [
+        "3105",
+        "strategy",
+        81,
+        null
+      ],
+      [
+        "3106",
+        "attack",
+        179,
+        null
+      ],
+      [
+        "3106",
+        "defense",
+        139,
+        null
+      ],
+      [
+        "3106",
+        "speed",
+        182,
+        null
+      ],
+      [
+        "3106",
+        "strategy",
+        109,
+        null
+      ],
+      [
+        "3107",
+        "attack",
+        174,
+        null
+      ],
+      [
+        "3107",
+        "defense",
+        112,
+        null
+      ],
+      [
+        "3107",
+        "speed",
+        121,
+        null
+      ],
+      [
+        "3107",
+        "virtue",
+        101,
+        null
+      ],
+      [
+        "3107",
+        "strategy",
+        113,
+        null
+      ],
+      [
+        "3108",
+        "attack",
+        106,
+        null
+      ],
+      [
+        "3108",
+        "defense",
+        171,
+        null
+      ],
+      [
+        "3108",
+        "speed",
+        140,
+        null
+      ],
+      [
+        "3108",
+        "virtue",
+        111,
+        null
+      ],
+      [
+        "3108",
+        "strategy",
+        91,
+        null
+      ],
+      [
+        "3109",
+        "attack",
+        56,
+        null
+      ],
+      [
+        "3109",
+        "defense",
+        126,
+        null
+      ],
+      [
+        "3109",
+        "speed",
+        92,
+        null
+      ],
+      [
+        "3109",
+        "virtue",
+        105,
+        null
+      ],
+      [
+        "3109",
+        "strategy",
+        136,
+        null
+      ],
+      [
+        "3111",
+        "attack",
+        176,
+        null
+      ],
+      [
+        "3111",
+        "defense",
+        106,
+        null
+      ],
+      [
+        "3111",
+        "speed",
+        98,
+        null
+      ],
+      [
+        "3111",
+        "virtue",
+        72,
+        null
+      ],
+      [
+        "3111",
+        "strategy",
+        111,
+        null
+      ]
+    ],
+    "confirmed": [
+      [
+        "1021",
+        "attack",
+        200,
+        [
+          200,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1021",
+        "defense",
+        190,
+        [
+          190,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1021",
+        "speed",
+        194,
+        [
+          194,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1021",
+        "virtue",
+        194,
+        [
+          194,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1021",
+        "strategy",
+        192,
+        [
+          192,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1022",
+        "attack",
+        183,
+        [
+          183,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1022",
+        "defense",
+        174,
+        [
+          174,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1022",
+        "speed",
+        180,
+        [
+          180,
+          "mobile-proxy"
+        ]
+      ],
+      [
+        "1022",
+        "strategy",
+        181,
+        [
+          181,
+          "mobile-proxy"
+        ]
+      ]
+    ],
+    "conflicting": [],
+    "invalid": [],
+    "metadata_differences": [
+      {
+        "id": "2050",
+        "existing": [
+          "空",
+          "ranged",
+          2.5,
+          "武士"
+        ],
+        "source": [
+          "空",
+          "ranged",
+          2.5,
+          "姬"
+        ]
+      },
+      {
+        "id": "3109",
+        "existing": [
+          "空",
+          "infantry",
+          1.5,
+          "僧侶"
+        ],
+        "source": [
+          "策",
+          "infantry",
+          1.5,
+          "僧侶"
+        ]
+      }
+    ],
+    "cards": 26,
+    "fields": 120
+  },
+  "skills2012": {
+    "source": "https://dude531.pixnet.net/blog/posts/5044989547",
+    "card_count": 230,
+    "requirements": 700,
+    "exact": 693,
+    "unknown_normalized": 2,
+    "different": [
+      {
+        "id": "1013",
+        "source": [
+          "緩兵",
+          "水1",
+          "おあずけ"
+        ],
+        "current": [
+          "禁錮",
+          "水1"
+        ]
+      },
+      {
+        "id": "2040",
+        "source": [
+          "緩兵",
+          "水4",
+          "おあずけ"
+        ],
+        "current": [
+          "禁錮",
+          "水4"
+        ]
+      },
+      {
+        "id": "3031",
+        "source": [
+          "緩兵",
+          "水4",
+          "おあずけ"
+        ],
+        "current": [
+          "禁錮",
+          "水4"
+        ]
+      },
+      {
+        "id": "4058",
+        "source": [
+          "緩兵",
+          "水1",
+          "おあずけ"
+        ],
+        "current": [
+          "禁錮",
+          "水1"
+        ]
+      },
+      {
+        "id": "4069",
+        "source": [
+          "緩兵",
+          "水4",
+          "おあずけ"
+        ],
+        "current": [
+          "禁錮",
+          "水4"
+        ]
+      }
+    ],
+    "parse_failures": [],
+    "all_roster_skill_sources": {
+      "skills2012": 700,
+      "material2013-1": 24,
+      "material2013-4": 16,
+      "material2013-5": 31,
+      "material2013-2": 28,
+      "material2013-3": 24,
+      "chronicle2012": 2,
+      "gan2012": 3,
+      "card-2008": 4,
+      "card-2050": 4,
+      "card-3010": 4,
+      "card-3071": 2,
+      "card-3079": 3,
+      "card-3098": 4,
+      "card-3102": 3,
+      "card-3104": 3,
+      "card-3109": 2,
+      "card-4006": 2,
+      "card-4008": 2,
+      "card-4081": 2,
+      "card-4095": 2,
+      "card-5007": 3,
+      "card-5009": 3
+    }
+  }
+}

@@ -1,8 +1,9 @@
+import {LEGACY_FREE_NATIVE} from "../data/legacy-native-free-v010.mjs";
+import {CARDS_REVIEWED as CARDS_V3,SKILL_TRANSFER_RESTRICTIONS,REVIEWED_SKILLS,canonicalSkill} from "../data/skill-audit-v1.mjs";
 import {trainFactor} from "./village-v1.mjs";
 import {LEVEL_SKILLS as LEVEL_SKILL_NAMES} from "./skill-growth-v1.mjs";
 import {GROWTH_CURVE,MAX_STATS,AFFINITY} from "../data/growth-v1.mjs";
 import {SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
-import {CARDS_V3} from "../data/catalog-v3.mjs";
 import {ELEMENTS,ATTRIBUTE,MERIT_RANKS,RARITIES,CAMPAIGN_RULES} from "../data/campaign-v1.mjs";
 import {ensure,numeric} from "./skill-schema-v3.mjs";
 export const cardById=id=>CARDS_V3.find(c=>c.id===id);
@@ -11,16 +12,45 @@ export const sumTraining=u=>ELEMENTS.reduce((n,e)=>n+u.training[e],0);
 export const meritRank=n=>MERIT_RANKS.find(r=>n<=r[0])??MERIT_RANKS.at(-1);
 export const nextRandom=(s,stream="rngState")=>{s[stream]=(Math.imul(1664525,s[stream])+1013904223)>>>0;return s[stream]/4294967296;};
 export const ownedById=(s,id)=>{const u=s.owned.find(c=>c.uid===id);ensure(u,"找不到持有武將");return u;};
-export function trainingRequirement(skill){const m=/^([火地風水空])([0-9]+)$/.exec(skill?.training??"");return m?[m[1],Number(m[2])]:null;}
-export function unlocked(u){
+export function trainingRequirements(skill){const v=skill?.training??"";if(!/^(?:[火地風水空][0-9]+)+$/.test(v))return [];return [...v.matchAll(/([火地風水空])([0-9]+)/g)].map(m=>[m[1],Number(m[2])]);}
+export function trainingRequirement(skill){return trainingRequirements(skill)[0]??null;}
+export const SKILL_BOOK_LIMIT=10;
+export function nativeAvailable(u,{includeUnknown=false}={}){
  const c=cardById(u.cardId);
- return [...new Set([...[...c.availableSkills,...(c.learnableSkills.some(k=>k.name==="陣太鼓")?["陣太鼓"]:[])].filter(n=>{const r=trainingRequirement(c.learnableSkills.find(k=>k.name===n));return !r||u.training[r[0]]>=r[1];}),...Object.keys(u.learnedExtra??{})])];
+ return [...new Set(c.availableSkills.filter(n=>{const req=trainingRequirements(c.learnableSkills.find(k=>k.name===n));return req.length?req.every(([e,lv])=>u.training[e]>=lv):includeUnknown;}))];
+}
+// Legacy saves contain implicit native skills + transferred extras. Snapshot them
+// on migration; new slots persist so learning never replaces a previously learned skill.
+export function unlocked(u){return u.skillBook??[...new Set([...nativeAvailable(u),...Object.keys(u.learnedExtra??{})])];}
+const correctedWaterCards=new Set(["1013","2040","3031","4058","4069"]);
+export function migrateLegacySkillBook(u){
+ const oldBook=u.skillBook===undefined,oldExtras=u.learnedExtra??{};
+ const map=n=>n==="禁錮"&&correctedWaterCards.has(u.cardId)&&!Object.hasOwn(oldExtras,n)?"緩兵":canonicalSkill(n);
+ const mapLevels=record=>{const out={};for(const [k,v] of Object.entries(record??{})){const n=map(k);out[n]=Math.max(out[n]??0,v);}return out;};
+ const previousFree=oldBook?(LEGACY_FREE_NATIVE[u.cardId]??[]):[];
+ const list=oldBook?[...nativeAvailable(u),...previousFree,...Object.keys(oldExtras),...(u.skills??[])]:u.skillBook;
+ if(!Array.isArray(list)||!Array.isArray(u.skills))return u;
+ // Preserve every legacy learned skill, including one previously granted by an
+ // unknown threshold. Now-new cards only learn confirmed conditions.
+ const book=[...new Set(list.map(map))],extra=mapLevels(oldExtras),native=new Set(nativeAvailable(u));
+ const availableNames=new Set(cardById(u.cardId).learnableSkills.map(k=>k.name));
+ const legacy=[...new Set([...(u.legacyNativeSkills??[]).map(map),...(oldBook?book.filter(n=>!native.has(n)&&!Object.hasOwn(extra,n)&&availableNames.has(n)):[])])];
+ const out={...u,skills:[...new Set(u.skills.map(map))],skillBook:book};
+ if(u.learnedExtra!==undefined)out.learnedExtra=extra;
+ if(u.skillLevels!==undefined)out.skillLevels=mapLevels(u.skillLevels);
+ if(legacy.length)out.legacyNativeSkills=legacy;
+ if(oldBook&&book.length>SKILL_BOOK_LIMIT)out.legacySkillLimit=book.length;
+ return out;
+}
+export function learnNative(u){
+ const candidates=nativeAvailable(u).filter(n=>!u.skillBook.includes(n)),space=Math.max(0,SKILL_BOOK_LIMIT-u.skillBook.length);
+ const learned=candidates.slice(0,space),blocked=candidates.slice(space);u.skillBook.push(...learned);return {learned,blocked};
 }
 export function createOwned(s,cardId,starter=false){
  const c=cardById(cardId);ensure(c,"未知卡號");const u={uid:"u"+s.nextUid++,cardId,training:emptyElements(),capacity:s.rules.initialCapacity,merit:0,hp:1000,skills:[]};
- if(starter)for(const n of c.skills){const r=trainingRequirement(c.learnableSkills.find(k=>k.name===n));if(r)u.training[r[0]]=Math.max(u.training[r[0]],r[1]);}
+ if(starter)for(const n of c.skills){for(const [e,lv] of trainingRequirements(c.learnableSkills.find(k=>k.name===n)))u.training[e]=Math.max(u.training[e],lv);}
  if(starter)u.training[c.element]=Math.max(...ELEMENTS.map(e=>u.training[e]));
- ensure(sumTraining(u)<=u.capacity,"初始容量不足");u.skills=(starter?c.skills:unlocked(u)).slice(0,3);s.owned.push(u);return u;
+ ensure(sumTraining(u)<=u.capacity,"初始容量不足");u.skillBook=nativeAvailable(u).slice(0,SKILL_BOOK_LIMIT);u.skills=(starter?c.skills.filter(n=>u.skillBook.includes(n)):u.skillBook).slice(0,3);s.owned.push(u);return u;
 }
 // Observed original max values preferred; mobile-only consistent values labelled as proxy.
 // Missing gains use nearest comparable observed card/attribute by cost, rarity, specialty, base.
@@ -42,14 +72,15 @@ export function nativeLevel(u,name){if(!unlocked(u).includes(name))return 0;if(!
 export function skillLevel(u,name){return Math.max(nativeLevel(u,name),u.skillLevels?.[name]??0,u.learnedExtra?.[name]??0);}
 const COMMON_TRANSFER=["智勇兼備","信義仁","內助之功","策士","女英傑","侍筒","劍術指南","藥學知識","安宅船","明鏡止水","幻術","築城術"];
 export function transferQuote(target,donor,name,mode){
- ensure(target.uid!==donor.uid&&donor.skills.includes(name)&&(name==="陣太鼓"||SKILLS_PLAYER[name]?.trigger!=="pending"),"材料技能未裝備");
+ ensure(target.uid!==donor.uid&&unlocked(donor).includes(name)&&(name==="陣太鼓"||REVIEWED_SKILLS[name]?.trigger!=="pending"),"師範未習得此技能");
  const level=skillLevel(donor,name),current=skillLevel(target,name),rank=MERIT_RANKS.indexOf(meritRank(donor.merit)),distance=affinityDistance(target.cardId,donor.cardId);
  const affinity=distance===null?1:distance<=9?1.2:distance<=25?1.05:.85;
- const c=cardById(donor.cardId),t=cardById(target.cardId),restricted=["雨火繩","三段射擊","狙擊","援護射擊","侍筒","石火矢"].includes(name);
- ensure(!restricted||t.type==="ranged","鐵砲專用技能不可傳授給其他兵種");
+ const c=cardById(donor.cardId),t=cardById(target.cardId),restriction=SKILL_TRANSFER_RESTRICTIONS[canonicalSkill(name)];
+ if(mode==="transfer"){ensure(!restriction?.noTransfer,"此固有技能不可傳授");ensure(!restriction?.types||restriction.types.includes(t.type),"目標兵種不符合此技能傳授條件");ensure(!restriction?.element||restriction.element===t.element,"目標擅長五輪不符合傳授條件");}
  const rarity=({普:1,珍:1.1,稀:1.2,極:1.3,寶:1.1})[c.rarity],rankFactor=1+.06*rank;
- if(mode==="strengthen"){ensure(LEVEL_SKILLS.includes(name)&&current>=1&&current<5&&target.skills.includes(name),"強化須為已裝備且低於 Lv5 的等級技能");return {level:current+1,chance:Math.min(.95,.48*Math.pow(.72,current-1)*(1+.12*(level-1))*affinity*rankFactor*rarity)};}
- ensure(mode==="transfer"&&!unlocked(target).includes(name),"已有此技能，請選技能強化");
+ if(mode==="strengthen"){ensure(LEVEL_SKILLS.includes(name)&&current>=1&&current<5&&unlocked(target).includes(name),"強化須為已習得且低於 Lv5 的等級技能");return {level:current+1,chance:Math.min(.95,.48*Math.pow(.72,current-1)*(1+.12*(level-1))*affinity*rankFactor*rarity)};}
+ ensure(mode==="transfer"&&!unlocked(target).some(k=>canonicalSkill(k)===canonicalSkill(name)),"已有此技能，請選技能強化");
+ ensure(unlocked(target).length<SKILL_BOOK_LIMIT,"技能庫已滿 10 個，不能再傳授");
  const base=LEVEL_SKILLS.includes(name)?.40:COMMON_TRANSFER.includes(name)?.15:.05;
  return {level:LEVEL_SKILLS.includes(name)?Math.max(level,current):1,chance:Math.min(.95,base*Math.pow(.8,level-1)*affinity*rankFactor*rarity)};
 }

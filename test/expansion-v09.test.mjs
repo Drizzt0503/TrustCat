@@ -5,6 +5,7 @@ import {createCampaign,campaignStep,campaignScenario,validateCampaign} from "../
 import {makeScenarioV3,simulateV3} from "../src/v3.mjs";
 import {runExperiment} from "../src/experiments-v1.mjs";
 import {skillAtLevel,LEVEL_SKILLS} from "../src/skill-growth-v1.mjs";
+import {REVIEWED_SKILLS} from "../data/skill-audit-v1.mjs";
 import {SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
 import {ULTIMATES,ULTIMATE_DRUM} from "../data/ultimates-v1.mjs";
 import {villageStats,craftCost,upgradeQuote} from "../src/village-v1.mjs";
@@ -13,8 +14,8 @@ import {trainingCost,cardById,unlocked,skillLevel,transferQuote} from "../src/pr
 import {validateV3,validateSkillV3} from "../src/skill-schema-v3.mjs";
 import {LANES} from "../data/campaign-v1.mjs";
 const step=(s,type,opts={})=>campaignStep(s,{type,...opts},{trace:false}).state;
-test("22 level skills have distinct Lv1 and Lv5, valid executable definitions; legacy still available",()=>{
- for(const n of LEVEL_SKILLS){const d=SKILLS_PLAYER[n],a=skillAtLevel(n,d,1,{modern:true}),b=skillAtLevel(n,d,5,{modern:true});assert.notDeepEqual(a,b,n);for(const lv of [1,2,3,4,5])validateSkillV3(n,skillAtLevel(n,d,lv,{modern:true}));assert.deepEqual(d,SKILLS_PLAYER[n]);}
+test("49 level-skill names have distinct Lv1 and Lv5, valid executable definitions; legacy still available",()=>{
+ for(const n of LEVEL_SKILLS){const d=REVIEWED_SKILLS[n],a=skillAtLevel(n,d,1,{modern:true}),b=skillAtLevel(n,d,5,{modern:true});assert.notDeepEqual(a,b,n);for(const lv of [1,2,3,4,5])validateSkillV3(n,skillAtLevel(n,d,lv,{modern:true}));assert.deepEqual(d,REVIEWED_SKILLS[n]);}
  validateSkillV3("陣太鼓",ULTIMATE_DRUM);assert.equal(skillAtLevel("守護",SKILLS_PLAYER["守護"],5,{modern:true}).chance,.5);
 });
 test("skill Lv5 produces more actual healing than Lv1 independently of initial skill chance",()=>{

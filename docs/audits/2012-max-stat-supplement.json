@@ -1,0 +1,12 @@
+{
+  "source": "https://forum.gamer.com.tw/C.php?bsn=19881&snA=9799",
+  "provenance": "2012 original web-game card-exclusive player discussion; source explicitly lists 1016 極明智光秀 training choice Fire/Earth/Wind/Void and the achieved values. Four known stats; no water reported. Contemporary player evidence, not official table.",
+  "patch": {
+    "1016": {
+      "attack": [171, "forum2012-mitsuhide"],
+      "defense": [174, "forum2012-mitsuhide"],
+      "speed": [175, "forum2012-mitsuhide"],
+      "strategy": [198, "forum2012-mitsuhide"]
+    }
+  }
+}

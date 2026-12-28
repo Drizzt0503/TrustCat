@@ -5,6 +5,9 @@ import {EARLY_ROSTER} from "./roster-2012.mjs";
 export const SOURCES={
  cards:"https://dude531.pixnet.net/blog/posts/5044965331",
  skills:"https://dude531.pixnet.net/blog/posts/5044989547",
+ "card-1007-unique":"https://www.pttweb.cc/bbs/nobunyaga/M.1351259137.A.664",
+ "card-1008-unique":"https://www.pttweb.cc/bbs/nobunyaga/M.1351259137.A.664",
+ "detail2013-5":"https://article.yeyou.com/other/51846/skill5.shtml",
  skills2012:"https://dude531.pixnet.net/blog/posts/5044989547",
  "card-2008":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=3599",
  "card-2050":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=3590",
@@ -21,6 +24,7 @@ export const SOURCES={
  "card-4095":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=4355&tnum=1",
  "card-5007":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=34810",
  "card-5009":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=55152",
+ "card-5009-samurai":"https://forum.gamer.com.tw/C.php?bsn=19881&snA=12381",
  cardNames:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=50992",
  gan2012:"https://gnn.gamer.com.tw/detail.php?sn=70333",
  chronicle2012:"https://forum.gamer.com.tw/C.php?bsn=19881&snA=52336",

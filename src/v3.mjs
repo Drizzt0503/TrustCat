@@ -1,3 +1,4 @@
+import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE,CARDS_REVIEWED} from "../data/skill-audit-v1.mjs";
 import {initUltimates,tryUltimate} from "./ultimates-v1.mjs";
 import {makeScenario as makeScenarioV2} from "./v2.mjs";
 import {CARDS_V3,MAPS_V3,RULES_V3} from "../data/catalog-v3.mjs";
@@ -11,11 +12,13 @@ export function makeScenarioV3(options={}){
  const s=makeScenarioV2({...options,loadouts:{},map:options.map==="river"?"plain":options.map});
  const profile=options.balanceProfile??PLAYER_PROFILE;ensure([PLAYER_PROFILE,PROTOTYPE_PROFILE].includes(profile),"未知 balanceProfile");
  s.version=3;s.rules={...s.rules,...RULES_V3,...(profile===PLAYER_PROFILE?PLAYER_RULES:{})};s.skillDefinitions=clone(profile===PLAYER_PROFILE?SKILLS_PLAYER:SKILLS_V3);if(profile===PLAYER_PROFILE)s.balanceProfile=profile;
+ if(options.skillEffectProfile!==undefined){ensure(options.skillEffectProfile===SKILL_EFFECT_PROFILE,"技能效果方案無效");s.skillEffectProfile=SKILL_EFFECT_PROFILE;s.skillDefinitions=clone(REVIEWED_SKILLS);}
+ if(options.skillGrowthProfile!==undefined)s.skillGrowthProfile=options.skillGrowthProfile;
  if(options.map==="river")s.board=clone(MAPS_V3.river);
  for(const t of s.teams)for(const u of t.units){
-  const c=CARDS_V3.find(c=>c.id===u.cardId);
+  const c=(s.skillEffectProfile===SKILL_EFFECT_PROFILE?CARDS_REVIEWED:CARDS_V3).find(c=>c.id===u.cardId);
   const selected=u.id.startsWith("a")?(options.loadouts?.[u.cardId]??c.skills):c.skills;
-  ensure(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(n=>c.availableSkills.includes(n)),"技能未在該武將可執行資料");
+  ensure(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(n=>c.availableSkills.includes(n)||(s.skillEffectProfile===SKILL_EFFECT_PROFILE&&n==="陣太鼓"&&c.learnableSkills.some(k=>k.name===n))),"技能未在該武將可執行資料");
   u.skills=[...selected];u.job=c.job;
  }
  return s;
