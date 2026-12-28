@@ -1,0 +1,3620 @@
+{
+  "skills": 121,
+  "total": 529,
+  "passed": 529,
+  "results": [
+    {
+      "skill": "三段射擊",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "突擊",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "渾身",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "狙擊",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "連擊",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "必中",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "焙烙玉",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "守護",
+      "trigger": "beforeHit",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "護衛者攔截",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "護衛承傷",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "信義仁",
+      "trigger": "beforeHit",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "護衛者攔截",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "護衛承傷",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 54.05 vs 47"
+        }
+      ]
+    },
+    {
+      "skill": "援護射擊",
+      "trigger": "afterHit",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "反擊事件",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "治療",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "內助之功",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "陣中見舞",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "小豆袋",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "活法",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:healing",
+          "ok": true,
+          "why": "effective 1.4 vs 1"
+        }
+      ]
+    },
+    {
+      "skill": "必殺",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:critDamage",
+          "ok": true,
+          "why": "effective 1.25 vs 1"
+        }
+      ]
+    },
+    {
+      "skill": "迅速",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "initiative",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "早合",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 132 vs 105.60000000000001"
+        },
+        {
+          "label": "initiative",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "雨火繩",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:rainSafe",
+          "ok": true,
+          "why": "effective 1 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "智勇兼備",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 137.28000000000003 vs 105.60000000000001"
+        },
+        {
+          "label": "passive:strategy",
+          "ok": true,
+          "why": "effective 107.9 vs 83"
+        }
+      ]
+    },
+    {
+      "skill": "真田丸",
+      "trigger": "passive",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 161 vs 91"
+        },
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 232.32000000000005 vs 105.60000000000001"
+        },
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 232.32000000000005 vs 105.60000000000001"
+        },
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 232.32000000000005 vs 105.60000000000001"
+        }
+      ]
+    },
+    {
+      "skill": "底力",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 113.75 vs 91"
+        },
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 113.75 vs 91"
+        }
+      ]
+    },
+    {
+      "skill": "一騎驅",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:damageTaken:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "爪磨",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "鼓舞",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "軍配",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "反擊",
+      "trigger": "onMiss",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "反擊事件",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "魅惑",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:strategy",
+          "ok": true,
+          "why": "effective 93.78999999999999 vs 83"
+        },
+        {
+          "label": "passive:skillChance",
+          "ok": true,
+          "why": "effective 0.05 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "明鏡止水",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:virtue",
+          "ok": true,
+          "why": "effective 80.60000000000001 vs 62"
+        },
+        {
+          "label": "passive:statusTaken",
+          "ok": true,
+          "why": "effective 0.65 vs 1"
+        }
+      ]
+    },
+    {
+      "skill": "橫槍",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "女英傑",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 137.28000000000003 vs 105.60000000000001"
+        }
+      ]
+    },
+    {
+      "skill": "侍筒",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 121.44 vs 105.60000000000001"
+        },
+        {
+          "label": "passive:rainSafe",
+          "ok": true,
+          "why": "effective 1 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "陣羽織",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "築城術",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "劍術指南",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "策士",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:strategy",
+          "ok": true,
+          "why": "effective 120.35 vs 83"
+        },
+        {
+          "label": "passive:statusChance",
+          "ok": true,
+          "why": "effective 0.2 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "藥學知識",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:strategy",
+          "ok": true,
+          "why": "effective 95.44999999999999 vs 83"
+        },
+        {
+          "label": "passive:healing",
+          "ok": true,
+          "why": "effective 1.25 vs 1"
+        }
+      ]
+    },
+    {
+      "skill": "軍師的智謀",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "小荷馱",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "茶之湯",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "破瓶",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "劍豪將軍",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "八咫烏",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "十文字槍",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "投石",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "川中島之激戰",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "甲州流兵法",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "河越之夜襲",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "鬼若子",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "二天一流",
+      "trigger": "passive",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "passive:attack",
+          "ok": true,
+          "why": "effective 124.60800000000002 vs 105.60000000000001"
+        },
+        {
+          "label": "passive:evasion",
+          "ok": true,
+          "why": "effective 0.16 vs 0"
+        },
+        {
+          "label": "passive:critChance",
+          "ok": true,
+          "why": "effective 0.15 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "燕歸來",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "肥前之熊",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "海道一弓取",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "馬沓",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:move",
+          "ok": true,
+          "why": "effective 1 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "伏兵看破",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "dispel:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "馬迴眾",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 127.39999999999999 vs 91"
+        }
+      ]
+    },
+    {
+      "skill": "威壓",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "德之心",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "貓足",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:evasion",
+          "ok": true,
+          "why": "effective 0.12 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "刀狩",
+      "trigger": "turn",
+      "total": 6,
+      "passed": 6,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "逗貓",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "慈愛之心",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "傳令",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "dispel:a3015",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "新陰流無形",
+      "trigger": "onMiss",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "反擊事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "passive:evasion",
+          "ok": true,
+          "why": "effective 0.3 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "石火矢",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "緩兵",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:receivedHealing:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:receivedHealing:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:receivedHealing:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "熟練",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:accuracy",
+          "ok": true,
+          "why": "effective 0.12 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "本能寺之變",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:charmed:b3015",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "暗殺術",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "貓餌",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "heal:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "伏兵",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:hidden:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "伊賀流護身法",
+      "trigger": "turn",
+      "total": 20,
+      "passed": 20,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "威壓・改",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "陰德太平記",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "蝮蛇的睥睨",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "喝破",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "dispel:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "dispel:b3015",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "貓柳",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "宗三左文字",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "三日天下",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "大一大萬大吉",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "奇襲",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "直江狀",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "安宅船",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:waterWalk",
+          "ok": true,
+          "why": "effective 1 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "木天蓼",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "竹束",
+      "trigger": "passive",
+      "total": 1,
+      "passed": 1,
+      "checks": [
+        {
+          "label": "passive:damageTaken",
+          "ok": true,
+          "why": "effective 0.75 vs 1"
+        }
+      ]
+    },
+    {
+      "skill": "天下大盜",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:accuracy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:accuracy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:accuracy:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:evasion:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "陣太鼓",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "鬼半藏",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:hidden:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "蜻蜓切",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "威嚇射擊",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "與一之弓",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "拔刀術",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "軍神",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "夢見鳥",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:enemySkillChance:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:enemySkillChance:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:enemySkillChance:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "火攻",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "表裏比興",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:guardVulnerable:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:guardVulnerable:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:guardVulnerable:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "百發百中",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "幻術",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "空蟬之術",
+      "trigger": "beforeHit",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "護衛者攔截",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "護衛承傷",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "地黃八幡",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "潑沙",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:accuracy:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "月影",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "貓叫聲",
+      "trigger": "turn",
+      "total": 3,
+      "passed": 3,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:charmed:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "大膽無畏",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:defense",
+          "ok": true,
+          "why": "effective 151 vs 91"
+        },
+        {
+          "label": "passive:guardReactionChance",
+          "ok": true,
+          "why": "effective 0.13 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "先驅",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:move",
+          "ok": true,
+          "why": "effective 1 vs 0"
+        },
+        {
+          "label": "passive:accuracy",
+          "ok": true,
+          "why": "effective 0.1 vs 0"
+        }
+      ]
+    },
+    {
+      "skill": "豬武士",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "大無雙",
+      "trigger": "turn",
+      "total": 12,
+      "passed": 12,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:critChance:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "姊川之結束",
+      "trigger": "turn",
+      "total": 9,
+      "passed": 9,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "加護",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "兩兵衛的采配",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:confused:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "足止",
+      "trigger": "turn",
+      "total": 4,
+      "passed": 4,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:speed:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:b3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "越後之龍",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "第六天魔王",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "鬼島津",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:move:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "神之恩惠",
+      "trigger": "passive",
+      "total": 2,
+      "passed": 2,
+      "checks": [
+        {
+          "label": "passive:virtue",
+          "ok": true,
+          "why": "effective 86.8 vs 62"
+        },
+        {
+          "label": "passive:strategy",
+          "ok": true,
+          "why": "effective 116.19999999999999 vs 83"
+        }
+      ]
+    },
+    {
+      "skill": "美濃蝮蛇",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:statusTaken:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "甲斐之虎",
+      "trigger": "turn",
+      "total": 8,
+      "passed": 8,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:attack:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "謀將",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "獨眼龍",
+      "trigger": "turn",
+      "total": 5,
+      "passed": 5,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "damage:b3034",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "三河的老狸貓",
+      "trigger": "turn",
+      "total": 11,
+      "passed": 11,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:virtue:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:strategy:a3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a1003",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:ultimateCharge:a3002",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    },
+    {
+      "skill": "相模的獅子",
+      "trigger": "turn",
+      "total": 6,
+      "passed": 6,
+      "checks": [
+        {
+          "label": "可找到合規目標",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "發動事件",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3002",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3015",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "status:taunted:b3034",
+          "ok": true,
+          "why": ""
+        },
+        {
+          "label": "mod:defense:a1003",
+          "ok": true,
+          "why": ""
+        }
+      ]
+    }
+  ]
+}

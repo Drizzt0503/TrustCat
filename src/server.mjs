@@ -1,4 +1,8 @@
-import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE,SKILL_TRANSFER_RESTRICTIONS,SKILL_AUDIT_SOURCES,CATALOG_REVIEWED,CARDS_REVIEWED} from "../data/skill-audit-v1.mjs";
+import {FC2_CURVES,FC2_CARD_SOURCES,FC2_AFFINITY,FC2_SPECIAL_AFFINITY} from "../data/fc2-card-data-v1.mjs";
+import {TRAIN_COSTS,TRAIN_ORBS,SKILL_CLASS,HISTORICAL_PROGRESSION_SOURCES} from "../data/historical-progression-v2.mjs";
+import {FC2_FORMATIONS} from "../data/fc2-battle-v1.mjs";
+import {SKILL_TRANSFER_RESTRICTIONS,SKILL_AUDIT_SOURCES} from "../data/skill-audit-v1.mjs";
+import {FC2_SKILLS as REVIEWED_SKILLS,FC2_PROFILE as SKILL_EFFECT_PROFILE,FC2_CATALOG as CATALOG_REVIEWED,FC2_CARDS as CARDS_REVIEWED} from "../data/fc2-profile-v1.mjs";
 import {LEVEL_SKILLS} from "./skill-growth-v1.mjs";
 import {SKILL_BOOK_LIMIT} from "./progression-v1.mjs";
 import {ULTIMATES,ULTIMATE_RULES,ULTIMATE_SOURCES} from "../data/ultimates-v1.mjs";
@@ -18,7 +22,7 @@ const flag=name=>{const i=process.argv.indexOf(name);return i<0?undefined:proces
 const root=new URL("../",import.meta.url),port=Number(flag("--port")??process.env.PORT??8080),host=flag("--host")??process.env.HOST??"127.0.0.1";
 const example=makeScenario({skillEffectProfile:SKILL_EFFECT_PROFILE,skillGrowthProfile:"growth-v2"});
 const assets={"/":["dist/index.html","text/html; charset=utf-8"],"/app.js":["dist/app.js","text/javascript; charset=utf-8"],"/style.css":["dist/style.css","text/css; charset=utf-8"],"/src/v2.mjs":["src/v2.mjs","text/javascript; charset=utf-8"],"/data/cards.mjs":["data/cards.mjs","text/javascript; charset=utf-8"],"/data/roster-2012.mjs":["data/roster-2012.mjs","text/javascript; charset=utf-8"]};
-for(const p of ["src/v3.mjs","src/skill-schema-v3.mjs","src/combat-state-v3.mjs","src/skill-effects-v3.mjs","data/catalog-v3.mjs","data/skills-v3.mjs","data/player-balance-v1.mjs","src/numeric-model-v3.mjs"])assets["/"+p]=[p,"text/javascript; charset=utf-8"];
+for(const p of ["src/v3.mjs","src/skill-schema-v3.mjs","src/combat-state-v3.mjs","src/skill-effects-v3.mjs","data/catalog-v3.mjs","data/skills-v3.mjs","data/player-balance-v1.mjs","src/numeric-model-v3.mjs","data/fc2-battle-v1.mjs","data/fc2-card-data-v1.mjs","data/fc2-profile-v1.mjs","data/historical-progression-v2.mjs","data/skill-audit-v1.mjs","src/skill-growth-v1.mjs"])assets["/"+p]=[p,"text/javascript; charset=utf-8"];
 function json(res,status,data){res.writeHead(status,{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"});res.end(JSON.stringify(data));}
 let active=0;
 function compute(mode,data){
@@ -34,10 +38,10 @@ createServer(async(req,res)=>{
   try{
     const path=new URL(req.url,"http://localhost").pathname;
     if(req.method==="GET"){
-      if(path==="/api/campaign/catalog")return json(res,200,{skillBookLimit:SKILL_BOOK_LIMIT,activeSkillLimit:3,rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:CAMPAIGN_SOURCES,ultimates:ULTIMATES,ultimateRules:ULTIMATE_RULES,ultimateSources:ULTIMATE_SOURCES,village:{facilities:FACILITIES,rules:VILLAGE_RULES},opponents:{styles:NPC_STYLES,tiers:NPC_TIER_RULES},growth:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}});
+      if(path==="/api/campaign/catalog")return json(res,200,{skillBookLimit:SKILL_BOOK_LIMIT,activeSkillLimit:3,rules:CAMPAIGN_RULES,lanes:LANES,factions:FACTIONS,merit:MERIT_RANKS,sources:{...CAMPAIGN_SOURCES,...HISTORICAL_PROGRESSION_SOURCES},training:{costs:TRAIN_COSTS,orbTypes:TRAIN_ORBS,facilityCaps:[4,6,8,10,12,14,16,18,20]},formations:FC2_FORMATIONS,ultimates:ULTIMATES,ultimateRules:ULTIMATE_RULES,ultimateSources:ULTIMATE_SOURCES,village:{facilities:FACILITIES,rules:VILLAGE_RULES},opponents:{styles:NPC_STYLES,tiers:NPC_TIER_RULES},growth:{profile:"fc2-archive-v1",sources:FC2_CARD_SOURCES,values:Object.fromEntries(Object.entries(FC2_CURVES).map(([id,stats])=>[id,Object.fromEntries(Object.entries(stats).map(([stat,curve])=>[stat,[curve.at(-1),"fc2-archive"]]))])),curves:FC2_CURVES,affinity:FC2_AFFINITY,specialAffinity:FC2_SPECIAL_AFFINITY,legacy:{sources:GROWTH_SOURCES,values:MAX_STATS,curve:GROWTH_CURVE,affinity:AFFINITY}}});
       if(path==="/api/health")return json(res,200,{status:"ok",engineVersion:ENGINE_VERSION});
       if(path==="/api/scenario")return json(res,200,example);
-      if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_REVIEWED,legacyCatalog:CATALOG_SUMMARY,sources:{...SOURCES,...SKILL_AUDIT_SOURCES},cards:CARDS_REVIEWED,skills:REVIEWED_SKILLS,legacySkills:SKILLS,skillAudit:{profile:SKILL_EFFECT_PROFILE,sources:SKILL_AUDIT_SOURCES,transferRestrictions:SKILL_TRANSFER_RESTRICTIONS,levelSkills:LEVEL_SKILLS},maps:MAPS,formations:FORMATIONS,enemies:ENEMIES,balance:{profiles:[PLAYER_PROFILE,PROTOTYPE_PROFILE],sources:BALANCE_SOURCES,skillEvidence:SKILL_EVIDENCE,ruleEvidence:RULE_EVIDENCE,defaultRules:PLAYER_RULES}});
+      if(path==="/api/catalog")return json(res,200,{catalog:CATALOG_REVIEWED,legacyCatalog:CATALOG_SUMMARY,sources:{...SOURCES,...SKILL_AUDIT_SOURCES},cards:CARDS_REVIEWED,skills:REVIEWED_SKILLS,legacySkills:SKILLS,skillAudit:{profile:SKILL_EFFECT_PROFILE,sources:{...SKILL_AUDIT_SOURCES,...HISTORICAL_PROGRESSION_SOURCES},transferRestrictions:SKILL_TRANSFER_RESTRICTIONS,levelSkills:LEVEL_SKILLS,categories:SKILL_CLASS,formationEvidence:FC2_FORMATIONS},maps:MAPS,formations:FORMATIONS,enemies:ENEMIES,balance:{profiles:[PLAYER_PROFILE,PROTOTYPE_PROFILE],sources:BALANCE_SOURCES,skillEvidence:SKILL_EVIDENCE,ruleEvidence:RULE_EVIDENCE,defaultRules:PLAYER_RULES}});
       if(assets[path]){
         const [file,type]=assets[path];res.writeHead(200,{"Content-Type":type});return res.end(await readFile(new URL(file,root)));
       }

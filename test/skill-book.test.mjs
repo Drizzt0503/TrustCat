@@ -4,7 +4,7 @@ import {createCampaign,campaignStep,campaignScenario,validateCampaign} from "../
 import {cardById,unlocked,skillLevel,nativeAvailable,SKILL_BOOK_LIMIT} from "../src/progression-v1.mjs";
 const act=(s,type,opts={})=>campaignStep(s,{type,...opts},{trace:false});
 function fixture(names=["活法","守護","早合"]){
- const s=createCampaign({seed:42,rules:{startNP:10000,startOrbs:10000}}),u=s.owned[0],d=s.owned.find(x=>!s.army.ids.includes(x.uid));
+ const s=createCampaign({seed:42,rules:{startNP:10000,startOrbs:10000,trainingFacilityLimit:0}}),u=s.owned[0],d=s.owned.find(x=>!s.army.ids.includes(x.uid));
  u.learnedExtra=Object.fromEntries(names.map(n=>[n,1]));u.skillBook=[...names];u.skills=names.slice(0,3);
  d.learnedExtra={治療:1};d.skillBook=["治療"];d.skills=[];s.enhanceRngState=0;
  return {s:validateCampaign(s),uid:u.uid,donorUid:d.uid};
@@ -19,7 +19,7 @@ test("book full denies transfer before consuming NP/donor/seed; inactive learned
  const names=["活法","守護","早合","必殺","熟練","連擊","貓足","反擊","底力","德之心"];
  const {s,uid,donorUid}=fixture(names),before=structuredClone(s);assert.equal(unlocked(s.owned[0]).length,SKILL_BOOK_LIMIT);
  assert.throws(()=>act(s,"trainSkill",{uid,donorUid,skill:"治療",mode:"transfer"}),/技能庫已滿/);assert.deepEqual(s,before);
- const donor=s.owned.find(x=>x.uid===donorUid);donor.learnedExtra={必殺:1};donor.skillBook=["必殺"];const z=act(s,"trainSkill",{uid,donorUid,skill:"必殺",mode:"strengthen"});assert.match(z.event,/成功/);assert.equal(skillLevel(z.state.owned[0],"必殺"),2);assert.deepEqual(z.state.owned[0].skillBook,names);assert.deepEqual(z.state.owned[0].skills,names.slice(0,3));
+ const donor=s.owned.find(x=>x.uid===donorUid);donor.cardId="3002";donor.learnedExtra={必殺:1};donor.skillBook=["必殺"];const z=act(s,"trainSkill",{uid,donorUid,skill:"必殺",mode:"strengthen"});assert.match(z.event,/成功/);assert.equal(skillLevel(z.state.owned[0],"必殺"),2);assert.deepEqual(z.state.owned[0].skillBook,names);assert.deepEqual(z.state.owned[0].skills,names.slice(0,3));
 });
 test("ten permanent skills cannot be displaced by later native unlock, training still raises level",()=>{
  const names=["活法","守護","早合","必殺","熟練","連擊","貓足","反擊","底力","德之心"];

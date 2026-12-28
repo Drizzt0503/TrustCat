@@ -1,3 +1,6 @@
+import {FC2_PROFILE} from "../data/fc2-profile-v1.mjs";
+import {FC2_MOVE_COST,FC2_FORMATION_CHANCE} from "../data/fc2-battle-v1.mjs";
+import {SKILL_CLASS} from "../data/historical-progression-v2.mjs";
 import {skillAtLevel,SKILL_GROWTH_PROFILE,LEGACY_SKILL_GROWTH_PROFILE} from "./skill-growth-v1.mjs";
 import {PLAYER_PROFILE} from "../data/player-balance-v1.mjs";
 import {playerInitiative} from "./numeric-model-v3.mjs";
@@ -15,13 +18,13 @@ const factorOf=m=>(m.factor??1)**(m.layers??1);
 const addOf=m=>(m.add??0)*(m.layers??1);
 export const beneficial=m=>lowGood.has(m.stat)?(m.factor!==undefined?m.factor<1:m.add<0):(m.factor!==undefined?m.factor>1:m.add>0);
 export function createCombatState(s,seed,trace){
- const r=s.rules,b=s.board,player=s.balanceProfile===PLAYER_PROFILE,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
+ const r=s.rules,b=s.board,player=s.balanceProfile===PLAYER_PROFILE,fc2=s.skillEffectProfile===FC2_PROFILE,random=seededRandom(seed),tiles=new Map(b.tiles.map(t=>[cellKey(t.x,t.y),t.kind]));
  const units=s.teams.flatMap((t,side)=>t.units.map(u=>({...u,side,hp:u.initialHp??u.maxHp,modifiers:[],statuses:{},damage:0,healing:0,actions:0,moves:0,intercepts:0,misses:0,skillActivations:0,skillCounts:{},statusApplied:0,cleanses:0})));
  const events=trace?[]:undefined;
- const state={s,r,b,player,units,events,random,round:0,turns:0};
+ const state={s,r,b,player,fc2,units,events,random,round:0,turns:0};
  const snap=()=>units.map(({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,modifiers,statuses})=>({id,cardId,side,name,type,element,captain,x,y,hp,maxHp,buffs:clone(modifiers),statuses:clone(statuses)}));
  const emit=(kind,a,extra={})=>{if(trace)events.push({index:events.length,round:state.round,kind,actor:a?.id??null,...clone(extra),state:snap()});};
- const tile=p=>tiles.get(cellKey(p.x,p.y))??"plain";
+ const tile=p=>tiles.get(cellKey(p.x,p.y))??(fc2&&b.terrain==="mountain"?"mountainGround":"plain");
  const captain=side=>units.find(u=>u.side===side&&u.captain);
  const ended=()=>!living(captain(0))||!living(captain(1));
  const byId=id=>units.find(u=>u.id===id);
@@ -44,7 +47,7 @@ export function createCombatState(s,seed,trace){
   if(c.mode&&context.mode!==c.mode)return false;
   return true;
  }
- const skills=(u,trigger)=>u.skills.map(name=>skillAtLevel(name,{name,...s.skillDefinitions[name]},u.skillLevels?.[name],{modern:[SKILL_GROWTH_PROFILE,LEGACY_SKILL_GROWTH_PROFILE].includes(s.skillGrowthProfile),audited:s.skillGrowthProfile===SKILL_GROWTH_PROFILE})).filter(k=>!trigger||k.trigger===trigger);
+ const skills=(u,trigger)=>u.skills.map(name=>skillAtLevel(name,{name,...s.skillDefinitions[name]},u.skillLevels?.[name],{modern:[SKILL_GROWTH_PROFILE,LEGACY_SKILL_GROWTH_PROFILE].includes(s.skillGrowthProfile),audited:s.skillGrowthProfile===SKILL_GROWTH_PROFILE,fc2})).filter(k=>!trigger||k.trigger===trigger);
  function stat(u,name,context={}){
   let v=baseStats.has(name)?u[name]:["healing","receivedHealing","critDamage","statusTaken","damageTaken"].includes(name)?1:0;
   const pass=skills(u).filter(k=>k.modifiers&&condition(u,k.condition,context)).flatMap(k=>k.modifiers.filter(m=>m.stat===name&&condition(u,m.when,context)&&(!m.against||(context.opponent&&condition(context.opponent,m.against,context)))).map(m=>({...m,skill:k.name})));
@@ -61,6 +64,7 @@ export function createCombatState(s,seed,trace){
   v=(v*Math.max(.05,p.factor)*q.factor)+p.add+q.add;
   if(name==="attack")v*=s.teams[u.side].attackMultiplier??1;
   if(name==="defense")v*=s.teams[u.side].defenseMultiplier??1;
+  if(fc2&&["speed","virtue","strategy"].includes(name))v*=s.teams[u.side][name+"Multiplier"]??1;
   if(name==="accuracy"&&hasStatus(u,"confused"))v-=r.confusionAccuracyPenalty;
   if(name==="move"&&hasStatus(u,"confused"))v=0;
   return v;
@@ -69,7 +73,9 @@ export function createCombatState(s,seed,trace){
   if(k.chance===0||k.chance===1)return k.chance;
   const base=player&&reaction?k.reaction?.chanceByHp?.find(([threshold])=>u.hp/u.maxHp<threshold)?.[1]??k.chance:k.chance;
   const suppression=Math.min(0,...units.filter(t=>living(t)&&t.side!==effectiveSide(u)).map(t=>stat(t,"enemySkillChance")));
-  return cap(base+(stat(u,"strategy")-65)*r.strategyChanceFactor+stat(u,"skillChance")+(u.element==="空"?r.voidSkillChanceBonus:0)+(reaction?stat(u,"reactionChance")+(["beforeHit","afterHit"].includes(k.trigger)?stat(u,"guardReactionChance"):0):0)+(k.effects?.some(x=>x.type==="heal")&&u.element==="水"&&u.cost>=2?r.waterHealChanceBonus:0)+suppression,0,1);
+  let p=base+(stat(u,"strategy")-65)*r.strategyChanceFactor+stat(u,"skillChance")+(u.element==="空"?r.voidSkillChanceBonus:0)+(reaction?stat(u,"reactionChance")+(["beforeHit","afterHit"].includes(k.trigger)?stat(u,"guardReactionChance"):0):0)+(k.effects?.some(x=>x.type==="heal")&&u.element==="水"&&u.cost>=2?r.waterHealChanceBonus:0)+suppression;
+  if(fc2){const d=SKILL_CLASS[k.name];if(d&&u.role)p*=d.role===u.role?FC2_FORMATION_CHANCE.primary:d.role===u.secondaryRole?FC2_FORMATION_CHANCE.secondary:FC2_FORMATION_CHANCE.mismatch;if(d?.element===u.element)p*=1.05;}
+  return cap(p,0,1);
  }
  function use(u,k,targets=[]){u.skillActivations++;u.skillCounts[k.name]=(u.skillCounts[k.name]??0)+1;emit("skill",u,{skill:k.name,targets:targets.map(t=>t.id)});}
  function modifierUseful(u,m,k,a){if(!condition(u,m.when))return false;const own=u.modifiers.find(x=>x.skill===k.name&&x.source===a.id&&x.stat===m.stat&&beneficial(x)===beneficial(m));if(m.stack&&(!own||own.layers<m.stack))return true;
@@ -105,8 +111,17 @@ export function createCombatState(s,seed,trace){
  }
  function reveal(u,reason){if(hasStatus(u,"hidden")){delete u.statuses.hidden;emit("dispel",u,{target:u.id,removed:["hidden"],reason});}}
  function expire(){for(const u of units){for(const n of Object.keys(u.statuses))if(u.statuses[n].expires<=state.round){delete u.statuses[n];emit("expire",u,{status:n});}const old=u.modifiers;u.modifiers=old.filter(m=>m.expires>state.round);if(old.length!==u.modifiers.length)emit("expire",u,{fields:[...new Set(old.filter(m=>m.expires<=state.round).map(m=>m.stat))]});if(u.statuses.taunted&&!living(byId(u.statuses.taunted.source)??{hp:0}))delete u.statuses.taunted;}}
- function moveBudget(u){const base=stat(u,"move");return base<=0?0:cap(Math.floor(base-(u.type==="cavalry"&&b.terrain==="mountain"?r.mountainCavalryMovePenalty:0)+(u.element==="風"?r.windMoveBonus:0)),1,10);}
+ function moveBudget(u){const base=stat(u,"move");if(fc2)return base<=0?0:cap(Math.floor(base+(u.element==="風"?r.windMoveBonus:0)+(u.type==="cavalry"?Math.floor(Math.max(0,stat(u,"speed")-1)/100):0)),1,10);return base<=0?0:cap(Math.floor(base-(u.type==="cavalry"&&b.terrain==="mountain"?r.mountainCavalryMovePenalty:0)+(u.element==="風"?r.windMoveBonus:0)),1,10);}
+ function moveCost(u,p){const k=tile(p);if(k==="blocked")return Infinity;if(["water","pond","shallow"].includes(k)&&stat(u,"waterWalk")>0)return 1;return (u.type==="cavalry"?FC2_MOVE_COST.cavalry:FC2_MOVE_COST.other)[k]??1;}
+ function trimPath(u,path,budget){if(!fc2)return path.slice(0,budget);let used=0;return path.filter(p=>{used+=moveCost(u,p);return used<=budget;});}
+ function directCaptain(u){return u.role==="attack"&&["raid","wings"].includes(s.teams[u.side].formation);}
+
  function reachable(u,limit=moveBudget(u)){
+  if(fc2){
+   const occupied=new Set(units.filter(x=>living(x)&&x.id!==u.id).map(x=>cellKey(x.x,x.y))),queue=[{x:u.x,y:u.y,path:[],cost:0}],best=new Map([[cellKey(u.x,u.y),0]]),out=[];
+   while(queue.length){queue.sort((a,b)=>a.cost-b.cost);const p=queue.shift();if(p.cost!==best.get(cellKey(p.x,p.y)))continue;out.push(p);for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){const x=p.x+dx,y=p.y+dy,key=cellKey(x,y);if(x<0||y<0||x>=b.width||y>=b.height||occupied.has(key))continue;const cost=p.cost+moveCost(u,{x,y});if(cost>limit||cost>=(best.get(key)??Infinity))continue;best.set(key,cost);queue.push({x,y,cost,path:[...p.path,{x,y}]});}}
+   return out;
+  }
   const occupied=new Set(units.filter(x=>living(x)&&x.id!==u.id).map(x=>cellKey(x.x,x.y))),queue=[{x:u.x,y:u.y,path:[]}],seen=new Set([cellKey(u.x,u.y)]),water=stat(u,"waterWalk")>0;
   for(let i=0;i<queue.length;i++){const p=queue[i];if(p.path.length>=limit)continue;for(const [dx,dy] of [[0,-1],[1,0],[0,1],[-1,0]]){
    const x=p.x+dx,y=p.y+dy,key=cellKey(x,y),kind=tiles.get(key);if(x<0||y<0||x>=b.width||y>=b.height||seen.has(key)||occupied.has(key)||kind==="blocked"||(kind==="water"&&!water))continue;
@@ -116,5 +131,5 @@ export function createCombatState(s,seed,trace){
  function move(u,p){if(!p.path.length)return;const from={x:u.x,y:u.y};u.x=p.x;u.y=p.y;u.moves+=p.path.length;emit("move",u,{from,path:p.path});}
  function terrain(u){if(u.type==="cavalry"&&b.terrain==="plain")return r.plainCavalry;if(u.type==="infantry"&&b.terrain==="mountain")return r.mountainInfantry;if(u.type==="ranged"){const safe=stat(u,"rainSafe");if(s.weather==="clear")return r.clearRanged;if(s.skillGrowthProfile===SKILL_GROWTH_PROFILE)return r.rainRanged+Math.min(1,Math.max(0,safe))*((player?r.rainSafeFactor:1)-r.rainRanged);return safe>0?(player?r.rainSafeFactor:1):r.rainRanged;}return 1;}
  function initiative(u){if(player)return playerInitiative(stat(u,"speed"),u.type,u.element,skills(u).reduce((sum,k)=>sum+(k.weight??r.defaultSkillWeight),0),u.side,r);return TYPES[u.type].initiative+stat(u,"speed")+({"風":25,"空":15,"水":0,"火":-10,"地":-20}[u.element]);}
- Object.assign(state,{snap,emit,tile,captain,ended,byId,hasStatus,effectiveSide,pools,condition,skills,stat,chance,use,modifierUseful,addModifier,applyStatus,dispelUseful,dispel,reveal,expire,moveBudget,reachable,move,terrain,initiative});return state;
+ Object.assign(state,{snap,emit,tile,captain,ended,byId,hasStatus,effectiveSide,pools,condition,skills,stat,chance,use,modifierUseful,addModifier,applyStatus,dispelUseful,dispel,reveal,expire,moveBudget,moveCost,trimPath,directCaptain,reachable,move,terrain,initiative});return state;
 }

@@ -43,3 +43,5 @@
 @media(prefers-reduced-motion:reduce){.battle-unit-card{transition:none}}
 
 .experimentPanel{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.experimentPanel h3{color:var(--gold)}.experimentPanel details{margin:10px 0}.experimentPanel #experimentDetails{overflow-wrap:anywhere}
+
+.cell.pond{background:#7bb0cc}.cell.shallow{background:#aed5d7}.cell.wasteland{background:#c9b18a}.cell.horseFence{background:repeating-linear-gradient(45deg,#9f8a64,#9f8a64 4px,#c8bd94 4px,#c8bd94 10px)}.cell.mountainGround{background:#a8a18b}

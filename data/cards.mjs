@@ -1,3 +1,4 @@
+import {FC2_FORMATIONS} from "./fc2-battle-v1.mjs";
 import {EARLY_ROSTER} from "./roster-2012.mjs";
 // Factual early browser-version card values, from the 2012 player compilation.
 // Stats stored unchanged in attack, defense, speed, virtue, strategy order.
@@ -147,6 +148,7 @@ export const FORMATIONS={
  defense:{name:"守備陣",attack:1,defense:1.1,positions:[[0,3],[1,3],[1,2],[1,4],[2,3]]},
  raid:{name:"奇襲陣",attack:1,defense:1,positions:[[1,3],[2,1],[2,5],[0,2],[0,4]]},
 };
+for(const [id,f] of Object.entries(FC2_FORMATIONS))if(!FORMATIONS[id])FORMATIONS[id]={name:f.name,attack:f.attack,defense:f.defense,positions:f.slots.map(p=>[p.x,p.y])};
 export const ENEMIES=[
  {name:"入門・山道賊兵",ids:["3002","3015","3034","3046","3014"],formation:"offense",map:"plain",weather:"clear"},
  {name:"中級・足輕守備",ids:["1011","3015","3034","3046"],formation:"defense",map:"mountain",weather:"rain"},

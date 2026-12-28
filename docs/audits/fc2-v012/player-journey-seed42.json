@@ -1,0 +1,548 @@
+{
+  "seed": 42,
+  "target": "愛姬",
+  "days": 45,
+  "draws": 139,
+  "acquired": true,
+  "trained": {
+    "火": 0,
+    "地": 0,
+    "風": 0,
+    "水": 8,
+    "空": 0
+  },
+  "skills": [
+    "陣中見舞"
+  ],
+  "before": {
+    "attack": 40,
+    "defense": 47,
+    "speed": 58,
+    "virtue": 84,
+    "strategy": 41
+  },
+  "after": {
+    "attack": 40,
+    "defense": 47,
+    "speed": 58,
+    "virtue": 118,
+    "strategy": 41
+  },
+  "team": [
+    "北條綱成",
+    "梅姬",
+    "細川忠興",
+    "島津家久",
+    "愛姬"
+  ],
+  "nextBattle": {
+    "attempts": 1,
+    "winner": 1,
+    "rounds": 9,
+    "reason": "captain_ko",
+    "targetParticipated": true,
+    "targetHealing": 349
+  },
+  "stats": {
+    "wins": 51,
+    "losses": 39,
+    "draws": 4
+  },
+  "trace": [
+    {
+      "day": 1,
+      "stats": {
+        "wins": 2,
+        "losses": 0,
+        "draws": 1
+      },
+      "np": 770,
+      "gems": 260,
+      "owned": 17
+    },
+    {
+      "day": 2,
+      "stats": {
+        "wins": 3,
+        "losses": 1,
+        "draws": 1
+      },
+      "np": 985,
+      "gems": 200,
+      "owned": 20
+    },
+    {
+      "day": 3,
+      "stats": {
+        "wins": 3,
+        "losses": 2,
+        "draws": 1
+      },
+      "np": 1116,
+      "gems": 40,
+      "owned": 23
+    },
+    {
+      "day": 4,
+      "stats": {
+        "wins": 6,
+        "losses": 3,
+        "draws": 1
+      },
+      "np": 1752,
+      "gems": 380,
+      "owned": 27
+    },
+    {
+      "day": 5,
+      "stats": {
+        "wins": 6,
+        "losses": 3,
+        "draws": 2
+      },
+      "np": 1897,
+      "gems": 140,
+      "owned": 31
+    },
+    {
+      "day": 6,
+      "stats": {
+        "wins": 6,
+        "losses": 4,
+        "draws": 2
+      },
+      "np": 2027,
+      "gems": 80,
+      "owned": 33
+    },
+    {
+      "day": 7,
+      "stats": {
+        "wins": 9,
+        "losses": 5,
+        "draws": 2
+      },
+      "np": 2512,
+      "gems": 420,
+      "owned": 34
+    },
+    {
+      "day": 8,
+      "stats": {
+        "wins": 9,
+        "losses": 5,
+        "draws": 3
+      },
+      "np": 2657,
+      "gems": 80,
+      "owned": 39
+    },
+    {
+      "day": 9,
+      "stats": {
+        "wins": 9,
+        "losses": 6,
+        "draws": 3
+      },
+      "np": 2787,
+      "gems": 120,
+      "owned": 40
+    },
+    {
+      "day": 10,
+      "stats": {
+        "wins": 10,
+        "losses": 7,
+        "draws": 3
+      },
+      "np": 3002,
+      "gems": 160,
+      "owned": 42
+    },
+    {
+      "day": 11,
+      "stats": {
+        "wins": 10,
+        "losses": 8,
+        "draws": 3
+      },
+      "np": 3132,
+      "gems": 100,
+      "owned": 44
+    },
+    {
+      "day": 12,
+      "stats": {
+        "wins": 13,
+        "losses": 9,
+        "draws": 3
+      },
+      "np": 3617,
+      "gems": 340,
+      "owned": 46
+    },
+    {
+      "day": 13,
+      "stats": {
+        "wins": 16,
+        "losses": 10,
+        "draws": 3
+      },
+      "np": 4002,
+      "gems": 380,
+      "owned": 50
+    },
+    {
+      "day": 14,
+      "stats": {
+        "wins": 16,
+        "losses": 11,
+        "draws": 3
+      },
+      "np": 4132,
+      "gems": 120,
+      "owned": 54
+    },
+    {
+      "day": 15,
+      "stats": {
+        "wins": 18,
+        "losses": 12,
+        "draws": 3
+      },
+      "np": 4682,
+      "gems": 260,
+      "owned": 59
+    },
+    {
+      "day": 16,
+      "stats": {
+        "wins": 21,
+        "losses": 13,
+        "draws": 3
+      },
+      "np": 5067,
+      "gems": 400,
+      "owned": 62
+    },
+    {
+      "day": 17,
+      "stats": {
+        "wins": 22,
+        "losses": 14,
+        "draws": 3
+      },
+      "np": 5282,
+      "gems": 140,
+      "owned": 67
+    },
+    {
+      "day": 18,
+      "stats": {
+        "wins": 22,
+        "losses": 15,
+        "draws": 3
+      },
+      "np": 5412,
+      "gems": 80,
+      "owned": 69
+    },
+    {
+      "day": 19,
+      "stats": {
+        "wins": 22,
+        "losses": 16,
+        "draws": 3
+      },
+      "np": 5542,
+      "gems": 120,
+      "owned": 70
+    },
+    {
+      "day": 20,
+      "stats": {
+        "wins": 23,
+        "losses": 17,
+        "draws": 3
+      },
+      "np": 5857,
+      "gems": 160,
+      "owned": 72
+    },
+    {
+      "day": 21,
+      "stats": {
+        "wins": 26,
+        "losses": 18,
+        "draws": 3
+      },
+      "np": 6242,
+      "gems": 400,
+      "owned": 74
+    },
+    {
+      "day": 22,
+      "stats": {
+        "wins": 26,
+        "losses": 19,
+        "draws": 3
+      },
+      "np": 6372,
+      "gems": 40,
+      "owned": 79
+    },
+    {
+      "day": 23,
+      "stats": {
+        "wins": 27,
+        "losses": 20,
+        "draws": 3
+      },
+      "np": 6837,
+      "gems": 180,
+      "owned": 83
+    },
+    {
+      "day": 24,
+      "stats": {
+        "wins": 29,
+        "losses": 21,
+        "draws": 3
+      },
+      "np": 7137,
+      "gems": 320,
+      "owned": 85
+    },
+    {
+      "day": 25,
+      "stats": {
+        "wins": 29,
+        "losses": 22,
+        "draws": 3
+      },
+      "np": 7267,
+      "gems": 60,
+      "owned": 89
+    },
+    {
+      "day": 26,
+      "stats": {
+        "wins": 31,
+        "losses": 23,
+        "draws": 3
+      },
+      "np": 7817,
+      "gems": 300,
+      "owned": 93
+    },
+    {
+      "day": 27,
+      "stats": {
+        "wins": 33,
+        "losses": 24,
+        "draws": 3
+      },
+      "np": 8117,
+      "gems": 240,
+      "owned": 97
+    },
+    {
+      "day": 28,
+      "stats": {
+        "wins": 34,
+        "losses": 25,
+        "draws": 3
+      },
+      "np": 8332,
+      "gems": 180,
+      "owned": 100
+    },
+    {
+      "day": 29,
+      "stats": {
+        "wins": 34,
+        "losses": 26,
+        "draws": 3
+      },
+      "np": 8462,
+      "gems": 120,
+      "owned": 102
+    },
+    {
+      "day": 30,
+      "stats": {
+        "wins": 34,
+        "losses": 27,
+        "draws": 3
+      },
+      "np": 8592,
+      "gems": 60,
+      "owned": 104
+    },
+    {
+      "day": 31,
+      "stats": {
+        "wins": 37,
+        "losses": 28,
+        "draws": 3
+      },
+      "np": 9117,
+      "gems": 400,
+      "owned": 105
+    },
+    {
+      "day": 32,
+      "stats": {
+        "wins": 39,
+        "losses": 29,
+        "draws": 3
+      },
+      "np": 9417,
+      "gems": 240,
+      "owned": 110
+    },
+    {
+      "day": 33,
+      "stats": {
+        "wins": 40,
+        "losses": 30,
+        "draws": 3
+      },
+      "np": 9632,
+      "gems": 180,
+      "owned": 113
+    },
+    {
+      "day": 34,
+      "stats": {
+        "wins": 42,
+        "losses": 30,
+        "draws": 3
+      },
+      "np": 10157,
+      "gems": 280,
+      "owned": 118
+    },
+    {
+      "day": 35,
+      "stats": {
+        "wins": 43,
+        "losses": 31,
+        "draws": 3
+      },
+      "np": 10372,
+      "gems": 220,
+      "owned": 121
+    },
+    {
+      "day": 36,
+      "stats": {
+        "wins": 43,
+        "losses": 32,
+        "draws": 3
+      },
+      "np": 10502,
+      "gems": 60,
+      "owned": 124
+    },
+    {
+      "day": 37,
+      "stats": {
+        "wins": 44,
+        "losses": 33,
+        "draws": 3
+      },
+      "np": 10717,
+      "gems": 200,
+      "owned": 125
+    },
+    {
+      "day": 38,
+      "stats": {
+        "wins": 44,
+        "losses": 34,
+        "draws": 3
+      },
+      "np": 10847,
+      "gems": 40,
+      "owned": 128
+    },
+    {
+      "day": 39,
+      "stats": {
+        "wins": 46,
+        "losses": 34,
+        "draws": 3
+      },
+      "np": 11372,
+      "gems": 240,
+      "owned": 132
+    },
+    {
+      "day": 40,
+      "stats": {
+        "wins": 48,
+        "losses": 34,
+        "draws": 3
+      },
+      "np": 11647,
+      "gems": 240,
+      "owned": 135
+    },
+    {
+      "day": 41,
+      "stats": {
+        "wins": 48,
+        "losses": 35,
+        "draws": 3
+      },
+      "np": 11777,
+      "gems": 80,
+      "owned": 138
+    },
+    {
+      "day": 42,
+      "stats": {
+        "wins": 48,
+        "losses": 36,
+        "draws": 3
+      },
+      "np": 11907,
+      "gems": 120,
+      "owned": 139
+    },
+    {
+      "day": 43,
+      "stats": {
+        "wins": 48,
+        "losses": 37,
+        "draws": 3
+      },
+      "np": 12037,
+      "gems": 60,
+      "owned": 141
+    },
+    {
+      "day": 44,
+      "stats": {
+        "wins": 49,
+        "losses": 38,
+        "draws": 3
+      },
+      "np": 12352,
+      "gems": 200,
+      "owned": 142
+    },
+    {
+      "day": 45,
+      "stats": {
+        "wins": 51,
+        "losses": 38,
+        "draws": 4
+      },
+      "np": 12667,
+      "gems": 260,
+      "owned": 145
+    }
+  ]
+}

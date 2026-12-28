@@ -1,3 +1,5 @@
+import {FC2_TILES} from "../data/fc2-battle-v1.mjs";
+import {FC2_SKILLS,FC2_PROFILE} from "../data/fc2-profile-v1.mjs";
 import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE} from "../data/skill-audit-v1.mjs";
 import {ULTIMATES,ULTIMATE_RULES} from "../data/ultimates-v1.mjs";
 import {validate as validateV2} from "./v2.mjs";
@@ -21,7 +23,7 @@ function cond(c){
  if(c.status!==undefined)inList(c.status,STATUS_NAMES,"status");
  if(c.anyStatus!==undefined)strings(c.anyStatus,STATUS_NAMES,"anyStatus");
  if(c.terrain!==undefined)inList(c.terrain,["plain","mountain"],"terrain");
- if(c.tile!==undefined)strings(c.tile,["forest","grass","rock","water","plain"],"tile");
+ if(c.tile!==undefined)strings(c.tile,[...FC2_TILES,"plain"],"tile");
  if(c.jobs!==undefined)strings(c.jobs,null,"jobs");
  if(c.anyPositive!==undefined)strings(c.anyPositive,STATS,"anyPositive");
  if(c.element!==undefined)inList(c.element,["火","地","風","水","空"],"element");
@@ -79,28 +81,29 @@ export function validateSkillV3(name,s){
 }
 export function validateV3(raw){
  ensure(raw&&raw.version===3,"需要 scenario version:3");const s=clone(raw);ensure(s.balanceProfile===undefined||s.balanceProfile===PLAYER_PROFILE,"未知 balanceProfile");const player=s.balanceProfile===PLAYER_PROFILE;
- ensure(s.skillEffectProfile===undefined||s.skillEffectProfile===SKILL_EFFECT_PROFILE,"技能效果方案無效");
+ ensure(s.skillEffectProfile===undefined||[SKILL_EFFECT_PROFILE,FC2_PROFILE].includes(s.skillEffectProfile),"技能效果方案無效");
  ensure(s.skillGrowthProfile===undefined||["growth-v1","growth-v2"].includes(s.skillGrowthProfile),"技能成長方案無效");
  ensure(s.roundLimitResolution===undefined||["draw","survivorCount"].includes(s.roundLimitResolution),"勝負判定無效");
  ensure(s.board&&Array.isArray(s.board.tiles),"地圖無效");
- const extra=s.board.tiles.filter(t=>["water","grass","rock"].includes(t.kind));
- const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>!["water","grass","rock"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
+ const extra=s.board.tiles.filter(t=>!["blocked","forest"].includes(t.kind));
+ const baseline=clone(s);baseline.version=2;baseline.board.tiles=baseline.board.tiles.filter(t=>["blocked","forest"].includes(t.kind));baseline.skillDefinitions={};for(const t of baseline.teams??[])for(const u of t.units??[])u.skills=[];
  const checked=validateV2(baseline);
  if(s.ultimateRules!==undefined){obj(s.ultimateRules,"ultimateRules");for(const [k,v] of Object.entries(s.ultimateRules)){ensure(Object.hasOwn(ULTIMATE_RULES,k),"未知奧義規則");numeric(v,k==="threshold"?1:0,k==="activationChance"?1:k==="linkRange"?20:1000,k);}}
+ for(const t of s.teams){for(const k of ["speedMultiplier","virtueMultiplier","strategyMultiplier"])if(t[k]!==undefined)numeric(t[k],0,10,k);}
  for(const t of s.teams)if(t.ultimates!==undefined){ensure(Array.isArray(t.ultimates)&&t.ultimates.length<=3,"最多三種奧義");const used=new Set(),ids=t.units.map(u=>u.id);for(const a of t.ultimates){keys(a,["name","casterId","linkerId","linkBonus"],"ultimates");ensure(Object.hasOwn(ULTIMATES,a.name)&&!used.has(a.name)&&ids.includes(a.casterId)&&ids.includes(a.linkerId)&&a.casterId!==a.linkerId,"奧義配置無效");if(a.linkBonus!==undefined)numeric(a.linkBonus,0,100,"連攜加成");used.add(a.name);}}s.rules={...checked.rules,...RULES_V3,...(player?PLAYER_RULES:{}),...s.rules};
  if(player){for(const k of ["attackKnee","attackIntercept","healStrategyCap"])numeric(s.rules[k],0,1000,k);for(const k of ["attackLowSlope","attackHighSlope","defenseRatio","normalDamageMultiplier","attackTrainingFactor","defenseTrainingFactor","physicalSkillMin","physicalSkillFireMin","physicalSkillMax","rainSafeFactor"])numeric(s.rules[k],k==="defenseRatio"?.001:0,10,k);for(const k of ["initiativeCavalry","initiativeInfantry","initiativeRanged","initiativeWind","initiativeWater","initiativeVoid","initiativeFire","initiativeEarth"])numeric(s.rules[k],-1000,1000,k);numeric(s.rules.initiativeDivisor,1,100,"initiativeDivisor");numeric(s.rules.attackerTiePenalty,0,.99,"attackerTiePenalty");numeric(s.rules.defaultSkillWeight,-100,100,"defaultSkillWeight",true);numeric(s.rules.healTargetVirtueFactor,0,1,"healTargetVirtueFactor");numeric(s.rules.physicalSkillSlope,0,1,"physicalSkillSlope");ensure(s.rules.physicalSkillMin<=s.rules.physicalSkillMax&&s.rules.physicalSkillFireMin<=s.rules.physicalSkillMax,"skill multiplier bounds");}
  for(const k of ["strategyChanceFactor","windHitBonus","windCritBonus","voidSkillChanceBonus","waterHealChanceBonus","confusionAccuracyPenalty","actionMovePenalty","maxCritChance","coverHpThreshold"])numeric(s.rules[k],0,1,k);
  for(const k of ["skillStrategyDamageFactor","guardVulnerableMultiplier"])numeric(s.rules[k],0,10,k);
  for(const k of ["mountainCavalryMovePenalty","windMoveBonus"])numeric(s.rules[k],0,10,k,true);
- const locations=new Set();for(const t of s.board.tiles){numeric(t.x,0,s.board.width-1,"tile x",true);numeric(t.y,0,s.board.height-1,"tile y",true);inList(t.kind,["blocked","forest","water","grass","rock"],"tile.kind");const k=t.x+","+t.y;ensure(!locations.has(k),"地圖格重複");locations.add(k);}
+ const locations=new Set();for(const t of s.board.tiles){numeric(t.x,0,s.board.width-1,"tile x",true);numeric(t.y,0,s.board.height-1,"tile y",true);inList(t.kind,s.skillEffectProfile===FC2_PROFILE?FC2_TILES:["blocked","forest","water","grass","rock"],"tile.kind");const k=t.x+","+t.y;ensure(!locations.has(k),"地圖格重複");locations.add(k);}
  if(s.skillDefinitions!==undefined)obj(s.skillDefinitions,"skillDefinitions");
- s.skillDefinitions={...clone(s.skillEffectProfile===SKILL_EFFECT_PROFILE?REVIEWED_SKILLS:player?SKILLS_PLAYER:SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
+ s.skillDefinitions={...clone(s.skillEffectProfile===FC2_PROFILE?FC2_SKILLS:s.skillEffectProfile===SKILL_EFFECT_PROFILE?REVIEWED_SKILLS:player?SKILLS_PLAYER:SKILLS_V3),...s.skillDefinitions};ensure(Object.keys(s.skillDefinitions).length<=512,"技能定義過多");
  for(const [name,k] of Object.entries(s.skillDefinitions))validateSkillV3(name,k);
  for(let i=0;i<s.teams.length;i++)for(let j=0;j<s.teams[i].units.length;j++){
   const u=s.teams[i].units[j];u.maxHp=checked.teams[i].units[j].maxHp;if(u.initialHp!==undefined)numeric(u.initialHp,1,u.maxHp,"initialHp",true);
   ensure(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(s.skillDefinitions,n)&&s.skillDefinitions[n].trigger!=="pending"),"只能配置 0–3 個不同可執行技能");
   if(u.skillLevels!==undefined){obj(u.skillLevels,"skillLevels");for(const [n,l] of Object.entries(u.skillLevels)){ensure(u.skills.includes(n),"技能等級需對應配置");numeric(l,1,5,"skillLevel",true);}}
-  if(u.job!==undefined)ensure(typeof u.job==="string","job 無效");
+  if(u.job!==undefined)ensure(typeof u.job==="string","job 無效");for(const k of ["role","secondaryRole"])if(u[k]!==undefined)inList(u[k],["attack","defense","heal","support"],k);
   if(extra.some(t=>t.kind==="water"&&t.x===u.x&&t.y===u.y))ensure(u.skills.some(n=>s.skillDefinitions[n].modifiers?.some(m=>m.stat==="waterWalk"&&m.add>0&&!m.when)),"起點在水域但沒有水上移動能力");
  }
  return s;

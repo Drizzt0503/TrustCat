@@ -1,0 +1,567 @@
+{
+  "sources": {
+    "formationOfficial2013": "https://xm-game.yeyou.com/news/07052013/151250602_all.shtml",
+    "formationUnlock2013": "https://news.yeyou.com/content/02012013/103418111.shtml",
+    "terrainOfficial2013": "https://xm-game.yeyou.com/news/07052013/154456844.shtml",
+    "movementPlayer2015": "https://xm-game.yeyou.com/news/02252015/172452728.shtml",
+    "twWiki2013SkillBonuses": "https://web.archive.org/web/20170409131949id_/http://nobunyagafb.wiki.fc2.com/wiki/%E7%89%B9%E6%8A%80%E5%8A%A0%E6%88%90",
+    "jpWikiCombatSummary2017": "http://nobunyaganoyabo.wiki.fc2.com/wiki/%E6%94%BB%E7%95%A5%E3%83%A1%E3%83%A2 (recovered HTML, last updated 2017-03-30; snapshot time not in manifest)",
+    "player2013Normal": "https://xm-game.yeyou.com/news/11192013/103411283.shtml",
+    "player2012Skills": "https://papipo.pixnet.net/blog/posts/8024582207"
+  },
+  "formationBonuses": {
+    "offense": {
+      "name": "合力攻擊",
+      "attack": 1.1,
+      "unlock": 0,
+      "behavior": "nearest"
+    },
+    "defense": {
+      "name": "重視防守",
+      "defense": 1.1,
+      "unlock": 0,
+      "behavior": "encircle"
+    },
+    "charge": {
+      "name": "突擊！突擊！",
+      "speed": 1.2,
+      "defense": 0.9,
+      "unlock": 0,
+      "behavior": "groupAdvance"
+    },
+    "protect": {
+      "name": "保護總大將",
+      "defense": 1.3,
+      "attack": 0.8,
+      "unlock": 0,
+      "behavior": "rearGuard"
+    },
+    "duel": {
+      "name": "正面攻擊",
+      "attack": 1.2,
+      "strategy": 0.9,
+      "unlock": 0,
+      "behavior": "matchedLane"
+    },
+    "raid": {
+      "name": "發動奇襲",
+      "strategy": 1.1,
+      "unlock": 0,
+      "behavior": "oneSlotDirectCaptain"
+    },
+    "flank": {
+      "name": "從旁干涉／橫槍挺入",
+      "virtue": 1.1,
+      "unlock": 8,
+      "behavior": "flankAdvance"
+    },
+    "adaptive": {
+      "name": "隨機應變",
+      "speed": 1.1,
+      "unlock": 8,
+      "behavior": "nearestDistributed"
+    },
+    "wings": {
+      "name": "兩翼進攻",
+      "attack": 1.2,
+      "defense": 0.9,
+      "unlock": 16,
+      "behavior": "wingsDirectCaptain"
+    },
+    "lure": {
+      "name": "誘敵深入",
+      "defense": 1.4,
+      "virtue": 0.7,
+      "unlock": 16,
+      "behavior": "baitThenAdvance"
+    }
+  },
+  "formationRoles": {
+    "known": "Matching primary role boosts active ability occurrence, matching secondary boosts less, mismatched role reduces occurrence; exact multipliers unknown. A simulation prior only: primary×1.20, secondary×1.10, mismatch×0.85. Guard skills belong defense, healing belongs heal, physical and magic attacks attack, other temporary debuffs/buffs support per skill-categories.json's FC2 role.",
+    "sourceCoordinates": "2013 role-grid screenshots use x=0..4 sideways, y=0..2 depth from FRONT at y0. To use 9x7 board's left-attacking coordinates: x = 2-depth, y = 1+sideways; right side mirrors x. Default captain should be selected explicitly, not determined by slot. Positions require player reordering so every role accessible with less than 5 units.",
+    "verifiedGrids": {
+      "duel": [
+        [
+          0,
+          1,
+          "attack"
+        ],
+        [
+          1,
+          1,
+          "attack"
+        ],
+        [
+          2,
+          1,
+          "attack"
+        ],
+        [
+          3,
+          1,
+          "attack"
+        ],
+        [
+          4,
+          1,
+          "attack"
+        ]
+      ],
+      "raid": [
+        [
+          4,
+          0,
+          "attack"
+        ],
+        [
+          2,
+          1,
+          "defense",
+          "attack"
+        ],
+        [
+          1,
+          2,
+          "defense",
+          "heal"
+        ],
+        [
+          2,
+          2,
+          "support",
+          "heal"
+        ],
+        [
+          3,
+          2,
+          "defense",
+          "heal"
+        ]
+      ],
+      "flank": [
+        [
+          3,
+          0,
+          "attack"
+        ],
+        [
+          4,
+          0,
+          "attack",
+          "heal"
+        ],
+        [
+          2,
+          1,
+          "attack"
+        ],
+        [
+          3,
+          2,
+          "attack"
+        ],
+        [
+          4,
+          2,
+          "attack",
+          "heal"
+        ]
+      ],
+      "adaptive": [
+        [
+          4,
+          0,
+          "attack"
+        ],
+        [
+          1,
+          1,
+          "defense",
+          "heal"
+        ],
+        [
+          2,
+          1,
+          "attack",
+          "support"
+        ],
+        [
+          3,
+          1,
+          "defense",
+          "heal"
+        ],
+        [
+          0,
+          2,
+          "attack"
+        ]
+      ],
+      "offense": [
+        [
+          2,
+          0,
+          "attack"
+        ],
+        [
+          1,
+          1,
+          "attack"
+        ],
+        [
+          3,
+          1,
+          "attack"
+        ],
+        [
+          0,
+          2,
+          "attack"
+        ],
+        [
+          4,
+          2,
+          "attack"
+        ]
+      ],
+      "defense": [
+        [
+          0,
+          0,
+          "attack",
+          "defense"
+        ],
+        [
+          4,
+          0,
+          "attack",
+          "defense"
+        ],
+        [
+          1,
+          1,
+          "defense",
+          "heal"
+        ],
+        [
+          3,
+          1,
+          "defense",
+          "heal"
+        ],
+        [
+          2,
+          2,
+          "heal",
+          "support"
+        ]
+      ],
+      "charge": [
+        [
+          2,
+          0,
+          "attack"
+        ],
+        [
+          1,
+          1,
+          "attack"
+        ],
+        [
+          2,
+          1,
+          "support",
+          "heal"
+        ],
+        [
+          3,
+          1,
+          "attack"
+        ],
+        [
+          2,
+          2,
+          "attack"
+        ]
+      ],
+      "protect": [
+        [
+          1,
+          0,
+          "defense",
+          "attack"
+        ],
+        [
+          3,
+          0,
+          "defense",
+          "attack"
+        ],
+        [
+          2,
+          1,
+          "attack",
+          "support"
+        ],
+        [
+          1,
+          2,
+          "defense",
+          "heal"
+        ],
+        [
+          3,
+          2,
+          "defense",
+          "heal"
+        ]
+      ]
+    },
+    "figureConflict": {
+      "image10": [
+        [
+          0,
+          0,
+          "attack"
+        ],
+        [
+          2,
+          0,
+          "defense",
+          "attack"
+        ],
+        [
+          4,
+          0,
+          "attack"
+        ],
+        [
+          2,
+          1,
+          "support",
+          "heal"
+        ],
+        [
+          2,
+          2,
+          "heal",
+          "support"
+        ]
+      ],
+      "warning": "Image 10 placed beneath lure title, but exact T-grid, two attack positions, one defense + two support roles contradict lure narrative and match wings narrative. Treat as probable swapped image, not verified lure or wings until corroborated by separate 2011-2012 source."
+    }
+  },
+  "movement": {
+    "confirmed2013": {
+      "tileNames": {
+        "plain": "平地",
+        "mountainGround": "山地",
+        "grass": "草叢",
+        "rock": "岩地",
+        "wasteland": "荒地",
+        "horseFence": "拒馬",
+        "shallow": "淺灘",
+        "pond": "潭",
+        "blockedMountain": "山"
+      },
+      "tileDescription": {
+        "mountainGround": "騎馬難行",
+        "grass": "可奇襲",
+        "rock": "可奇襲",
+        "wasteland": "可突擊",
+        "horseFence": "可三段擊，騎馬難行",
+        "shallow": "騎馬稍難行",
+        "pond": "全部難行，安宅船改善",
+        "blockedMountain": "全部難行"
+      }
+    },
+    "player2015Cavalry": {
+      "baseMove": 4,
+      "windElementBonus": 1,
+      "speedThresholds": [
+        101,
+        201
+      ],
+      "speedThreshold201": "inferred only",
+      "horseShoeLv1to4": 1,
+      "horseShoeLv5": 2,
+      "tileCost": {
+        "plain": 1,
+        "wasteland": 1,
+        "grass": 1,
+        "mountainGround": 2,
+        "shallow": 3,
+        "horseFence": null,
+        "pond": null,
+        "blockedMountain": null
+      },
+      "note": "Only cavalry tested in 2015 (version later than intended); do not claim 2012 exact for move thresholds/tile costs. Noncavalry costs not measured. A null stands for nontraversable without special passives."
+    },
+    "jpWikiBase": {
+      "cavalry": {
+        "move": 4,
+        "range": 1,
+        "plainDamage": 1.2
+      },
+      "infantry": {
+        "move": 2,
+        "range": 1,
+        "mountainDamage": 1.2
+      },
+      "ranged": {
+        "move": 2,
+        "range": 2,
+        "clearDamage": 1.2,
+        "rainDamage": 0.85
+      }
+    },
+    "suggestedEarlyProfile": {
+      "cavalryMoveCost": {
+        "plain": 1,
+        "grass": 1,
+        "rock": 2,
+        "wasteland": 1,
+        "mountainGround": 2,
+        "horseFence": null,
+        "shallow": 3,
+        "pond": null,
+        "blockedMountain": null
+      },
+      "otherMoveCost": {
+        "plain": 1,
+        "grass": 1,
+        "rock": 1,
+        "wasteland": 1,
+        "mountainGround": 1,
+        "horseFence": 1,
+        "shallow": 1,
+        "pond": 3,
+        "blockedMountain": null
+      },
+      "waterWalkCost": 1,
+      "certainty": "Movement costs for infantry/ranged and rock/pond are developer priors. Use weighted Dijkstra and trim paths by cost not number of cells."
+    }
+  },
+  "immediateSkillCorrections": [
+    {
+      "skill": "緩兵",
+      "field": "effects.0.stat",
+      "value": "receivedHealing",
+      "certainty": "A (2012/2013 description)",
+      "reason": "Debuff reduces the target's received healing, not its outgoing heals. v0.11 corrected desc only."
+    },
+    {
+      "skill": "陣太鼓",
+      "field": "effects.0.duration",
+      "value": 2,
+      "certainty": "B (2012 player guide)",
+      "reason": "Guide lists two turns."
+    },
+    {
+      "skill": "威壓・改",
+      "field": "effects.0.factor",
+      "value": 0.1,
+      "certainty": "B (2013 archived TW wiki player fit, 2013 skill table)",
+      "reason": "Early player's level 5 attack reduction to 10% remaining (90% reduction), not -10%; strategy reduction magnitude not known. V0.11 uses attack factor .7."
+    },
+    {
+      "skill": "地黃八幡",
+      "field": "effects.0.power",
+      "value": 1.6,
+      "certainty": "B (2013 archived wiki player estimate)",
+      "reason": "Wiki normal-attack multiplier; use as anchor at zero strategy difference, not multiplicative factor atop a second established skill-specific curve."
+    },
+    {
+      "skill": "與一之弓",
+      "field": "effects.0.power",
+      "value": 1.6,
+      "certainty": "B (2013 archived wiki player estimate)"
+    },
+    {
+      "skill": "破瓶",
+      "field": "effects.0.power",
+      "value": 2.4,
+      "certainty": "B (2013 archived wiki player estimate)"
+    },
+    {
+      "skill": "劍豪將軍",
+      "field": "effects.0.power",
+      "value": 1.2,
+      "certainty": "B (2013 archived wiki player estimate, three hits)"
+    },
+    {
+      "skill": "燕歸來",
+      "field": "effects.0.power",
+      "value": 1.2,
+      "certainty": "B (2013 archived wiki player estimate, two hits)"
+    },
+    {
+      "skill": "橫槍",
+      "field": "effects.0.power",
+      "value": 1.2,
+      "certainty": "B (2013 archived wiki player estimate)"
+    },
+    {
+      "skill": "必中",
+      "field": "effects.0.power",
+      "value": 1.2,
+      "certainty": "B (2013 archived wiki player estimate, level 5)"
+    },
+    {
+      "skill": "潑沙",
+      "field": "effects.0.power",
+      "value": 1.2,
+      "certainty": "B (2013 archived wiki player estimate, one turn accuracy debuff)"
+    },
+    {
+      "skill": "石火矢",
+      "field": "weight",
+      "value": 25,
+      "certainty": "C (later archived wiki; 2017 revision of actual game may change)",
+      "reason": "2016 Taiwan wiki rank5 raw skill weight. Use as later-profile comparison only."
+    }
+  ],
+  "healFormula": {
+    "skill": "陣中見舞",
+    "level": 5,
+    "model": "(casterVirtue+1.4*Math.min(casterStrategy,140))*healingMultiplier",
+    "sourceDate": "2013-06-16 wiki last updated",
+    "certainty": "B player test; skill formula specifically, don't assume generic healing for all. Later corrections may differ; target virtue effect mentioned separately without coefficient.",
+    "activeHealingMultiplier": {
+      "活法": 1.4,
+      "藥學知識": 1.25
+    },
+    "testCases": [
+      {
+        "virtue": 100,
+        "strategy": 100,
+        "multiplier": 1,
+        "expected": 240
+      },
+      {
+        "virtue": 100,
+        "strategy": 140,
+        "multiplier": 1,
+        "expected": 296
+      },
+      {
+        "virtue": 100,
+        "strategy": 180,
+        "multiplier": 1,
+        "expected": 296
+      },
+      {
+        "virtue": 100,
+        "strategy": 140,
+        "multiplier": 1.4,
+        "expected": 414
+      },
+      {
+        "virtue": 100,
+        "strategy": 140,
+        "multiplier": 1.25,
+        "expected": 370
+      }
+    ]
+  }
+}

@@ -20,8 +20,8 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  assert.equal((await post("/api/campaign/action",{state,action:{type:"battle"}})).status,400);
  const campaignCli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","campaign-new","42"],{encoding:"utf8"}));assert.deepEqual(campaignCli,state);
  const health=await (await get("/api/health")).json();assert.equal(health.status,"ok");
- const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.11.0");assert.ok(catalog.sources.cards);
- const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(scenario.balanceProfile,"player-estimates-v1");assert.equal(scenario.skillEffectProfile,"audit-2012-v1");assert.equal(scenario.skillGrowthProfile,"growth-v2");assert.equal(catalog.balance.skillEvidence["智勇兼備"].find(x=>x.field==="modifiers").value[0].factor,1.3);assert.equal(catalog.catalog.skillsImplemented,120);
+ const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.12.0");assert.ok(catalog.sources.cards);
+ const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(scenario.balanceProfile,"player-estimates-v1");assert.equal(scenario.skillEffectProfile,"fc2-archive-v1");assert.equal(scenario.skillGrowthProfile,"growth-v2");assert.equal(catalog.balance.skillEvidence["智勇兼備"].find(x=>x.field==="modifiers").value[0].factor,1.3);assert.equal(catalog.catalog.skillsImplemented,121);
  const result=await (await post("/api/battle",{scenario,seed:42})).json();assert.deepEqual(result,simulate(scenario,{seed:42}));
  const summary=await (await post("/api/battle",{scenario:JSON.parse(readFileSync("examples/player-estimates.json","utf8")),seed:42,trace:false})).json();
  const cli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","battle","examples/player-estimates.json","42","--no-trace"],{encoding:"utf8"}));assert.deepEqual(summary,cli);

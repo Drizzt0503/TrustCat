@@ -1,10 +1,12 @@
-import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE,canonicalSkill} from '../data/skill-audit-v1.mjs';
+import {FC2_SKILLS,FC2_PROFILE} from '../data/fc2-profile-v1.mjs';
+import {REVIEWED_SKILLS as OLD_SKILLS,SKILL_EFFECT_PROFILE as OLD_PROFILE,canonicalSkill} from '../data/skill-audit-v1.mjs';
 import {PLAYER_PROFILE} from '../data/player-balance-v1.mjs';
 import {initUltimates} from '../src/ultimates-v1.mjs';
 import {makeScenarioV3} from '../src/v3.mjs';
 import {validateV3,clone} from '../src/skill-schema-v3.mjs';
 import {createCombatState} from '../src/combat-state-v3.mjs';
 import {planAction,executePlan,NORMAL_ATTACK} from '../src/skill-effects-v3.mjs';
+const fc2=process.argv.includes("--fc2"),REVIEWED_SKILLS=fc2?FC2_SKILLS:OLD_SKILLS,SKILL_EFFECT_PROFILE=fc2?FC2_PROFILE:OLD_PROFILE;
 const fixture=()=>{const s=makeScenarioV3({team:["1003","3015","3002"],enemy:0,formation:"offense",balanceProfile:PLAYER_PROFILE,skillEffectProfile:SKILL_EFFECT_PROFILE});s.teams[1].units=s.teams[1].units.slice(0,3);s.board.tiles=[{x:2,y:3,kind:"grass"}];let i=0;const pos=[[2,3],[1,3],[2,4],[3,3],[4,3],[3,4]];for(const u of s.teams.flatMap(t=>t.units)){Object.assign(u,{x:pos[i][0],y:pos[i++][1],skills:[],move:0,maxHp:10000});}s.rules={...s.rules,baseHit:1,minHit:1,maxHit:1,critChance:0,windCritBonus:0,variance:0,maxRounds:5};return s;};
 const at=u=>[{x:u.x,y:u.y,path:[]}];
 const forceEffects=es=>es.map(e=>({...e,...(e.chance!==undefined||e.type==="status"?{chance:1}:{}),...(e.onHit?{onHit:forceEffects(e.onHit)}:{})}));
@@ -14,7 +16,7 @@ for(const [name,orig] of Object.entries(REVIEWED_SKILLS).filter(([name])=>canoni
  try{
   let s=fixture(),def=clone(orig);if(def.trigger==='turn')def={...def,chance:1,effects:forceEffects(def.effects)};
   if(def.trigger==='beforeHit'||def.trigger==='onMiss'||def.trigger==='afterHit')def.chance=1;
-  s.skillDefinitions[name]=def;
+  s.skillDefinitions[name]=def;if(def.condition?.tile)s.board.tiles=[{x:2,y:3,kind:def.condition.tile[0]}];
   if(def.trigger==="beforeHit"||def.trigger==="afterHit")s.teams[1].units[1].skills=[name];
   else if(def.trigger==="onMiss"){s.teams[1].units[0].skills=[name];s.rules.baseHit=0;s.rules.minHit=0;s.rules.maxHit=0;}
   else s.teams[0].units[0].skills=[name];

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "4066",
+    "stat": "defense",
+    "value": 56,
+    "v011": 59,
+    "zhAggregate": 59,
+    "zhIndividual": null,
+    "source": "https://web.archive.org/web/20171111213248id_/http://nobunyaganoyabo.wiki.fc2.com/wiki/%E3%83%8B%E3%83%A3%E3%83%B3%E3%81%B6%E6%99%B4%E6%94%BF"
+  },
+  {
+    "id": "4082",
+    "stat": "strategy",
+    "value": 68,
+    "v011": 71,
+    "zhAggregate": 71,
+    "zhIndividual": 68,
+    "source": "https://web.archive.org/web/20171112062807id_/http://nobunyaganoyabo.wiki.fc2.com/wiki/%E3%82%A2%E3%83%93%E3%82%B7%E6%8E%83%E9%83%A8"
+  }
+]

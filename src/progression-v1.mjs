@@ -1,6 +1,10 @@
 import {LEGACY_FREE_NATIVE} from "../data/legacy-native-free-v010.mjs";
-import {CARDS_REVIEWED as CARDS_V3,SKILL_TRANSFER_RESTRICTIONS,REVIEWED_SKILLS,canonicalSkill} from "../data/skill-audit-v1.mjs";
+import {CARDS_REVIEWED,SKILL_TRANSFER_RESTRICTIONS,canonicalSkill} from "../data/skill-audit-v1.mjs";
+import {FC2_CARDS as CARDS_V3,FC2_SKILLS as REVIEWED_SKILLS} from "../data/fc2-profile-v1.mjs";
+import {FC2_CURVES,FC2_AFFINITY,FC2_SPECIAL_AFFINITY} from "../data/fc2-card-data-v1.mjs";
 import {trainFactor} from "./village-v1.mjs";
+import {TRAIN_FACILITY} from "../data/village-v1.mjs";
+import {TRAIN_COSTS,TRAIN_ORBS,SKILL_CLASS,DOJO_COSTS,DOJO_SECONDS} from "../data/historical-progression-v2.mjs";
 import {LEVEL_SKILLS as LEVEL_SKILL_NAMES} from "./skill-growth-v1.mjs";
 import {GROWTH_CURVE,MAX_STATS,AFFINITY} from "../data/growth-v1.mjs";
 import {SKILLS_PLAYER} from "../data/player-balance-v1.mjs";
@@ -24,7 +28,7 @@ export function nativeAvailable(u,{includeUnknown=false}={}){
 export function unlocked(u){return u.skillBook??[...new Set([...nativeAvailable(u),...Object.keys(u.learnedExtra??{})])];}
 const correctedWaterCards=new Set(["1013","2040","3031","4058","4069"]);
 export function migrateLegacySkillBook(u){
- const oldBook=u.skillBook===undefined,oldExtras=u.learnedExtra??{};
+ const oldBook=u.skillBook===undefined,oldExtras=u.learnedExtra??{},oldCatalog=u.nativeCatalogVersion!=="fc2-v1";
  const map=n=>n==="禁錮"&&correctedWaterCards.has(u.cardId)&&!Object.hasOwn(oldExtras,n)?"緩兵":canonicalSkill(n);
  const mapLevels=record=>{const out={};for(const [k,v] of Object.entries(record??{})){const n=map(k);out[n]=Math.max(out[n]??0,v);}return out;};
  const previousFree=oldBook?(LEGACY_FREE_NATIVE[u.cardId]??[]):[];
@@ -34,10 +38,12 @@ export function migrateLegacySkillBook(u){
  // unknown threshold. Now-new cards only learn confirmed conditions.
  const book=[...new Set(list.map(map))],extra=mapLevels(oldExtras),native=new Set(nativeAvailable(u));
  const availableNames=new Set(cardById(u.cardId).learnableSkills.map(k=>k.name));
- const legacy=[...new Set([...(u.legacyNativeSkills??[]).map(map),...(oldBook?book.filter(n=>!native.has(n)&&!Object.hasOwn(extra,n)&&availableNames.has(n)):[])])];
- const out={...u,skills:[...new Set(u.skills.map(map))],skillBook:book};
+ const legacy=[...new Set([...(u.legacyNativeSkills??[]).map(map),...((oldBook||oldCatalog)?book.filter(n=>!native.has(n)&&!Object.hasOwn(extra,n)&&availableNames.has(n)):[])])];
+ if(oldCatalog&&book.length<SKILL_BOOK_LIMIT)book.push(...nativeAvailable(u).filter(n=>!book.includes(n)).slice(0,SKILL_BOOK_LIMIT-book.length));
+ const out={...u,nativeCatalogVersion:"fc2-v1",skills:[...new Set(u.skills.map(map))],skillBook:book};
+ if(oldCatalog){const legacyCard=CARDS_REVIEWED.find(c=>c.id===u.cardId),levels=mapLevels(u.skillLevels);for(const n of book){const row=legacyCard?.learnableSkills.find(k=>canonicalSkill(k.name)===n),req=trainingRequirement(row);if(req&&LEVEL_SKILL_NAMES.includes(n)&&u.training[req[0]]>=req[1])levels[n]=Math.max(levels[n]??0,Math.min(3,1+Math.floor((u.training[req[0]]-req[1])/4)));}if(Object.keys(levels).length)out.skillLevels=levels;}
  if(u.learnedExtra!==undefined)out.learnedExtra=extra;
- if(u.skillLevels!==undefined)out.skillLevels=mapLevels(u.skillLevels);
+ if(u.skillLevels!==undefined&&!oldCatalog)out.skillLevels=mapLevels(u.skillLevels);
  if(legacy.length)out.legacyNativeSkills=legacy;
  if(oldBook&&book.length>SKILL_BOOK_LIMIT)out.legacySkillLimit=book.length;
  return out;
@@ -47,7 +53,7 @@ export function learnNative(u){
  const learned=candidates.slice(0,space),blocked=candidates.slice(space);u.skillBook.push(...learned);return {learned,blocked};
 }
 export function createOwned(s,cardId,starter=false){
- const c=cardById(cardId);ensure(c,"未知卡號");const u={uid:"u"+s.nextUid++,cardId,training:emptyElements(),capacity:s.rules.initialCapacity,merit:0,hp:1000,skills:[]};
+ const c=cardById(cardId);ensure(c,"未知卡號");const u={uid:"u"+s.nextUid++,nativeCatalogVersion:"fc2-v1",cardId,training:emptyElements(),capacity:s.rules.initialCapacity,merit:0,hp:1000,skills:[]};
  if(starter)for(const n of c.skills){for(const [e,lv] of trainingRequirements(c.learnableSkills.find(k=>k.name===n)))u.training[e]=Math.max(u.training[e],lv);}
  if(starter)u.training[c.element]=Math.max(...ELEMENTS.map(e=>u.training[e]));
  ensure(sumTraining(u)<=u.capacity,"初始容量不足");u.skillBook=nativeAvailable(u).slice(0,SKILL_BOOK_LIMIT);u.skills=(starter?c.skills.filter(n=>u.skillBook.includes(n)):u.skillBook).slice(0,3);s.owned.push(u);return u;
@@ -58,33 +64,70 @@ const attributes=Object.values(ATTRIBUTE),candidates=Object.entries(MAX_STATS).f
 const growthCache=new Map();
 export function growthInfo(cardId,e){
  const key=cardId+e;if(growthCache.has(key))return growthCache.get(key);
- const c=cardById(cardId),stat=ATTRIBUTE[e],v=MAX_STATS[cardId]?.[stat];let out;
- if(v)out={max:v[0],gain:v[0]-c[stat],source:v[1]};
- else {const ranked=candidates.filter(x=>x.stat===stat).map(x=>({gain:x.max-x.c[stat],d:Math.abs(x.c[stat]-c[stat])/15+Math.abs(x.c.cost-c.cost)*1.5+(x.c.rarity===c.rarity?0:1.5)+((x.c.element===e)===(c.element===e)?0:3)+(x.source==="mobile-proxy"?.5:0)})).sort((a,b)=>a.d-b.d).slice(0,5);const avg=ranked.reduce((n,x)=>n+x.gain/(1+x.d),0)/ranked.reduce((n,x)=>n+1/(1+x.d),0),gain=Math.max(35,Math.min(100,Math.round(avg/5)*5,Math.floor((200-c[stat])/5)*5));out={max:c[stat]+gain,gain,source:"estimated-grade"};}
+ const c=cardById(cardId),stat=ATTRIBUTE[e],values=FC2_CURVES[cardId][stat];let out={max:values.at(-1),gain:values.at(-1)-values[0],source:"fc2-archive"};
  growthCache.set(key,out);return out;
 }
 export function effectiveStats(u,r=CAMPAIGN_RULES){
- const c=cardById(u.cardId);return Object.fromEntries(ELEMENTS.map(e=>{const stat=ATTRIBUTE[e],lv=u.training[e];if(!r.historicalGrowth)return [stat,Math.min(1000,Math.round(c[stat]*(1+r.growthScale*lv)+r.growthFlat*lv))];const g=growthInfo(c.id,e);return [stat,c[stat]+GROWTH_CURVE[lv][(g.gain-35)/5]];}));
+ const c=cardById(u.cardId);return Object.fromEntries(ELEMENTS.map(e=>{const stat=ATTRIBUTE[e],lv=u.training[e];if(!r.historicalGrowth)return [stat,Math.min(1000,Math.round(c[stat]*(1+r.growthScale*lv)+r.growthFlat*lv))];return [stat,FC2_CURVES[c.id][stat][lv]];}));
 }
-export function affinityDistance(a,b){const x=AFFINITY[a],y=AFFINITY[b];if(x===undefined||y===undefined)return null;const d=Math.abs(x-y);return Math.min(d,100-d);}
+export function affinityDistance(a,b){const x=FC2_AFFINITY[a],y=FC2_AFFINITY[b];if(x===undefined||y===undefined)return null;const d=Math.abs(x-y),special=FC2_SPECIAL_AFFINITY[[a,b].sort().join(":")]?.modifier??0;return Math.min(50,Math.max(0,Math.min(d,100-d)+special));}
 export const LEVEL_SKILLS=LEVEL_SKILL_NAMES;
-export function nativeLevel(u,name){if(!unlocked(u).includes(name))return 0;if(!LEVEL_SKILLS.includes(name))return 1;const row=cardById(u.cardId).learnableSkills.find(x=>x.name===name),req=trainingRequirement(row);return req?Math.min(3,1+Math.floor(Math.max(0,u.training[req[0]]-req[1])/4)):1;}
+export function nativeLevel(u,name){if(!unlocked(u).includes(name))return 0;if(!LEVEL_SKILLS.includes(name))return 1;const row=cardById(u.cardId).learnableSkills.find(x=>x.name===name);if(row?.levelEvents&&!row.legacyOnly&&trainingRequirements(row).every(([e,lv])=>u.training[e]>=lv))return Math.max(1,...row.levelEvents.filter(x=>u.training[x.trainingElement]>=x.trainingLevel).map(x=>x.skillLevel));return 1;}
 export function skillLevel(u,name){return Math.max(nativeLevel(u,name),u.skillLevels?.[name]??0,u.learnedExtra?.[name]??0);}
 const COMMON_TRANSFER=["智勇兼備","信義仁","內助之功","策士","女英傑","侍筒","劍術指南","藥學知識","安宅船","明鏡止水","幻術","築城術"];
-export function transferQuote(target,donor,name,mode){
+export function transferQuote(target,donor,name,mode,s=null){
  ensure(target.uid!==donor.uid&&unlocked(donor).includes(name)&&(name==="陣太鼓"||REVIEWED_SKILLS[name]?.trigger!=="pending"),"師範未習得此技能");
- const level=skillLevel(donor,name),current=skillLevel(target,name),rank=MERIT_RANKS.indexOf(meritRank(donor.merit)),distance=affinityDistance(target.cardId,donor.cardId);
+ const level=skillLevel(donor,name),current=skillLevel(target,name),rank=MERIT_RANKS.indexOf(meritRank(donor.merit)),distance=unitAffinityDistance(s,target,donor);
  const affinity=distance===null?1:distance<=9?1.2:distance<=25?1.05:.85;
  const c=cardById(donor.cardId),t=cardById(target.cardId),restriction=SKILL_TRANSFER_RESTRICTIONS[canonicalSkill(name)];
  if(mode==="transfer"){ensure(!restriction?.noTransfer,"此固有技能不可傳授");ensure(!restriction?.types||restriction.types.includes(t.type),"目標兵種不符合此技能傳授條件");ensure(!restriction?.element||restriction.element===t.element,"目標擅長五輪不符合傳授條件");}
  const rarity=({普:1,珍:1.1,稀:1.2,極:1.3,寶:1.1})[c.rarity],rankFactor=1+.06*rank;
+ const historical=(s?.rules??CAMPAIGN_RULES).historicalProgression;
+ if(historical){
+  const d=SKILL_CLASS[canonicalSkill(name)],a=distance??25;
+  // The FC2 wiki reports ranges rather than a full formula for skills.
+  // These small influence factors are adjustable estimates, anchored on its values.
+  const factor=(1+(25-a)*.006)*(1+donor.merit/255*.12)*(c.rarity==="寶"?1.15:1);
+  if(mode==="strengthen"){
+   ensure(LEVEL_SKILLS.includes(name)&&current>=1&&current<5&&unlocked(target).includes(name),"強化須為已習得且低於 Lv5 的等級技能");
+   ensure(!d||d.element===c.element,"強化師範的擅長屬性必須和技能五輪相同");
+   return {level:current+1,chance:Math.min(.8975,[.45,.23,.12,.06][current-1]*factor),source:"fc2-player-estimate"};
+  }
+  ensure(mode==="transfer"&&!unlocked(target).some(k=>canonicalSkill(k)===canonicalSkill(name)),"已有此技能，請選技能強化");
+  ensure(unlocked(target).length<SKILL_BOOK_LIMIT,"技能庫已滿 10 個，不能再傳授");
+  const base=LEVEL_SKILLS.includes(name)?[.45,.23,.145,.05,.03][Math.min(5,Math.max(1,level))-1]:COMMON_TRANSFER.includes(name) ? .145 : d?.captain ? .03 : .05;
+  return {level:LEVEL_SKILLS.includes(name)?Math.max(1,level):1,chance:Math.min(.8975,base*factor),source:"fc2-player-estimate"};
+ }
  if(mode==="strengthen"){ensure(LEVEL_SKILLS.includes(name)&&current>=1&&current<5&&unlocked(target).includes(name),"強化須為已習得且低於 Lv5 的等級技能");return {level:current+1,chance:Math.min(.95,.48*Math.pow(.72,current-1)*(1+.12*(level-1))*affinity*rankFactor*rarity)};}
  ensure(mode==="transfer"&&!unlocked(target).some(k=>canonicalSkill(k)===canonicalSkill(name)),"已有此技能，請選技能強化");
  ensure(unlocked(target).length<SKILL_BOOK_LIMIT,"技能庫已滿 10 個，不能再傳授");
  const base=LEVEL_SKILLS.includes(name)?.40:COMMON_TRANSFER.includes(name)?.15:.05;
  return {level:LEVEL_SKILLS.includes(name)?Math.max(level,current):1,chance:Math.min(.95,base*Math.pow(.8,level-1)*affinity*rankFactor*rarity)};
 }
-export function trainingCost(s,u,e,levels=1){return Array.from({length:levels},(_,i)=>Math.ceil((s.rules.trainingCostBase+(u.training[e]+i)*s.rules.trainingCostStep)*trainFactor(s,e))).reduce((a,b)=>a+b,0);}
+export function trainingFacilityCap(s,e){return s.rules.trainingFacilityLimit?Math.min(20,2+2*(s.village?.levels?.[TRAIN_FACILITY[e]]??1)):20;}
+export function trainingQuote(s,u,e,levels=1){
+ const orbs=emptyElements(),originalOrbs=emptyElements();
+ if(!s.rules.historicalProgression){
+  orbs[e]=Array.from({length:levels},(_,i)=>Math.ceil((s.rules.trainingCostBase+(u.training[e]+i)*s.rules.trainingCostStep)*trainFactor(s,e))).reduce((a,b)=>a+b,0);
+  return {orbs,originalOrbs:{...orbs},seconds:null,np:0,cost:orbs[e],cap:trainingFacilityCap(s,e)};
+ }
+ let seconds=0,np=0;for(let i=0;i<levels;i++){const step=TRAIN_COSTS[u.training[e]+i];if(!step)break;for(let j=0;j<3;j++){const n=step[j],k=TRAIN_ORBS[e][j];originalOrbs[k]+=n;orbs[k]+=Math.ceil(n*s.rules.trainingCostScale);}seconds+=step[3];np+=step[4];}
+ return {orbs,originalOrbs,seconds,np,cost:Object.values(orbs).reduce((a,b)=>a+b,0),cap:trainingFacilityCap(s,e)};
+}
+export const trainingCost=(s,u,e,levels=1)=>trainingQuote(s,u,e,levels).cost;
+export const canAffordOrbs=(s,cost)=>ELEMENTS.every(e=>s.wallet.orbs[e]>=cost[e]);
+export const spendOrbs=(s,cost)=>ELEMENTS.forEach(e=>s.wallet.orbs[e]-=cost[e]);
+function pairKey(a,b){return [a,b].sort().join(":");}
+export function unitAffinityDistance(s,a,b){const distance=affinityDistance(a.cardId,b.cardId);return distance===null?null:Math.max(0,distance-((s?.cooperation??[]).includes(pairKey(a.uid,b.uid))?25:0));}
+export function coopQuote(s,a,b){ensure(a.uid!==b.uid,"須選兩個不同武將");const key=pairKey(a.uid,b.uid),pairs=s.cooperation??[];ensure(!pairs.includes(key),"這兩個武將已合作強化");ensure([a.uid,b.uid].every(uid=>pairs.filter(p=>p.split(":").includes(uid)).length<4),"每位武將最多合作強化4人");const lv=s.village.levels.dojo,price=Math.ceil(DOJO_COSTS[lv-1]*s.rules.trainingCostScale);return {key,orbs:emptyElements(price),originalOrbs:emptyElements(DOJO_COSTS[lv-1]),seconds:DOJO_SECONDS[lv-1],before:unitAffinityDistance(s,a,b),after:unitAffinityDistance(s,a,b)===null?null:Math.max(0,unitAffinityDistance(s,a,b)-25)};}
+export function capacityQuote(s,target,donor){
+ const distance=unitAffinityDistance(s,target,donor)??25,rarity=cardById(donor.cardId).rarity,merit=donor.merit;
+ if(!s.rules.historicalProgression){const rank=MERIT_RANKS.indexOf(meritRank(merit));return {chance:Math.min(.95,(.35+.05*rank)*(distance<=9?1.15:1)*({普:1,珍:1.1,稀:1.2,極:1.3,寶:1.1})[rarity]),min:1,max:Math.min(5,1+Math.floor(merit/51)),legacy:true};}
+ if(rarity==="寶")return {chance:.8975,min:4,max:5,source:"fc2-player-formula"};
+ let pct=({普:17,珍:37,稀:57,極:77})[rarity]-distance/6+merit*.2/3;
+ if(pct<20)pct+=(20-pct)*.2;
+ return {chance:Math.min(.8975,Math.max(0,pct/100)),min:1,max:merit>=121?5:merit>=91?4:merit>=51?3:2,source:"fc2-player-formula"};
+}
 // Single game-earned gem pool: choose rarity first, then uniformly choose
 // among all cards within that rarity. No paid, targeted or alternate pool.
 export function drawProbability(s,cardId,pool="gem",element=null){
