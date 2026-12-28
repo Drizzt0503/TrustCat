@@ -19,14 +19,15 @@ const hash=(x,y)=>((x*1543+y*2017+733)>>>0)%31;
 function diamond(p,hw,hh){return [{x:p.x,y:p.y-hh},{x:p.x+hw,y:p.y},{x:p.x,y:p.y+hh},{x:p.x-hw,y:p.y}];}
 function terrainTile(p,x,y,kind,hw,hh,active,mountain){
  const t=hash(x,y),green=mountain?["#a3b27a","#a8b781","#96ac72","#aeb783"]:["#a3bc75","#adc780","#9cb66e","#b2c780"];
- const color=kind==="water"?"url(#waterTile)":kind==="rock"||kind==="blocked"?"#a49c7a":kind==="forest"?"#839e68":kind==="grass"?"#b7c990":green[t%4];
+ const color=["water","pond","shallow"].includes(kind)?"url(#waterTile)":kind==="wasteland"?"#c6ad7c":kind==="horseFence"?"#bfbc8e":kind==="mountainGround"?"#a19b7f":kind==="rock"||kind==="blocked"?"#a49c7a":kind==="forest"?"#839e68":kind==="grass"?"#b7c990":green[t%4];
  const pts=diamond(p,hw,hh);let s=poly(pts,color,'stroke="#405e46" stroke-opacity=".19" stroke-width=".9"');
- if(kind==="water"){s+='<g stroke="#c6f1df" stroke-opacity=".67" stroke-width="1.4" fill="none"><path d="M'+(p.x-17)+' '+(p.y-2)+'q8 -3 15 0t15 0"/><path d="M'+(p.x-11)+' '+(p.y+5)+'q8 -3 14 0t12 0"/></g>';}
+ if(["water","pond","shallow"].includes(kind)){s+='<g stroke="#c6f1df" stroke-opacity=".67" stroke-width="1.4" fill="none"><path d="M'+(p.x-17)+' '+(p.y-2)+'q8 -3 15 0t15 0"/><path d="M'+(p.x-11)+' '+(p.y+5)+'q8 -3 14 0t12 0"/></g>';}
  else if(kind!=="blocked"&&kind!=="rock"){for(let i=0;i<3;i++){const xx=p.x+(t+i*13)%30-15,yy=p.y+((t+i*5)%10)-5;s+='<path d="M'+xx+' '+yy+'l-2 -3m2 3 2 -4m-2 4 4 -1" stroke="#53744d" stroke-opacity=".37" stroke-width="1" fill="none"/>'}}
  if(active)s+=poly(pts,"#f5eab2",'fill-opacity=".48" stroke="#fff2a9" stroke-width="2"');
  return s;
 }
 function scenery(p,kind,t){
+ if(kind==="horseFence")return '<g transform="translate('+xy(p)+')"><path d="M-23 5 L-23 -8 M-8 9 L-8 -4 M7 9 L7 -4 M22 5 L22 -8 M-26 -1 L24 3 M-26 3 L24 7" stroke="#725038" stroke-width="3" stroke-linecap="round"/></g>';
  if(kind==="forest")return '<g transform="translate('+xy(p)+')"><ellipse cx="0" cy="0" rx="24" ry="6" fill="#314a37" opacity=".24"/><path d="M-12 1v-23M11 0v-27" stroke="#6c5141" stroke-width="4"/><path d="M-31 -19Q-26 -40 -12 -45Q7 -41 8 -22Q7 -12 -12 -13Q-28 -11 -31 -19Z" fill="#4e7752" stroke="#3a5c44" stroke-width="1.3"/><path d="M-25 -25Q-18 -39 -7 -37L1 -25Q-11 -15 -25 -25" fill="#76945d"/><path d="M-7 -27Q-4 -53 12 -55Q25 -53 30 -28Q30 -17 12 -17Q-5 -16 -7 -27Z" fill="#4e7950" stroke="#3a5c44" stroke-width="1.3"/><path d="M1 -32Q5 -50 16 -48L24 -32Q13 -24 1 -32" fill="#91ad6d"/></g>';
  if(kind==="blocked"||kind==="rock")return '<g transform="translate('+xy(p)+')"><ellipse rx="24" ry="9" fill="#4b503b" opacity=".22"/><path d="M-25 -2 -20 -15 -10 -23 8 -27 20 -16 28 -2 12 8 -10 7Z" fill="#8a8b7a" stroke="#595e53" stroke-width="1.4"/><path d="M-20 -15 -10 -23 8 -27 20 -16 8 -9 -7 -7Z" fill="#bbbba7"/><path d="M8 -9 20 -16 28 -2 12 8Z" fill="#6c7168"/><path d="M-12 5 -7 -1 2 2 8 5" stroke="#a5b47b" stroke-width="2" fill="none"/></g>';
  return "";

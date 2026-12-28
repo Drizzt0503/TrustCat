@@ -43,3 +43,28 @@
 @media(prefers-reduced-motion:reduce){.battle-unit-card{transition:none}}
 
 .experimentPanel{margin-top:18px;padding:14px;border:1px solid var(--line);border-radius:10px;background:var(--panel2)}.experimentPanel h3{color:var(--gold)}.experimentPanel details{margin:10px 0}.experimentPanel #experimentDetails{overflow-wrap:anywhere}
+
+.cell.pond{background:#7bb0cc}.cell.shallow{background:#aed5d7}.cell.wasteland{background:#c9b18a}.cell.horseFence{background:repeating-linear-gradient(45deg,#9f8a64,#9f8a64 4px,#c8bd94 4px,#c8bd94 10px)}.cell.mountainGround{background:#a8a18b}
+
+/* Account-scoped read-only catalog and target-team planner. */
+.catalogCard{min-width:0;overflow-wrap:anywhere}
+.catalogGrid,.catalogLevelGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(215px,1fr));gap:10px;margin:10px 0}
+.catalogTile{min-width:0;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+.catalogTile p{margin:6px 0}
+.catalogFilters{display:flex;gap:8px;align-items:end;flex-wrap:wrap}
+.catalogCard label{display:flex;flex-direction:column;gap:3px;min-width:0}
+.catalogCard input,.catalogCard select{max-width:100%;min-width:0}
+.catalogCard input[type=number]{width:100%;max-width:7rem}
+.catalogTableWrap{max-width:100%;overflow-x:auto}
+.catalogTable{width:100%;min-width:350px;font-size:.86rem;text-align:center}
+.catalogTable td,.catalogTable th{white-space:nowrap;padding:5px 8px}
+.catalogTable tr:last-child{font-weight:bold;color:var(--gold)}
+.catalogTable .estimatedCell,.catalogWarning{color:#efbd82}
+.catalogNotice{color:var(--gold);min-height:1em}
+@media(max-width:500px){.catalogGrid,.catalogLevelGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.catalogTile{padding:7px}.catalogTile .campaignRow{gap:4px}.catalogTile button{font-size:.78rem;padding:6px}.catalogCard .campaignRow{align-items:flex-start;flex-wrap:wrap}.catalogFilters>div{flex:1 1 45%}.catalogCard .catalogFilters input{width:100%}}
+
+/* Siege overview: original-style region grid, not a copy of the original map. */
+.siegeGrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px;max-width:720px;margin:10px auto}
+.siegeTile{min-width:0;min-height:54px;padding:4px 1px;font-size:clamp(9px,1.8vw,13px);white-space:pre-line;line-height:1.15;text-align:center;border:1px solid #998761;border-radius:3px;overflow-wrap:anywhere}
+.siegeTile.siegeCaptured{background:#b8d5be;color:#253b28}.siegeTile.siegeDefended{background:#e9d9b4;color:#45371f}.siegeTile.siegeBlocked{background:#6e6b64;color:#eee}.siegeTile.siegeCurrent{outline:3px solid #db663d;outline-offset:-3px;font-weight:bold}.siegeTile:disabled{opacity:.8}.siegeGate{border-bottom:1px solid #a99b7a;padding:8px}.siegeGate p{margin:4px 0}
+@media(max-width:550px){.siegeTile{min-height:40px;font-size:10px;padding:2px 0}.siegeGrid{gap:2px}}

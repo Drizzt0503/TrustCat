@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import {execFileSync} from "node:child_process";
 import {createCampaign,campaignStep,campaignScenario,validateCampaign} from "../src/campaign-v1.mjs";
 import {cardById,effectiveStats,growthInfo,drawProbability,skillLevel} from "../src/progression-v1.mjs";
-import {CARDS_V3} from "../data/catalog-v3.mjs";
+import {FC2_CARDS as CARDS_V3} from "../data/fc2-profile-v1.mjs";
 import {GROWTH_CURVE,MAX_STATS,AFFINITY} from "../data/growth-v1.mjs";
 import {makeScenarioV3,simulateV3} from "../src/v3.mjs";
 const step=(s,type,opt={})=>campaignStep(s,{type,...opt},{trace:false}).state;
@@ -34,7 +34,7 @@ test("v0.6 save migration retains cards and resources, old rule explicitly switc
 });
 test("skill transfer consumes non-active trainer, actual success and failure seeded; transferred skill goes into combat",()=>{
  let successes=0,failures=0;
- for(let seed=0;seed<20000000;seed+=1000003){let s=createCampaign({seed});const donor=s.owned.find(u=>u.cardId==="4030"),target=s.owned[0];s=step(s,"setArmy",{ids:s.army.ids.filter(id=>id!==donor.uid),captain:target.uid,formation:"defense"});s=step(s,"train",{uid:donor.uid,element:"水"});const before=s;let result=campaignStep(s,{type:"trainSkill",mode:"transfer",uid:target.uid,donorUid:donor.uid,skill:"治療"},{trace:false});s=result.state;assert.equal(s.wallet.np,before.wallet.np-90);assert.ok(!s.owned.some(u=>u.uid===donor.uid));
+ for(let seed=0;seed<20000000;seed+=1000003){let s=createCampaign({seed});const donor=s.owned.find(u=>u.cardId==="4030"),target=s.owned[0];s=step(s,"setArmy",{ids:s.army.ids.filter(id=>id!==donor.uid),captain:target.uid,formation:"defense"});s=step(s,"train",{uid:donor.uid,element:"水"});const before=s;let result=campaignStep(s,{type:"trainSkill",mode:"transfer",uid:target.uid,donorUid:donor.uid,skill:"治療"},{trace:false});s=result.state;assert.equal(s.wallet.np,before.wallet.np-90+(result.event.includes("成功")?0:15));assert.ok(!s.owned.some(u=>u.uid===donor.uid));
   if(result.event.includes("成功")){successes++;assert.ok(s.owned[0].skillBook.includes("治療"));assert.deepEqual(s.owned[0].skills,before.owned[0].skills);assert.equal(skillLevel(s.owned[0],"治療"),1);s=step(s,"equip",{uid:s.owned[0].uid,skills:["治療"]});s=step(s,"join",{faction:"takeda"});s=step(s,"startSortie",{lane:"north"});assert.ok(campaignScenario(s).teams[0].units[0].skills.includes("治療"));assert.doesNotThrow(()=>step(s,"battle"));}else failures++;
   if(successes&&failures)break;
  }
@@ -45,5 +45,5 @@ test("entire new player journey: target chosen beforehand, drawn, trained, repla
 });
 test("generic capacity refinement consumes a non-identical trainer and uses independent RNG; never exceeds 80",()=>{
  let s=createCampaign({seed:1000003});const target=s.owned[0],source=s.owned.find(u=>!s.army.ids.includes(u.uid));assert.notEqual(target.cardId,source.cardId);const prev=s.drawRngState;
- s=step(s,"refineCapacity",{uid:target.uid,donorUid:source.uid});assert.equal(s.wallet.np,410);assert.ok(!s.owned.some(u=>u.uid===source.uid));assert.ok(s.owned[0].capacity>=50&&s.owned[0].capacity<=55);assert.equal(s.drawRngState,prev);
+ s=step(s,"refineCapacity",{uid:target.uid,donorUid:source.uid});assert.equal(s.wallet.np,s.owned[0].capacity>50?410:425);assert.ok(!s.owned.some(u=>u.uid===source.uid));assert.ok(s.owned[0].capacity>=50&&s.owned[0].capacity<=55);assert.equal(s.drawRngState,prev);
 });

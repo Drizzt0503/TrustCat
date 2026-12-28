@@ -1,0 +1,20 @@
+[
+  {
+    "id": "3020",
+    "element": "空",
+    "level": 1,
+    "jp": 14,
+    "zh": 12,
+    "model": 14,
+    "source": "3020-zh.html"
+  },
+  {
+    "id": "3077",
+    "element": "風",
+    "level": 13,
+    "jp": 143,
+    "zh": 142,
+    "model": 143,
+    "source": "3077-zh.html"
+  }
+]

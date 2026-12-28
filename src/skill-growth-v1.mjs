@@ -6,7 +6,7 @@ const LEGACY_LEVEL_SKILLS=["守護","陣中見舞","活法","早合","治療","�
 export const LEVEL_SKILLS=[...LEGACY_LEVEL_SKILLS,...("三段射擊 突擊 渾身 必中 焙烙玉 雨火繩 一騎驅 爪磨 軍配 橫槍 陣羽織 小荷馱 威壓 逗貓 禁錮 緩兵 貓餌 伏兵 威壓・改 喝破 貓柳 奇襲 木天蓼 陣太鼓 威嚇射擊 貓叫聲 足止").split(" ")];
 const ratio=lv=>.6+.08*lv;
 const scaledEffect=(e,lv)=>({...e,...(e.power!==undefined?{power:e.power*ratio(lv)}:{}),...(e.factor!==undefined?{factor:1+(e.factor-1)*lv/5}:{}),...(e.add!==undefined?{add:e.stat==="move"?e.add:e.add*lv/5}:{}),...(e.onHit?{onHit:e.onHit.map(x=>x.chance!==undefined?{...x,chance:x.chance*ratio(lv)}:{...x})}:{})});
-export function skillAtLevel(name,d,lv,{modern=false,audited=modern}={}){
+export function skillAtLevel(name,d,lv,{modern=false,audited=modern,fc2=false}={}){
  if(!lv)return d;
  if(name==="早合"){d={...d,weight:-5*lv,modifiers:d.modifiers.map(m=>({...m,factor:1+.05*lv}))};}
  else if(name==="活法")d={...d,modifiers:d.modifiers.map(m=>({...m,factor:1+.08*lv}))};
@@ -20,5 +20,6 @@ export function skillAtLevel(name,d,lv,{modern=false,audited=modern}={}){
   if(audited&&name==="傳令")d.selector={...d.selector,radius:lv+1};else if(name==="傳令"||name==="伏兵看破")d.selector={...d.selector,radius:Math.max(1,Math.floor(d.selector.radius*ratio(lv)))};
   if(audited&&name==="鼓舞")d.selector={...d.selector,radius:lv};
  }
+ if(fc2&&name==="馬沓")d.modifiers=d.modifiers.map(m=>m.stat==="move"?{...m,add:lv===5?2:1}:m);
  return d;
 }

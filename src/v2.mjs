@@ -20,7 +20,7 @@ export function makeScenario({team=DEFAULT_TEAM,enemy=0,captain=team[0],formatio
  }
  return {version:2,board,weather:weather??foe.weather,rules:copy(DEFAULT_RULES_V2),skillDefinitions:copy(SKILLS),teams:[makeTeam(team,0,captain,formation,"我方"),makeTeam(foe.ids,1,foe.ids[0],foe.formation,foe.name)]};
 }
-export function validate(s){
+export function validate(s,{siegeGate=false}={}){
  check(s&&s.version===2,"需要 version:2 的 scenario");
  s=copy(s);const r=s.rules={...DEFAULT_RULES_V2,...s.rules},b=s.board;check(b&&["plain","mountain"].includes(b.terrain)&&Array.isArray(b.tiles),"地圖無效");
  number(b.width,3,20,"width",true);number(b.height,3,20,"height",true);
@@ -53,12 +53,12 @@ export function validate(s){
    check(TYPES[u.type]&&["火","地","風","水","空"].includes(u.element),"兵種或屬性無效");
    check(typeof u.captain==="boolean","主將標記無效");heads+=Number(u.captain);number(u.cost,.5,10,"cost");cost+=u.cost;
    for(const stat of ["attack","defense","speed","virtue","strategy"])number(u[stat],0,1000,stat,true);
-   u.maxHp??=r.hp;number(u.maxHp,1,10000,"maxHp",true);number(u.move,0,10,"move",true);number(u.range,1,10,"range",true);
+   u.maxHp??=r.hp;number(u.maxHp,1,siegeGate&&t===s.teams[1]?12000:10000,"maxHp",true);number(u.move,0,10,"move",true);number(u.range,1,10,"range",true);
    number(u.x,0,b.width-1,"x",true);number(u.y,0,b.height-1,"y",true);
    check(!locations.has(key(u.x,u.y))&&tiles.get(key(u.x,u.y))!=="blocked","起點重複或阻擋");locations.add(key(u.x,u.y));
    check(Array.isArray(u.skills)&&u.skills.length<=3&&new Set(u.skills).size===u.skills.length&&u.skills.every(n=>Object.hasOwn(defs,n)),"只能配置 0–3 個不同已定義技能");
   }
-  check(cost<=10&&heads===1,"Cost 不超過 10 且恰好一位主將");
+  check(cost<=(siegeGate&&t===s.teams[1]?15:10)&&heads===1,"Cost 不超過 10 且恰好一位主將");
  }
  return s;
 }

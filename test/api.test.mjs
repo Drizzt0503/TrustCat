@@ -15,13 +15,24 @@ test("HTTP endpoints, assets, CLI parity, validation",{timeout:15000},async(t)=>
  const post=async(path,body)=>fetch(base+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
  const campaignCatalog=await (await get("/api/campaign/catalog")).json();assert.equal(campaignCatalog.lanes.length,3);assert.equal(campaignCatalog.rules.gemDrawCost,100);assert.equal(campaignCatalog.skillBookLimit,10);assert.equal(campaignCatalog.activeSkillLimit,3);assert.equal(campaignCatalog.rules.gemOdds.寶,.005);assert.equal(Object.keys(campaignCatalog.ultimates).length,6);assert.equal(Object.keys(campaignCatalog.village.facilities).length,12);
  const state=await (await post("/api/campaign/new",{seed:42})).json();assert.deepEqual(state,createCampaign({seed:42}));
+ const pve=await (await get("/api/pve/encounter-references")).json();assert.equal(pve.story.stages.length,150);assert.equal(pve.exploration.second.status,"observed-partial");
+ const modes=await (await get("/api/modes/catalog")).json();assert.ok(modes.bandit&&modes.story&&modes.league&&modes.duel&&modes.explore);
+ const move={type:"banditTravel",daimyo:"takeda"};
+ const moved=await (await post("/api/modes/action",{state,action:move})).json();assert.deepEqual(moved,campaignStep(state,move,{trace:false}));
+ assert.equal((await post("/api/modes/action",{state,action:{type:"banditUnknown"}})).status,400);
+ const national={type:"duelNational"};const pvp=await (await post("/api/modes/action",{state,action:national,trace:false})).json();assert.deepEqual(pvp,campaignStep(state,national,{trace:false}));
+ const league=await (await post("/api/modes/action",{state,action:{type:"leagueJoin"}})).json();assert.equal(league.state.modes.league.status,"active");
+ const arena=await (await post("/api/modes/action",{state:league.state,action:{type:"leagueFight"}})).json();assert.equal(arena.state.modes.league.today.played,1);assert.deepEqual(arena,campaignStep(league.state,{type:"leagueFight"},{trace:false}));
+ assert.equal((await post("/api/modes/action",{state:league.state,action:national})).status,400);
+
+
  const draw=await (await post("/api/campaign/action",{state,action:{type:"draw",count:10}})).json();assert.equal(draw.state.wallet.gems,0);assert.equal(draw.drawn.length,10);assert.equal(draw.state.wallet.np,state.wallet.np);assert.equal((await post("/api/campaign/action",{state,action:{type:"draw",pool:"ticket"}})).status,400);
  const action={type:"join",faction:"takeda"};const advanced=await (await post("/api/campaign/action",{state,action})).json();assert.deepEqual(advanced,campaignStep(state,action,{trace:false}));
  assert.equal((await post("/api/campaign/action",{state,action:{type:"battle"}})).status,400);
  const campaignCli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","campaign-new","42"],{encoding:"utf8"}));assert.deepEqual(campaignCli,state);
  const health=await (await get("/api/health")).json();assert.equal(health.status,"ok");
- const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.11.0");assert.ok(catalog.sources.cards);
- const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(scenario.balanceProfile,"player-estimates-v1");assert.equal(scenario.skillEffectProfile,"audit-2012-v1");assert.equal(scenario.skillGrowthProfile,"growth-v2");assert.equal(catalog.balance.skillEvidence["智勇兼備"].find(x=>x.field==="modifiers").value[0].factor,1.3);assert.equal(catalog.catalog.skillsImplemented,120);
+ const catalog=await (await get("/api/catalog")).json();assert.equal(catalog.cards.length,287);assert.equal(catalog.catalog.version,"0.12.0");assert.ok(catalog.sources.cards);
+ const scenario=await (await get("/api/scenario")).json();assert.equal(scenario.version,3);assert.equal(scenario.balanceProfile,"player-estimates-v1");assert.equal(scenario.skillEffectProfile,"fc2-archive-v1");assert.equal(scenario.skillGrowthProfile,"growth-v2");assert.equal(catalog.balance.skillEvidence["智勇兼備"].find(x=>x.field==="modifiers").value[0].factor,1.3);assert.equal(catalog.catalog.skillsImplemented,121);
  const result=await (await post("/api/battle",{scenario,seed:42})).json();assert.deepEqual(result,simulate(scenario,{seed:42}));
  const summary=await (await post("/api/battle",{scenario:JSON.parse(readFileSync("examples/player-estimates.json","utf8")),seed:42,trace:false})).json();
  const cli=JSON.parse(execFileSync(process.execPath,["src/cli.mjs","battle","examples/player-estimates.json","42","--no-trace"],{encoding:"utf8"}));assert.deepEqual(summary,cli);

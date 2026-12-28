@@ -1,0 +1,74 @@
+import {test} from "node:test";
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {once} from "node:events";
+import {mkdtemp,rm} from "node:fs/promises";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {simulateV3} from "../src/v3.mjs";
+import {effectiveStats,cardById} from "../src/progression-v1.mjs";
+const sqlite=await import("node:sqlite").catch(()=>null);
+test("durable authoritative players: publish, challenge exact immutable snapshot, replay and restart", {skip:!sqlite,timeout:30000},async t=>{
+ const dir=await mkdtemp(join(tmpdir(),"trustcat-pvp-")),db=join(dir,"players.sqlite");
+ let child,base;
+ const start=async()=>{
+  child=spawn(process.execPath,["src/server.mjs","--player-db",db,"--port","18766"],{stdio:["ignore","pipe","pipe"]});
+  const [line]=await once(child.stdout,"data");assert.match(String(line),/18766/);base="http://127.0.0.1:18766/api/player-pvp/";
+ };
+ const stop=async()=>{if(child&&!child.killed){child.kill();await once(child,"exit");}};
+ t.after(async()=>{await stop();await rm(dir,{recursive:true,force:true});});
+ await start();
+ const req=(path,token,body)=>fetch(base+path,{method:body===undefined?"GET":"POST",headers:{...(token?{Authorization:"Bearer "+token}:{}),...(body!==undefined?{"Content-Type":"application/json"}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+ const ok=async(...args)=>{const r=await req(...args);const body=await r.json();assert.equal(r.status,200,JSON.stringify(body));return body;};
+ assert.equal((await ok("status")).enabled,true);
+ assert.equal((await req("me")).status,401);
+ const a=await ok("players",null,{name:"進攻玩家"}),b=await ok("players",null,{name:"防守玩家",seed:123,rules:{startGems:99999}});
+ assert.notEqual(a.id,b.id);assert.notEqual(a.token,b.token);assert.equal(b.state.wallet.gems,1000);
+ assert.equal((await req("me","0".repeat(64))).status,401);
+ assert.equal((await req("publish",b.token,{revision:9})).status,409);
+ const old=await ok("publish",b.token,{revision:0,team:{units:[{attack:99999}]}});
+ assert.equal(old.team.units.length,b.state.army.ids.length);assert.equal(old.team.units[0].attack,effectiveStats(b.state.owned[0],b.state.rules).attack);
+ assert.ok(!("state" in old)&&!("token" in old)&&!("wallet" in old));
+ assert.equal((await ok("publish",b.token,{revision:0})).id,old.id);
+ assert.deepEqual((await ok("teams",a.token)).teams,[old]);
+ assert.deepEqual((await ok("teams",b.token)).teams,[]);
+ assert.equal((await req("challenge",b.token,{revision:0,snapshotId:old.id})).status,400);
+ // Actual server-controlled training via same campaign reducer.
+ const unit=b.state.owned[0],element=cardById(unit.cardId).element;
+ const trained=await ok("action",b.token,{revision:0,action:{type:"train",uid:unit.uid,element,levels:2},state:{wallet:{gems:999999}}});
+ assert.equal(trained.revision,1);assert.equal(trained.state.owned[0].training[element],2);
+ assert.equal((await req("action",b.token,{revision:0,action:{type:"harvest"}})).status,409);
+ const beforeA=await ok("me",a.token),beforeB=await ok("me",b.token);
+ // The published defender stays old even after training.
+ const duel=await ok("challenge",a.token,{revision:0,snapshotId:old.id,seed:1,scenario:{teams:[]}});
+ assert.equal(duel.defenderSnapshotId,old.id);
+ assert.deepEqual(duel.scenario.teams[1].units,old.team.units.map(u=>({...u,id:"b"+u.cardId,x:duel.scenario.board.width-1-u.x})));
+ assert.deepEqual(duel.result,simulateV3(duel.scenario,{seed:duel.result.seed,trace:true}));
+ assert.deepEqual(await ok("me",a.token),beforeA);assert.deepEqual(await ok("me",b.token),beforeB);
+ assert.deepEqual(await ok("replay/"+duel.id,b.token),duel);
+ const crafted=await ok("action",b.token,{revision:1,action:{type:"craftUltimate",name:"醫心方",count:2}});
+ const equipped=await ok("action",b.token,{revision:crafted.revision,action:{type:"equipUltimate",name:"醫心方",caster:unit.uid,linker:b.state.army.ids[1]}});
+ const fresh=await ok("publish",b.token,{revision:equipped.revision});assert.notEqual(fresh.id,old.id);
+ assert.ok(fresh.team.units[0].skills.includes("爪磨"));
+ assert.equal(fresh.team.units[0].skillLevels.爪磨,1);
+ assert.equal(fresh.team.ultimates.length,1);
+ assert.equal((await ok("teams",a.token)).teams[0].id,fresh.id);
+ assert.equal((await req("challenge",a.token,{revision:0,snapshotId:old.id})).status,404);
+ const freshDuel=await ok("challenge",a.token,{revision:0,snapshotId:fresh.id});
+ for(const u of freshDuel.scenario.teams[1].units){const own=trained.state.owned.find(x=>x.cardId===u.cardId);assert.deepEqual(u.skills,own.skills);assert.equal(u.attack,effectiveStats(own,trained.state.rules).attack);}
+ assert.deepEqual(freshDuel.scenario.teams[1].ultimates,fresh.team.ultimates.map(u=>({...u,casterId:"b"+u.casterId.slice(1),linkerId:"b"+u.linkerId.slice(1)})));
+ assert.equal((await ok("me",b.token)).state.ultimateStock.醫心方,2);
+ const outsider=await ok("players",null,{name:"旁觀者"});
+ assert.equal((await req("replay/"+duel.id,outsider.token)).status,404);
+ // Two concurrent requests on one revision may not duplicate rewards.
+ const race=await Promise.all([req("action",a.token,{revision:0,action:{type:"harvest"}}),req("action",a.token,{revision:0,action:{type:"harvest"}})]);
+ assert.deepEqual(race.map(r=>r.status).sort(),[200,409]);
+ const durable=await ok("me",a.token);assert.equal(durable.revision,1);
+ await stop();await start();
+ assert.deepEqual(await ok("me",a.token),durable);
+ assert.deepEqual(await ok("replay/"+duel.id,a.token),duel);
+ assert.equal((await ok("history",b.token)).battles.length,2);
+ await ok("withdraw",b.token,{});
+ assert.ok(!(await ok("teams",a.token)).teams.some(x=>x.playerId===b.id));
+ assert.deepEqual(await ok("replay/"+freshDuel.id,a.token),freshDuel);
+});

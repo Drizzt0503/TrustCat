@@ -57,7 +57,7 @@ export function planAction(ctx,a,k,positions){
    // No offensive target, no pointless self-buff from an enemy-only skill.
    if(!score||(!nonSelfUseful&&k.selector.team==="enemy"))continue;
    // Prefer a useful action without unnecessary movement. Tie-break by stable scan order.
-   score-=p.path.length*ctx.r.actionMovePenalty;
+   score-=(p.cost??p.path.length)*ctx.r.actionMovePenalty;if(ctx.fc2&&ctx.directCaptain(a)&&k.selector.team==="enemy"&&targets.some(t=>t.captain))score+=.5;
    if(!best||score>best.score+1e-9)best={k,p,targets,score};
   }
  }
@@ -67,7 +67,7 @@ function runNonDamage(ctx,a,k,e,t){
  if(!living(t)||!ctx.condition(t,e.when))return;
  if(e.type!=="status"&&e.chance!==undefined&&e.chance!==1&&ctx.random()>=e.chance)return;
  if(e.type==="heal"){
-  const raw=ctx.player?playerHealRaw(ctx.stat(a,"virtue"),ctx.stat(a,"strategy"),ctx.stat(t,"virtue"),e.power,ctx.r)*ctx.stat(t,"receivedHealing"):ctx.stat(a,"virtue")*e.power*(1+ctx.stat(a,"strategy")/300);
+  const raw=ctx.fc2&&k.name==="陣中見舞"?(ctx.stat(a,"virtue")+1.4*Math.min(ctx.stat(a,"strategy"),140)+ctx.r.healTargetVirtueFactor*(ctx.stat(t,"virtue")-ctx.stat(a,"virtue")))*(e.power/1.2)*ctx.stat(t,"receivedHealing"):ctx.player?playerHealRaw(ctx.stat(a,"virtue"),ctx.stat(a,"strategy"),ctx.stat(t,"virtue"),e.power,ctx.r)*ctx.stat(t,"receivedHealing"):ctx.stat(a,"virtue")*e.power*(1+ctx.stat(a,"strategy")/300);
   const amount=Math.max(0,Math.min(t.maxHp-t.hp,Math.round(raw*ctx.stat(a,"healing"))));
   if(amount>0){t.hp+=amount;a.healing+=amount;ctx.emit("heal",a,{target:t.id,skill:k.name,amount});}
  }else if(e.type==="modify")ctx.addModifier(t,e,a,k);

@@ -1,0 +1,3852 @@
+{
+  "cards": {
+    "1001": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "1002": {
+      "value": 14,
+      "evidence": {
+        "jp": 14,
+        "zh": 14
+      },
+      "baseline": 14,
+      "confidence": "both-agree"
+    },
+    "1003": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "1004": {
+      "value": 51,
+      "evidence": {
+        "jp": 51,
+        "zh": 51
+      },
+      "baseline": 51,
+      "confidence": "both-agree"
+    },
+    "1005": {
+      "value": 72,
+      "evidence": {
+        "jp": 72,
+        "zh": 72
+      },
+      "baseline": 72,
+      "confidence": "both-agree"
+    },
+    "1006": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "1007": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "1008": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "1009": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "1010": {
+      "value": 93,
+      "evidence": {
+        "jp": 93,
+        "zh": 93
+      },
+      "baseline": 93,
+      "confidence": "both-agree"
+    },
+    "1011": {
+      "value": 84,
+      "evidence": {
+        "jp": 84,
+        "zh": 84
+      },
+      "baseline": 84,
+      "confidence": "both-agree"
+    },
+    "1012": {
+      "value": 28,
+      "evidence": {
+        "jp": 28,
+        "zh": 28
+      },
+      "baseline": 28,
+      "confidence": "both-agree"
+    },
+    "1013": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "1014": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "1015": {
+      "value": 16,
+      "evidence": {
+        "zh": 16
+      },
+      "baseline": 16,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1016": {
+      "value": 44,
+      "evidence": {
+        "zh": 44
+      },
+      "baseline": 44,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1017": {
+      "value": 18,
+      "evidence": {
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1018": {
+      "value": 10,
+      "evidence": {
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1019": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "1020": {
+      "value": 64,
+      "evidence": {
+        "zh": 64
+      },
+      "baseline": 64,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1021": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "1022": {
+      "value": 0,
+      "evidence": {
+        "zh": 0
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "1024": {
+      "value": 52,
+      "evidence": {
+        "zh": 52
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2001": {
+      "value": 44,
+      "evidence": {
+        "jp": 44,
+        "zh": 44
+      },
+      "baseline": 44,
+      "confidence": "both-agree"
+    },
+    "2002": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "2003": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "2004": {
+      "value": 38,
+      "evidence": {
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2005": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "2006": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "2007": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "2008": {
+      "value": 71,
+      "evidence": {
+        "zh": 71
+      },
+      "baseline": 71,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2009": {
+      "value": 64,
+      "evidence": {
+        "jp": 64,
+        "zh": 64
+      },
+      "baseline": 64,
+      "confidence": "both-agree"
+    },
+    "2010": {
+      "value": 82,
+      "evidence": {
+        "jp": 82,
+        "zh": 82
+      },
+      "baseline": 82,
+      "confidence": "both-agree"
+    },
+    "2011": {
+      "value": 45,
+      "evidence": {
+        "jp": 45,
+        "zh": 45
+      },
+      "baseline": 45,
+      "confidence": "both-agree"
+    },
+    "2012": {
+      "value": 88,
+      "evidence": {
+        "jp": 88,
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "both-agree"
+    },
+    "2013": {
+      "value": 16,
+      "evidence": {
+        "jp": 16,
+        "zh": 16
+      },
+      "baseline": 16,
+      "confidence": "both-agree"
+    },
+    "2014": {
+      "value": 52,
+      "evidence": {
+        "jp": 52,
+        "zh": 52
+      },
+      "baseline": 52,
+      "confidence": "both-agree"
+    },
+    "2015": {
+      "value": 16,
+      "evidence": {
+        "jp": 16,
+        "zh": 16
+      },
+      "baseline": 16,
+      "confidence": "both-agree"
+    },
+    "2016": {
+      "value": 93,
+      "evidence": {
+        "jp": 93,
+        "zh": 93
+      },
+      "baseline": 93,
+      "confidence": "both-agree"
+    },
+    "2017": {
+      "value": 10,
+      "evidence": {
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2018": {
+      "value": 28,
+      "evidence": {
+        "jp": 28,
+        "zh": 28
+      },
+      "baseline": 28,
+      "confidence": "both-agree"
+    },
+    "2019": {
+      "value": 94,
+      "evidence": {
+        "jp": 94,
+        "zh": 94
+      },
+      "baseline": 94,
+      "confidence": "both-agree"
+    },
+    "2020": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "2021": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "2022": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "2023": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "2024": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "2025": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "2026": {
+      "value": 99,
+      "evidence": {
+        "jp": 99,
+        "zh": 99
+      },
+      "baseline": 99,
+      "confidence": "both-agree"
+    },
+    "2027": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "2028": {
+      "value": 98,
+      "evidence": {
+        "jp": 98,
+        "zh": 98
+      },
+      "baseline": 98,
+      "confidence": "both-agree"
+    },
+    "2029": {
+      "value": 35,
+      "evidence": {
+        "jp": 35,
+        "zh": 35
+      },
+      "baseline": 35,
+      "confidence": "both-agree"
+    },
+    "2030": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "2031": {
+      "value": 40,
+      "evidence": {
+        "jp": 40,
+        "zh": 40
+      },
+      "baseline": 40,
+      "confidence": "both-agree"
+    },
+    "2032": {
+      "value": 98,
+      "evidence": {
+        "jp": 98,
+        "zh": 98
+      },
+      "baseline": 98,
+      "confidence": "both-agree"
+    },
+    "2033": {
+      "value": 5,
+      "evidence": {
+        "jp": 5,
+        "zh": 5
+      },
+      "baseline": 5,
+      "confidence": "both-agree"
+    },
+    "2034": {
+      "value": 75,
+      "evidence": {
+        "jp": 75,
+        "zh": 75
+      },
+      "baseline": 75,
+      "confidence": "both-agree"
+    },
+    "2035": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "2036": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "2037": {
+      "value": 40,
+      "evidence": {
+        "jp": 40,
+        "zh": 40
+      },
+      "baseline": 40,
+      "confidence": "both-agree"
+    },
+    "2038": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "2039": {
+      "value": 30,
+      "evidence": {
+        "jp": 30,
+        "zh": 30
+      },
+      "baseline": 30,
+      "confidence": "both-agree"
+    },
+    "2040": {
+      "value": 91,
+      "evidence": {
+        "jp": 91,
+        "zh": 91
+      },
+      "baseline": 91,
+      "confidence": "both-agree"
+    },
+    "2041": {
+      "value": 71,
+      "evidence": {
+        "jp": 71,
+        "zh": 71
+      },
+      "baseline": 71,
+      "confidence": "both-agree"
+    },
+    "2042": {
+      "value": 62,
+      "evidence": {
+        "jp": 62,
+        "zh": 62
+      },
+      "baseline": 62,
+      "confidence": "both-agree"
+    },
+    "2043": {
+      "value": 35,
+      "evidence": {
+        "jp": 35,
+        "zh": 35
+      },
+      "baseline": 35,
+      "confidence": "both-agree"
+    },
+    "2044": {
+      "value": 81,
+      "evidence": {
+        "jp": 81,
+        "zh": 81
+      },
+      "baseline": 81,
+      "confidence": "both-agree"
+    },
+    "2045": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "2046": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "2047": {
+      "value": 16,
+      "evidence": {
+        "jp": 16,
+        "zh": 16
+      },
+      "baseline": 16,
+      "confidence": "both-agree"
+    },
+    "2048": {
+      "value": 50,
+      "evidence": {
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2049": {
+      "value": 88,
+      "evidence": {
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2050": {
+      "value": 93,
+      "evidence": {
+        "jp": 93,
+        "zh": 93
+      },
+      "baseline": 93,
+      "confidence": "both-agree"
+    },
+    "2051": {
+      "value": 7,
+      "evidence": {
+        "zh": 7
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2052": {
+      "value": 51,
+      "evidence": {
+        "zh": 51
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "2053": {
+      "value": 30,
+      "evidence": {
+        "zh": 30
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3001": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "3002": {
+      "value": 59,
+      "evidence": {
+        "jp": 59,
+        "zh": 59
+      },
+      "baseline": 59,
+      "confidence": "both-agree"
+    },
+    "3003": {
+      "value": 71,
+      "evidence": {
+        "jp": 71,
+        "zh": 71
+      },
+      "baseline": 71,
+      "confidence": "both-agree"
+    },
+    "3004": {
+      "value": 51,
+      "evidence": {
+        "jp": 51,
+        "zh": 51
+      },
+      "baseline": 51,
+      "confidence": "both-agree"
+    },
+    "3005": {
+      "value": 15,
+      "evidence": {
+        "jp": 15
+      },
+      "baseline": 15,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3006": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "3007": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "3008": {
+      "value": 95,
+      "evidence": {
+        "jp": 95,
+        "zh": 95
+      },
+      "baseline": 95,
+      "confidence": "both-agree"
+    },
+    "3009": {
+      "value": 40,
+      "evidence": {
+        "jp": 40,
+        "zh": 40
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "3010": {
+      "value": 4,
+      "evidence": {
+        "jp": 4,
+        "zh": 4
+      },
+      "baseline": 4,
+      "confidence": "both-agree"
+    },
+    "3011": {
+      "value": 16,
+      "evidence": {
+        "jp": 16,
+        "zh": 16
+      },
+      "baseline": 16,
+      "confidence": "both-agree"
+    },
+    "3012": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3013": {
+      "value": 30,
+      "evidence": {
+        "jp": 30,
+        "zh": 30
+      },
+      "baseline": 30,
+      "confidence": "both-agree"
+    },
+    "3014": {
+      "value": 88,
+      "evidence": {
+        "jp": 88,
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "both-agree"
+    },
+    "3015": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "3016": {
+      "value": 88,
+      "evidence": {
+        "jp": 88,
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "both-agree"
+    },
+    "3017": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "3018": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "3019": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "3020": {
+      "value": 2,
+      "evidence": {
+        "jp": 2,
+        "zh": 2
+      },
+      "baseline": 2,
+      "confidence": "both-agree"
+    },
+    "3021": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "3022": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "3023": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "3024": {
+      "value": 88,
+      "evidence": {
+        "jp": 88,
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "both-agree"
+    },
+    "3025": {
+      "value": 84,
+      "evidence": {
+        "jp": 84,
+        "zh": 84
+      },
+      "baseline": 84,
+      "confidence": "both-agree"
+    },
+    "3026": {
+      "value": 36,
+      "evidence": {
+        "jp": 36,
+        "zh": 36
+      },
+      "baseline": 36,
+      "confidence": "both-agree"
+    },
+    "3027": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "3028": {
+      "value": 76,
+      "evidence": {
+        "jp": 76,
+        "zh": 76
+      },
+      "baseline": 76,
+      "confidence": "both-agree"
+    },
+    "3029": {
+      "value": 51,
+      "evidence": {
+        "jp": 51,
+        "zh": 51
+      },
+      "baseline": 51,
+      "confidence": "both-agree"
+    },
+    "3030": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "3031": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zhAmbiguous": [
+          12,
+          37
+        ]
+      },
+      "baseline": 12,
+      "confidence": "jp-explicit-38-zh-conflicting-12-and-37-baseline-12"
+    },
+    "3032": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "3033": {
+      "value": 86,
+      "evidence": {
+        "jp": 86,
+        "zh": 86
+      },
+      "baseline": 86,
+      "confidence": "both-agree"
+    },
+    "3034": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3035": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "3036": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "3037": {
+      "value": 51,
+      "evidence": {
+        "jp": 51,
+        "zh": 51
+      },
+      "baseline": 51,
+      "confidence": "both-agree"
+    },
+    "3038": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "3039": {
+      "value": 2,
+      "evidence": {
+        "jp": 2,
+        "zh": 2
+      },
+      "baseline": 2,
+      "confidence": "both-agree"
+    },
+    "3040": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3041": {
+      "value": 30,
+      "evidence": {
+        "jp": 30,
+        "zh": 30
+      },
+      "baseline": 30,
+      "confidence": "both-agree"
+    },
+    "3042": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "3043": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3044": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "3045": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "3046": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3047": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3048": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "3049": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "3050": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "3051": {
+      "value": 98,
+      "evidence": {
+        "jp": 98,
+        "zh": 97
+      },
+      "baseline": 98,
+      "confidence": "earlier-main-and-jp-agree-zh-conflict"
+    },
+    "3052": {
+      "value": 7,
+      "evidence": {
+        "jp": 7,
+        "zh": 7
+      },
+      "baseline": 7,
+      "confidence": "both-agree"
+    },
+    "3053": {
+      "value": 46,
+      "evidence": {
+        "jp": 46,
+        "zh": 46
+      },
+      "baseline": 46,
+      "confidence": "both-agree"
+    },
+    "3054": {
+      "value": 64,
+      "evidence": {
+        "jp": 64,
+        "zh": 64
+      },
+      "baseline": 64,
+      "confidence": "both-agree"
+    },
+    "3055": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "3056": {
+      "value": 34,
+      "evidence": {
+        "jp": 34,
+        "zh": 34
+      },
+      "baseline": 34,
+      "confidence": "both-agree"
+    },
+    "3057": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "3058": {
+      "value": 43,
+      "evidence": {
+        "jp": 43,
+        "zh": 43
+      },
+      "baseline": 43,
+      "confidence": "both-agree"
+    },
+    "3059": {
+      "value": 98,
+      "evidence": {
+        "zh": 98
+      },
+      "baseline": 98,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3060": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "3061": {
+      "value": 35,
+      "evidence": {
+        "jp": 35,
+        "zh": 35
+      },
+      "baseline": 35,
+      "confidence": "both-agree"
+    },
+    "3062": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "3063": {
+      "value": 99,
+      "evidence": {
+        "jp": 99,
+        "zh": 99
+      },
+      "baseline": 99,
+      "confidence": "both-agree"
+    },
+    "3064": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3065": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3066": {
+      "value": 58,
+      "evidence": {
+        "jp": 58,
+        "zh": 58
+      },
+      "baseline": 58,
+      "confidence": "both-agree"
+    },
+    "3067": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3068": {
+      "value": 2,
+      "evidence": {
+        "jp": 2,
+        "zh": 2
+      },
+      "baseline": 2,
+      "confidence": "both-agree"
+    },
+    "3069": {
+      "value": 30,
+      "evidence": {
+        "jp": 30,
+        "zh": 30
+      },
+      "baseline": 30,
+      "confidence": "both-agree"
+    },
+    "3070": {
+      "value": 36,
+      "evidence": {
+        "jp": 36,
+        "zh": 36
+      },
+      "baseline": 36,
+      "confidence": "both-agree"
+    },
+    "3071": {
+      "value": 84,
+      "evidence": {
+        "jp": 84,
+        "zh": 84
+      },
+      "baseline": 84,
+      "confidence": "both-agree"
+    },
+    "3072": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "3073": {
+      "value": 74,
+      "evidence": {
+        "jp": 74,
+        "zh": 74
+      },
+      "baseline": 74,
+      "confidence": "both-agree"
+    },
+    "3074": {
+      "value": 45,
+      "evidence": {
+        "jp": 45,
+        "zh": 45
+      },
+      "baseline": 45,
+      "confidence": "both-agree"
+    },
+    "3075": {
+      "value": 97,
+      "evidence": {
+        "jp": 97,
+        "zh": 97
+      },
+      "baseline": 97,
+      "confidence": "both-agree"
+    },
+    "3076": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3077": {
+      "value": 73,
+      "evidence": {
+        "jp": 73,
+        "zh": 73
+      },
+      "baseline": 73,
+      "confidence": "both-agree"
+    },
+    "3078": {
+      "value": 48,
+      "evidence": {
+        "jp": 48,
+        "zh": 48
+      },
+      "baseline": 48,
+      "confidence": "both-agree"
+    },
+    "3079": {
+      "value": 28,
+      "evidence": {
+        "jp": 28,
+        "zh": 28
+      },
+      "baseline": 28,
+      "confidence": "both-agree"
+    },
+    "3080": {
+      "value": 21,
+      "evidence": {
+        "jp": 21,
+        "zh": 21
+      },
+      "baseline": 21,
+      "confidence": "both-agree"
+    },
+    "3082": {
+      "value": 49,
+      "evidence": {
+        "jp": 49,
+        "zh": 49
+      },
+      "baseline": 49,
+      "confidence": "both-agree"
+    },
+    "3083": {
+      "value": 84,
+      "evidence": {
+        "jp": 84,
+        "zh": 84
+      },
+      "baseline": 84,
+      "confidence": "both-agree"
+    },
+    "3084": {
+      "value": 22,
+      "evidence": {
+        "jp": 22,
+        "zh": 22
+      },
+      "baseline": 22,
+      "confidence": "both-agree"
+    },
+    "3085": {
+      "value": 72,
+      "evidence": {
+        "jp": 72,
+        "zh": 72
+      },
+      "baseline": 72,
+      "confidence": "both-agree"
+    },
+    "3086": {
+      "value": 32,
+      "evidence": {
+        "jp": 32,
+        "zh": 32
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "3087": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "3088": {
+      "value": 70,
+      "evidence": {
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3089": {
+      "value": 89,
+      "evidence": {
+        "jp": 89,
+        "zh": 89
+      },
+      "baseline": 89,
+      "confidence": "both-agree"
+    },
+    "3090": {
+      "value": 59,
+      "evidence": {
+        "jp": 59,
+        "zh": 59
+      },
+      "baseline": 59,
+      "confidence": "both-agree"
+    },
+    "3091": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "3092": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "3093": {
+      "value": 36,
+      "evidence": {
+        "jp": 36,
+        "zh": 36
+      },
+      "baseline": 36,
+      "confidence": "both-agree"
+    },
+    "3094": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "3095": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "3096": {
+      "value": 50,
+      "evidence": {
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3097": {
+      "value": 52,
+      "evidence": {
+        "jp": 52,
+        "zh": 52
+      },
+      "baseline": 52,
+      "confidence": "both-agree"
+    },
+    "3098": {
+      "value": 10,
+      "evidence": {
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3099": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "3100": {
+      "value": 94,
+      "evidence": {
+        "zh": 94
+      },
+      "baseline": 94,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3101": {
+      "value": 90,
+      "evidence": {
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3102": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "3104": {
+      "value": 74,
+      "evidence": {
+        "jp": 74
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3105": {
+      "value": 52,
+      "evidence": {
+        "jp": 52,
+        "zh": 52
+      },
+      "baseline": 52,
+      "confidence": "both-agree"
+    },
+    "3106": {
+      "value": 1,
+      "evidence": {
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3107": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "3108": {
+      "value": 30,
+      "evidence": {
+        "zh": 30
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3109": {
+      "value": 42,
+      "evidence": {
+        "jp": 42,
+        "zh": 42
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "4001": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "4002": {
+      "value": 14,
+      "evidence": {
+        "jp": 14,
+        "zh": 14
+      },
+      "baseline": 14,
+      "confidence": "both-agree"
+    },
+    "4003": {
+      "value": 84,
+      "evidence": {
+        "jp": 84,
+        "zh": 84
+      },
+      "baseline": 84,
+      "confidence": "both-agree"
+    },
+    "4004": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "4005": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4006": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "4007": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4008": {
+      "value": 5,
+      "evidence": {
+        "jp": 5,
+        "zh": 5
+      },
+      "baseline": 5,
+      "confidence": "both-agree"
+    },
+    "4009": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "4010": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "4011": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4012": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "4013": {
+      "value": 41,
+      "evidence": {
+        "jp": 41,
+        "zh": 41
+      },
+      "baseline": 41,
+      "confidence": "both-agree"
+    },
+    "4014": {
+      "value": 2,
+      "evidence": {
+        "jp": 2,
+        "zh": 2
+      },
+      "baseline": 2,
+      "confidence": "both-agree"
+    },
+    "4015": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4016": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "4017": {
+      "value": 92,
+      "evidence": {
+        "jp": 92,
+        "zh": 92
+      },
+      "baseline": 92,
+      "confidence": "both-agree"
+    },
+    "4018": {
+      "value": 55,
+      "evidence": {
+        "jp": 55,
+        "zh": 55
+      },
+      "baseline": 55,
+      "confidence": "both-agree"
+    },
+    "4019": {
+      "value": 48,
+      "evidence": {
+        "jp": 48,
+        "zh": 48
+      },
+      "baseline": 48,
+      "confidence": "both-agree"
+    },
+    "4020": {
+      "value": 76,
+      "evidence": {
+        "jp": 76,
+        "zh": 76
+      },
+      "baseline": 76,
+      "confidence": "both-agree"
+    },
+    "4021": {
+      "value": 38,
+      "evidence": {
+        "jp": 38,
+        "zh": 38
+      },
+      "baseline": 38,
+      "confidence": "both-agree"
+    },
+    "4022": {
+      "value": 59,
+      "evidence": {
+        "jp": 59,
+        "zh": 59
+      },
+      "baseline": 59,
+      "confidence": "both-agree"
+    },
+    "4023": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4024": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4025": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "4026": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4027": {
+      "value": 64,
+      "evidence": {
+        "jp": 64,
+        "zh": 64
+      },
+      "baseline": 64,
+      "confidence": "both-agree"
+    },
+    "4028": {
+      "value": 22,
+      "evidence": {
+        "jp": 22,
+        "zh": 22
+      },
+      "baseline": 22,
+      "confidence": "both-agree"
+    },
+    "4029": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4030": {
+      "value": 28,
+      "evidence": {
+        "jp": 28,
+        "zh": 28
+      },
+      "baseline": 28,
+      "confidence": "both-agree"
+    },
+    "4031": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "4032": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4033": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "4034": {
+      "value": 75,
+      "evidence": {
+        "jp": 75,
+        "zh": 75
+      },
+      "baseline": 75,
+      "confidence": "both-agree"
+    },
+    "4035": {
+      "value": 15,
+      "evidence": {
+        "jp": 15,
+        "zh": 15
+      },
+      "baseline": 15,
+      "confidence": "both-agree"
+    },
+    "4036": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "4037": {
+      "value": 94,
+      "evidence": {
+        "jp": 94,
+        "zh": 94
+      },
+      "baseline": 94,
+      "confidence": "both-agree"
+    },
+    "4039": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "4040": {
+      "value": 35,
+      "evidence": {
+        "jp": 35,
+        "zh": 35
+      },
+      "baseline": 35,
+      "confidence": "both-agree"
+    },
+    "4041": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4042": {
+      "value": 80,
+      "evidence": {
+        "jp": 80,
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "both-agree"
+    },
+    "4043": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4044": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "4045": {
+      "value": 4,
+      "evidence": {
+        "jp": 4,
+        "zh": 4
+      },
+      "baseline": 4,
+      "confidence": "both-agree"
+    },
+    "4046": {
+      "value": 39,
+      "evidence": {
+        "jp": 39,
+        "zh": 39
+      },
+      "baseline": 39,
+      "confidence": "both-agree"
+    },
+    "4047": {
+      "value": 93,
+      "evidence": {
+        "jp": 93,
+        "zh": 93
+      },
+      "baseline": 93,
+      "confidence": "both-agree"
+    },
+    "4048": {
+      "value": 57,
+      "evidence": {
+        "jp": 57,
+        "zh": 57
+      },
+      "baseline": 57,
+      "confidence": "both-agree"
+    },
+    "4049": {
+      "value": 56,
+      "evidence": {
+        "jp": 56,
+        "zh": 56
+      },
+      "baseline": 56,
+      "confidence": "both-agree"
+    },
+    "4050": {
+      "value": 30,
+      "evidence": {
+        "jp": 30,
+        "zh": 30
+      },
+      "baseline": 30,
+      "confidence": "both-agree"
+    },
+    "4051": {
+      "value": 15,
+      "evidence": {
+        "jp": 15,
+        "zh": 15
+      },
+      "baseline": 15,
+      "confidence": "both-agree"
+    },
+    "4052": {
+      "value": 12,
+      "evidence": {
+        "jp": 12,
+        "zh": 12
+      },
+      "baseline": 12,
+      "confidence": "both-agree"
+    },
+    "4053": {
+      "value": 67,
+      "evidence": {
+        "jp": 67,
+        "zh": 67
+      },
+      "baseline": 67,
+      "confidence": "both-agree"
+    },
+    "4054": {
+      "value": 14,
+      "evidence": {
+        "jp": 14,
+        "zh": 14
+      },
+      "baseline": 14,
+      "confidence": "both-agree"
+    },
+    "4055": {
+      "value": 60,
+      "evidence": {
+        "jp": 60,
+        "zh": 60
+      },
+      "baseline": 60,
+      "confidence": "both-agree"
+    },
+    "4056": {
+      "value": 60,
+      "evidence": {
+        "jp": 60,
+        "zh": 60
+      },
+      "baseline": 60,
+      "confidence": "both-agree"
+    },
+    "4057": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "4058": {
+      "value": 50,
+      "evidence": {
+        "jp": 50,
+        "zh": 50
+      },
+      "baseline": 50,
+      "confidence": "both-agree"
+    },
+    "4059": {
+      "value": 45,
+      "evidence": {
+        "jp": 45,
+        "zh": 45
+      },
+      "baseline": 45,
+      "confidence": "both-agree"
+    },
+    "4060": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4061": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "both-agree"
+    },
+    "4062": {
+      "value": 1,
+      "evidence": {
+        "jp": 1,
+        "zh": 1
+      },
+      "baseline": 1,
+      "confidence": "both-agree"
+    },
+    "4063": {
+      "value": 60,
+      "evidence": {
+        "jp": 60,
+        "zh": 60
+      },
+      "baseline": 60,
+      "confidence": "both-agree"
+    },
+    "4064": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4065": {
+      "value": 70,
+      "evidence": {
+        "jp": 70,
+        "zh": 70
+      },
+      "baseline": 70,
+      "confidence": "both-agree"
+    },
+    "4066": {
+      "value": 35,
+      "evidence": {
+        "jp": 35,
+        "zh": 35
+      },
+      "baseline": 35,
+      "confidence": "both-agree"
+    },
+    "4067": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4068": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4069": {
+      "value": 7,
+      "evidence": {
+        "jp": 7,
+        "zh": 7
+      },
+      "baseline": 7,
+      "confidence": "both-agree"
+    },
+    "4070": {
+      "value": 90,
+      "evidence": {
+        "jp": 90,
+        "zh": 90
+      },
+      "baseline": 90,
+      "confidence": "both-agree"
+    },
+    "4071": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "4072": {
+      "value": 18,
+      "evidence": {
+        "jp": 18,
+        "zh": 18
+      },
+      "baseline": 18,
+      "confidence": "both-agree"
+    },
+    "4073": {
+      "value": 98,
+      "evidence": {
+        "jp": 98,
+        "zh": 98
+      },
+      "baseline": 98,
+      "confidence": "both-agree"
+    },
+    "4074": {
+      "value": 78,
+      "evidence": {
+        "jp": 78,
+        "zh": 78
+      },
+      "baseline": 78,
+      "confidence": "both-agree"
+    },
+    "4075": {
+      "value": 8,
+      "evidence": {
+        "jp": 8,
+        "zh": 8
+      },
+      "baseline": 8,
+      "confidence": "both-agree"
+    },
+    "4076": {
+      "value": 10,
+      "evidence": {
+        "jp": 10,
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "both-agree"
+    },
+    "4077": {
+      "value": 89,
+      "evidence": {
+        "jp": 89,
+        "zh": 89
+      },
+      "baseline": 89,
+      "confidence": "both-agree"
+    },
+    "4078": {
+      "value": 52,
+      "evidence": {
+        "jp": 52,
+        "zh": 52
+      },
+      "baseline": 52,
+      "confidence": "both-agree"
+    },
+    "4079": {
+      "value": 20,
+      "evidence": {
+        "jp": 20,
+        "zh": 20
+      },
+      "baseline": 20,
+      "confidence": "both-agree"
+    },
+    "4080": {
+      "value": 74,
+      "evidence": {
+        "jp": 74,
+        "zh": 74
+      },
+      "baseline": 74,
+      "confidence": "both-agree"
+    },
+    "4081": {
+      "value": 17,
+      "evidence": {
+        "jp": 17,
+        "zh": 17
+      },
+      "baseline": 17,
+      "confidence": "both-agree"
+    },
+    "4082": {
+      "value": 76,
+      "evidence": {
+        "jp": 76,
+        "zh": 76
+      },
+      "baseline": 76,
+      "confidence": "both-agree"
+    },
+    "4083": {
+      "value": 79,
+      "evidence": {
+        "jp": 79,
+        "zh": 79
+      },
+      "baseline": 79,
+      "confidence": "both-agree"
+    },
+    "4085": {
+      "value": 60,
+      "evidence": {
+        "jp": 60,
+        "zh": 60
+      },
+      "baseline": 60,
+      "confidence": "both-agree"
+    },
+    "4086": {
+      "value": 79,
+      "evidence": {
+        "jp": 79,
+        "zh": 79
+      },
+      "baseline": 79,
+      "confidence": "both-agree"
+    },
+    "4087": {
+      "value": 11,
+      "evidence": {
+        "jp": 11,
+        "zh": 11
+      },
+      "baseline": 11,
+      "confidence": "both-agree"
+    },
+    "4088": {
+      "value": 28,
+      "evidence": {
+        "jp": 28,
+        "zh": 28
+      },
+      "baseline": 28,
+      "confidence": "both-agree"
+    },
+    "4089": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "4093": {
+      "value": 40,
+      "evidence": {
+        "jp": 40,
+        "zh": 40
+      },
+      "baseline": 40,
+      "confidence": "both-agree"
+    },
+    "4094": {
+      "value": 95,
+      "evidence": {
+        "jp": 95,
+        "zh": 95
+      },
+      "baseline": 95,
+      "confidence": "both-agree"
+    },
+    "4095": {
+      "value": 0,
+      "evidence": {
+        "jp": 0,
+        "zh": 0
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "4096": {
+      "value": 27,
+      "evidence": {
+        "jp": 27,
+        "zh": 27
+      },
+      "baseline": null,
+      "confidence": "both-agree"
+    },
+    "5001": {
+      "value": 0,
+      "evidence": {
+        "zh": 0
+      },
+      "baseline": 0,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5002": {
+      "value": 5,
+      "evidence": {
+        "zh": 5
+      },
+      "baseline": 5,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5003": {
+      "value": 45,
+      "evidence": {
+        "jp": 45,
+        "zh": 45
+      },
+      "baseline": 45,
+      "confidence": "both-agree"
+    },
+    "5004": {
+      "value": 80,
+      "evidence": {
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5005": {
+      "value": 85,
+      "evidence": {
+        "jp": 85,
+        "zh": 85
+      },
+      "baseline": 85,
+      "confidence": "both-agree"
+    },
+    "5006": {
+      "value": 51,
+      "evidence": {
+        "zh": 51
+      },
+      "baseline": 51,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5007": {
+      "value": 10,
+      "evidence": {
+        "zh": 10
+      },
+      "baseline": 10,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5008": {
+      "value": 88,
+      "evidence": {
+        "zh": 88
+      },
+      "baseline": 88,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5009": {
+      "value": 80,
+      "evidence": {
+        "zh": 80
+      },
+      "baseline": 80,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "5011": {
+      "value": 90,
+      "evidence": {
+        "zh": 90
+      },
+      "baseline": null,
+      "confidence": "one-archive-explicit-card-path"
+    },
+    "3103": {
+      "value": 50,
+      "confidence": "same-name-family-proxy-both-archives",
+      "evidence": {
+        "jpFamily": 50,
+        "zhFamily": 50,
+        "relative": "2022"
+      },
+      "baseline": null
+    },
+    "5000": {
+      "value": 38,
+      "confidence": "baseline-2012-and-same-name-jp-family",
+      "evidence": {
+        "baseline": 38,
+        "jpFamily": 38,
+        "relative": "1007"
+      },
+      "baseline": 38
+    }
+  },
+  "missingExactCards": [
+    [
+      "3103",
+      "立花誾千代",
+      null,
+      {
+        "zh": "/wiki/%E7%AB%8B%E5%96%B5%E8%AA%BE%E5%8D%83%E4%BB%A3%28%E7%8F%8D%29",
+        "jp": "/wiki/%E3%81%9F%E3%81%A1%E3%81%B0%E3%83%8B%E3%83%A3%E8%AA%BE%E5%8D%83%E4%BB%A3%28%E7%8F%8D%29"
+      }
+    ],
+    [
+      "3111",
+      "福島市松",
+      null,
+      {
+        "zh": "/wiki/%E7%A6%8F%E5%B3%B6%E5%96%B5%E6%9D%BE",
+        "jp": "/wiki/%E7%A6%8F%E5%B3%B6%E3%81%84%E3%81%A1%E3%83%9F%E3%83%A3%E3%81%A4"
+      }
+    ],
+    [
+      "5000",
+      "伊達政宗",
+      38,
+      {
+        "zh": "/wiki/%E5%92%AA%E9%81%94%E6%94%BF%E5%AE%97%28%E5%AF%B6%29",
+        "jp": "/wiki/%E4%BC%8A%E9%81%94%E3%81%BE%E3%82%B7%E3%83%A3%E3%83%A0%E3%81%AD%28%E5%AE%9D%29"
+      }
+    ]
+  ],
+  "remainingUnresolved": [
+    "3111"
+  ],
+  "specialPairModifiers": {
+    "1002:1003": {
+      "modifier": -10,
+      "evidence": [
+        {
+          "modifier": -10,
+          "uncertain": false,
+          "sourceName": "織田信喵",
+          "targetName": "阿市喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -10,
+          "uncertain": false,
+          "sourceName": "阿市喵",
+          "targetName": "織田信喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1003:3061": {
+      "modifier": 15,
+      "evidence": [
+        {
+          "modifier": 15,
+          "uncertain": false,
+          "sourceName": "織田信喵",
+          "targetName": "阿艷喵",
+          "language": "zh"
+        },
+        {
+          "modifier": 15,
+          "uncertain": false,
+          "sourceName": "阿艷喵",
+          "targetName": "織田信喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1003:4089": {
+      "modifier": -15,
+      "evidence": [
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "織田信喵",
+          "targetName": "五德喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "五德喵",
+          "targetName": "織田信喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1003:2001": {
+      "modifier": 6,
+      "evidence": [
+        {
+          "modifier": 6,
+          "uncertain": false,
+          "sourceName": "織田信喵",
+          "targetName": "明智喵秀",
+          "language": "zh"
+        },
+        {
+          "modifier": 6,
+          "uncertain": false,
+          "sourceName": "明智喵秀",
+          "targetName": "織田信喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "4061:4073": {
+      "modifier": -2,
+      "evidence": [
+        {
+          "modifier": -2,
+          "uncertain": false,
+          "sourceName": "千代喵",
+          "targetName": "喵內一豐",
+          "language": "zh"
+        },
+        {
+          "modifier": -2,
+          "uncertain": false,
+          "sourceName": "喵內一豐",
+          "targetName": "千代喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2023:3044": {
+      "modifier": -15,
+      "evidence": [
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "喵臣秀賴",
+          "targetName": "茶茶喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "茶茶喵",
+          "targetName": "喵臣秀賴",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1009:3044": {
+      "modifier": -10,
+      "evidence": [
+        {
+          "modifier": -10,
+          "uncertain": false,
+          "sourceName": "喵臣秀賴",
+          "targetName": "喵臣秀吉",
+          "language": "zh"
+        },
+        {
+          "modifier": -10,
+          "uncertain": false,
+          "sourceName": "喵臣秀吉",
+          "targetName": "喵臣秀頼",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "3055:3092": {
+      "modifier": -9,
+      "evidence": [
+        {
+          "modifier": -9,
+          "uncertain": false,
+          "sourceName": "最上義喵",
+          "targetName": "義姬喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -9,
+          "uncertain": false,
+          "sourceName": "義姬喵",
+          "targetName": "最上義喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2028:3068": {
+      "modifier": -4,
+      "evidence": [
+        {
+          "modifier": -4,
+          "uncertain": false,
+          "sourceName": "豪姬喵",
+          "targetName": "前喵利家",
+          "language": "zh"
+        },
+        {
+          "modifier": -4,
+          "uncertain": false,
+          "sourceName": "前喵利家",
+          "targetName": "豪姬喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2018:4014": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "細川貓興",
+          "targetName": "伽羅喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "伽羅喵",
+          "targetName": "細川貓興",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1003:2051": {
+      "modifier": 43,
+      "evidence": [
+        {
+          "modifier": 43,
+          "uncertain": false,
+          "sourceName": "松永貓秀(稀)",
+          "targetName": "織田信喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1013:3021": {
+      "modifier": -25,
+      "evidence": [
+        {
+          "modifier": -25,
+          "uncertain": false,
+          "sourceName": "綾喵",
+          "targetName": "上杉喵勝",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1014:3066": {
+      "modifier": -48,
+      "evidence": [
+        {
+          "modifier": -48,
+          "uncertain": false,
+          "sourceName": "貓泉信綱",
+          "targetName": "北貓具教",
+          "language": "zh"
+        },
+        {
+          "modifier": -48,
+          "uncertain": false,
+          "sourceName": "北貓具教",
+          "targetName": "貓泉信綱",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1008:4089": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "德喵家康",
+          "targetName": "五德喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "五德喵",
+          "targetName": "德喵家康",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1008:4085": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "德喵家康",
+          "targetName": "瀨名喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "瀨名喵",
+          "targetName": "德喵家康",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1007:3092": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "義姬喵",
+          "targetName": "咪達政宗",
+          "language": "zh"
+        },
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "咪達政宗",
+          "targetName": "義姬喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2022:3011": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "立喵宗茂",
+          "targetName": "立喵誾千代",
+          "language": "zh"
+        },
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "立喵誾千代",
+          "targetName": "立喵宗茂",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2022:2047": {
+      "modifier": -20,
+      "evidence": [
+        {
+          "modifier": -20,
+          "uncertain": false,
+          "sourceName": "立喵道雪",
+          "targetName": "立喵誾千代",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2009:3038": {
+      "modifier": 6,
+      "evidence": [
+        {
+          "modifier": 6,
+          "uncertain": false,
+          "sourceName": "陶喵賢",
+          "targetName": "貓利元就",
+          "language": "zh"
+        },
+        {
+          "modifier": 6,
+          "uncertain": false,
+          "sourceName": "貓利元就",
+          "targetName": "陶喵賢",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2011:3057": {
+      "modifier": 25,
+      "evidence": [
+        {
+          "modifier": 25,
+          "uncertain": false,
+          "sourceName": "百地喵太夫",
+          "targetName": "石川貓右衛門",
+          "language": "zh"
+        },
+        {
+          "modifier": 25,
+          "uncertain": false,
+          "sourceName": "石川貓右衛門",
+          "targetName": "百地喵太夫",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "3070:4078": {
+      "modifier": 34,
+      "evidence": [
+        {
+          "modifier": 34,
+          "uncertain": false,
+          "sourceName": "諏訪喵",
+          "targetName": "三條喵",
+          "language": "zh"
+        },
+        {
+          "modifier": 34,
+          "uncertain": false,
+          "sourceName": "三條喵",
+          "targetName": "諏訪喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "3016:4021": {
+      "modifier": -50,
+      "evidence": [
+        {
+          "modifier": -50,
+          "uncertain": false,
+          "sourceName": "尼子晴喵",
+          "targetName": "山喵鹿介",
+          "language": "zh"
+        },
+        {
+          "modifier": -50,
+          "uncertain": false,
+          "sourceName": "山喵鹿介",
+          "targetName": "尼子晴喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "3018:3054": {
+      "modifier": -14,
+      "evidence": [
+        {
+          "modifier": -14,
+          "uncertain": false,
+          "sourceName": "足利義喵",
+          "targetName": "貓利輝元",
+          "language": "zh"
+        },
+        {
+          "modifier": -14,
+          "uncertain": false,
+          "sourceName": "貓利輝元",
+          "targetName": "足利義喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "3054:4074": {
+      "modifier": -14,
+      "evidence": [
+        {
+          "modifier": -14,
+          "uncertain": false,
+          "sourceName": "貓利輝元",
+          "targetName": "貓利隆元",
+          "language": "zh"
+        },
+        {
+          "modifier": -14,
+          "uncertain": false,
+          "sourceName": "貓利隆元",
+          "targetName": "貓利輝元",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2009:3016": {
+      "modifier": 21,
+      "evidence": [
+        {
+          "modifier": 21,
+          "uncertain": false,
+          "sourceName": "貓利元就",
+          "targetName": "山喵鹿介",
+          "language": "zh"
+        },
+        {
+          "modifier": 21,
+          "uncertain": false,
+          "sourceName": "山喵鹿介",
+          "targetName": "貓利元就",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "4032:4043": {
+      "modifier": -15,
+      "evidence": [
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "菊姬喵",
+          "targetName": "阿船喵",
+          "language": "zh"
+        },
+        {
+          "modifier": -15,
+          "uncertain": false,
+          "sourceName": "阿船喵",
+          "targetName": "菊姬喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2005:2034": {
+      "modifier": -5,
+      "evidence": [
+        {
+          "modifier": -5,
+          "uncertain": false,
+          "sourceName": "鶴姬喵",
+          "targetName": "村上喵吉",
+          "language": "zh"
+        },
+        {
+          "modifier": -5,
+          "uncertain": false,
+          "sourceName": "村上喵吉",
+          "targetName": "鶴姬喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2034:3003": {
+      "modifier": -4,
+      "evidence": [
+        {
+          "modifier": -4,
+          "uncertain": false,
+          "sourceName": "小喵川隆景",
+          "targetName": "村上喵吉",
+          "language": "zh"
+        },
+        {
+          "modifier": -4,
+          "uncertain": false,
+          "sourceName": "村上喵吉",
+          "targetName": "小喵川隆景",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1011:2028": {
+      "modifier": 36,
+      "evidence": [
+        {
+          "modifier": 36,
+          "uncertain": false,
+          "sourceName": "前喵慶次",
+          "targetName": "前喵利家",
+          "language": "zh"
+        },
+        {
+          "modifier": 36,
+          "uncertain": false,
+          "sourceName": "前喵利家",
+          "targetName": "前喵慶次",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "2012:2038": {
+      "modifier": -2,
+      "evidence": [
+        {
+          "modifier": -2,
+          "uncertain": false,
+          "sourceName": "出雲阿喵",
+          "targetName": "名古屋貓三郎",
+          "language": "zh"
+        },
+        {
+          "modifier": -2,
+          "uncertain": false,
+          "sourceName": "名古屋貓三郎",
+          "targetName": "出雲阿喵",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1009:2019": {
+      "modifier": -4,
+      "evidence": [
+        {
+          "modifier": -4,
+          "uncertain": false,
+          "sourceName": "喵臣秀吉",
+          "targetName": "黑喵官兵衛",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    },
+    "1009:3019": {
+      "modifier": -5,
+      "evidence": [
+        {
+          "modifier": -5,
+          "uncertain": false,
+          "sourceName": "喵臣秀吉",
+          "targetName": "喵國寺惠瓊",
+          "language": "zh"
+        }
+      ],
+      "confidence": "exact-zh-path-pair"
+    }
+  },
+  "unmappedSpecial": [],
+  "specialRaw": [
+    {
+      "language": "jp",
+      "name": "織田のぶニャが",
+      "path": "/wiki/織田のぶニャが",
+      "modifiers": "お市-10、おつや+15、五徳-15、光秀+6"
+    },
+    {
+      "language": "jp",
+      "name": "千代ニャン",
+      "path": "/wiki/千代ニャン",
+      "modifiers": "一豊-2"
+    },
+    {
+      "language": "jp",
+      "name": "とよとミー秀頼",
+      "path": "/wiki/とよとミー秀頼",
+      "modifiers": "茶々-15、秀吉-10"
+    },
+    {
+      "language": "jp",
+      "name": "もがミー義光",
+      "path": "/wiki/もがミー義光",
+      "modifiers": "義姫-9"
+    },
+    {
+      "language": "jp",
+      "name": "豪姫ニャン",
+      "path": "/wiki/豪姫ニャン",
+      "modifiers": "利家-4"
+    },
+    {
+      "language": "jp",
+      "name": "細川たニャおき",
+      "path": "/wiki/細川たニャおき",
+      "modifiers": "ガラシャ-20"
+    },
+    {
+      "language": "jp",
+      "name": "まつニャが久秀",
+      "path": "/wiki/まつニャが久秀",
+      "modifiers": "信長+43"
+    },
+    {
+      "language": "jp",
+      "name": "綾ニャン",
+      "path": "/wiki/綾ニャン",
+      "modifiers": "景勝-25"
+    },
+    {
+      "language": "jp",
+      "name": "かミーいずミー信綱",
+      "path": "/wiki/かミーいずミー信綱",
+      "modifiers": "具教-48"
+    },
+    {
+      "language": "jp",
+      "name": "とくニャわ家康",
+      "path": "/wiki/とくニャわ家康",
+      "modifiers": "五徳-20,瀬名-20"
+    },
+    {
+      "language": "jp",
+      "name": "義姫ニャン",
+      "path": "/wiki/義姫ニャン",
+      "modifiers": "政宗-20、義光-9"
+    },
+    {
+      "language": "jp",
+      "name": "おミーちの方",
+      "path": "/wiki/おミーちの方",
+      "modifiers": "信長-10"
+    },
+    {
+      "language": "jp",
+      "name": "柴田キャッツいえ",
+      "path": "/wiki/柴田キャッツいえ",
+      "modifiers": "利家-17"
+    },
+    {
+      "language": "jp",
+      "name": "たちばニャ宗茂",
+      "path": "/wiki/たちばニャ宗茂",
+      "modifiers": "誾千代-20"
+    },
+    {
+      "language": "jp",
+      "name": "たちばニャ道雪",
+      "path": "/wiki/たちばニャ道雪",
+      "modifiers": "誾千代-20"
+    },
+    {
+      "language": "jp",
+      "name": "マンチカン崇伝",
+      "path": "/wiki/マンチカン崇伝",
+      "modifiers": "天海+49"
+    },
+    {
+      "language": "jp",
+      "name": "上杉かげドラ",
+      "path": "/wiki/上杉かげドラ",
+      "modifiers": "景勝+15"
+    },
+    {
+      "language": "jp",
+      "name": "陶ペルかた",
+      "path": "/wiki/陶ペルかた",
+      "modifiers": "元就+6"
+    },
+    {
+      "language": "jp",
+      "name": "ミャミャち三太夫",
+      "path": "/wiki/ミャミャち三太夫",
+      "modifiers": "五右衛門+25"
+    },
+    {
+      "language": "jp",
+      "name": "いミャがわ氏真",
+      "path": "/wiki/いミャがわ氏真",
+      "modifiers": "義元-20"
+    },
+    {
+      "language": "jp",
+      "name": "ガラシャム",
+      "path": "/wiki/ガラシャム",
+      "modifiers": "忠興-20"
+    },
+    {
+      "language": "jp",
+      "name": "安田コーニつぐ",
+      "path": "/wiki/安田コーニつぐ",
+      "modifiers": "信長+19"
+    },
+    {
+      "language": "jp",
+      "name": "おつやニャン",
+      "path": "/wiki/おつやニャン",
+      "modifiers": "信長+15"
+    },
+    {
+      "language": "jp",
+      "name": "諏訪ニャン",
+      "path": "/wiki/諏訪ニャン",
+      "modifiers": "三条+34"
+    },
+    {
+      "language": "jp",
+      "name": "あミャーゴ晴久",
+      "path": "/wiki/あミャーゴ晴久",
+      "modifiers": "鹿介-50"
+    },
+    {
+      "language": "jp",
+      "name": "伊達まシャムね",
+      "path": "/wiki/伊達まシャムね",
+      "modifiers": "義姫-20"
+    },
+    {
+      "language": "jp",
+      "name": "明智みスフィで",
+      "path": "/wiki/明智みスフィで",
+      "modifiers": "信長+6"
+    },
+    {
+      "language": "jp",
+      "name": "石川ごえミャン",
+      "path": "/wiki/石川ごえミャン",
+      "modifiers": "三太夫+25"
+    },
+    {
+      "language": "jp",
+      "name": "足利ロシアき",
+      "path": "/wiki/足利ロシアき",
+      "modifiers": "輝元-14"
+    },
+    {
+      "language": "jp",
+      "name": "たちばニャ誾千代",
+      "path": "/wiki/たちばニャ誾千代",
+      "modifiers": "宗茂-20"
+    },
+    {
+      "language": "jp",
+      "name": "いミャがわ義元",
+      "path": "/wiki/いミャがわ義元",
+      "modifiers": "氏真-20"
+    },
+    {
+      "language": "jp",
+      "name": "三条ニャン",
+      "path": "/wiki/三条ニャン",
+      "modifiers": "諏訪+34"
+    },
+    {
+      "language": "jp",
+      "name": "田鶴ニャン",
+      "path": "/wiki/田鶴ニャン",
+      "modifiers": "直虎+15"
+    },
+    {
+      "language": "jp",
+      "name": "キャットばたけ具教",
+      "path": "/wiki/キャットばたけ具教",
+      "modifiers": "上泉-48"
+    },
+    {
+      "language": "jp",
+      "name": "新庄ニャン",
+      "path": "/wiki/新庄ニャン",
+      "modifiers": "五龍+45"
+    },
+    {
+      "language": "jp",
+      "name": "せニャ",
+      "path": "/wiki/せニャ",
+      "modifiers": "家康-20"
+    },
+    {
+      "language": "jp",
+      "name": "五龍ニャン",
+      "path": "/wiki/五龍ニャン",
+      "modifiers": "新庄+45"
+    },
+    {
+      "language": "jp",
+      "name": "毛利ペルもと",
+      "path": "/wiki/毛利ペルもと",
+      "modifiers": "義昭-14、隆元-14"
+    },
+    {
+      "language": "jp",
+      "name": "毛利もとニャり",
+      "path": "/wiki/毛利もとニャり",
+      "modifiers": "陶+6、鹿介+21"
+    },
+    {
+      "language": "jp",
+      "name": "菊姫ニャン",
+      "path": "/wiki/菊姫ニャン",
+      "modifiers": "お船-15"
+    },
+    {
+      "language": "jp",
+      "name": "鶴姫ニャン",
+      "path": "/wiki/鶴姫ニャン",
+      "modifiers": "武吉-5"
+    },
+    {
+      "language": "jp",
+      "name": "こばニャかわ隆景",
+      "path": "/wiki/こばニャかわ隆景",
+      "modifiers": "武吉-4"
+    },
+    {
+      "language": "jp",
+      "name": "ニャがお為景",
+      "path": "/wiki/ニャがお為景",
+      "modifiers": "景虎-12"
+    },
+    {
+      "language": "jp",
+      "name": "むらかミー義清",
+      "path": "/wiki/むらかミー義清",
+      "modifiers": "長時-20"
+    },
+    {
+      "language": "jp",
+      "name": "むらかミー武吉",
+      "path": "/wiki/むらかミー武吉",
+      "modifiers": "隆景-4、鶴姫-5"
+    },
+    {
+      "language": "jp",
+      "name": "毛利たキャもット",
+      "path": "/wiki/毛利たキャもット",
+      "modifiers": "輝元-14"
+    },
+    {
+      "language": "jp",
+      "name": "斎藤ともボブ",
+      "path": "/wiki/斎藤ともボブ",
+      "modifiers": "柿崎-19"
+    },
+    {
+      "language": "jp",
+      "name": "まえニャ慶次",
+      "path": "/wiki/まえニャ慶次",
+      "modifiers": "利家+36"
+    },
+    {
+      "language": "jp",
+      "name": "上杉かげキャッツ",
+      "path": "/wiki/上杉かげキャッツ",
+      "modifiers": "景虎+15"
+    },
+    {
+      "language": "jp",
+      "name": "五徳ニャン",
+      "path": "/wiki/五徳ニャン",
+      "modifiers": "信長-15、家康-20"
+    },
+    {
+      "language": "jp",
+      "name": "チャチャ",
+      "path": "/wiki/チャチャ",
+      "modifiers": "秀頼-15"
+    },
+    {
+      "language": "jp",
+      "name": "ニャオえお船",
+      "path": "/wiki/ニャオえお船",
+      "modifiers": "菊姫-15"
+    },
+    {
+      "language": "jp",
+      "name": "ニャンこくじ恵瓊",
+      "path": "/wiki/ニャンこくじ恵瓊",
+      "modifiers": "秀吉-5"
+    },
+    {
+      "language": "jp",
+      "name": "出雲のおくニィ",
+      "path": "/wiki/出雲のおくニィ",
+      "modifiers": "山三郎-2"
+    },
+    {
+      "language": "jp",
+      "name": "ネネ",
+      "path": "/wiki/ネネ",
+      "modifiers": "チャチャ+47、まつ-10?"
+    },
+    {
+      "language": "jp",
+      "name": "やまニャか鹿介",
+      "path": "/wiki/やまニャか鹿介",
+      "modifiers": "晴久-50、元就+21"
+    },
+    {
+      "language": "jp",
+      "name": "とよとミー秀吉",
+      "path": "/wiki/とよとミー秀吉",
+      "modifiers": "官兵衛-4、秀頼-10、恵瓊-5"
+    },
+    {
+      "language": "jp",
+      "name": "ナーゴや山三郎",
+      "path": "/wiki/ナーゴや山三郎",
+      "modifiers": "阿国-2"
+    },
+    {
+      "language": "jp",
+      "name": "小笠原ニャがとき",
+      "path": "/wiki/小笠原ニャがとき",
+      "modifiers": "義清-20"
+    },
+    {
+      "language": "jp",
+      "name": "黒田ボンベイ",
+      "path": "/wiki/黒田ボンベイ",
+      "modifiers": "秀吉-4"
+    },
+    {
+      "language": "jp",
+      "name": "まえニャ利家",
+      "path": "/wiki/まえニャ利家",
+      "modifiers": "豪姫-4、慶次+36、勝家-17"
+    },
+    {
+      "language": "jp",
+      "name": "まつニャン",
+      "path": "/wiki/まつニャン",
+      "modifiers": "ネネ-10?"
+    },
+    {
+      "language": "jp",
+      "name": "やミャウち一豊",
+      "path": "/wiki/やミャウち一豊",
+      "modifiers": "千代-2"
+    },
+    {
+      "language": "jp",
+      "name": "柿崎ミケいえ",
+      "path": "/wiki/柿崎ミケいえ",
+      "modifiers": "朝信-19"
+    },
+    {
+      "language": "jp",
+      "name": "鮭延ひでつニャ",
+      "path": "/wiki/鮭延ひでつニャ",
+      "modifiers": "吉継-5"
+    },
+    {
+      "language": "zh",
+      "name": "織田信喵",
+      "path": "/wiki/織田信喵",
+      "modifiers": "阿市喵-10、阿艷喵+15、五德喵-15、明智喵秀+6"
+    },
+    {
+      "language": "zh",
+      "name": "千代喵",
+      "path": "/wiki/千代喵",
+      "modifiers": "喵內一豐-2"
+    },
+    {
+      "language": "zh",
+      "name": "喵臣秀賴",
+      "path": "/wiki/喵臣秀賴",
+      "modifiers": "茶茶喵-15、喵臣秀吉-10"
+    },
+    {
+      "language": "zh",
+      "name": "最上義喵",
+      "path": "/wiki/最上義喵",
+      "modifiers": "義姬喵-9"
+    },
+    {
+      "language": "zh",
+      "name": "豪姬喵",
+      "path": "/wiki/豪姬喵",
+      "modifiers": "前喵利家-4"
+    },
+    {
+      "language": "zh",
+      "name": "細川貓興",
+      "path": "/wiki/細川貓興",
+      "modifiers": "伽羅喵-20"
+    },
+    {
+      "language": "zh",
+      "name": "松永貓秀(稀)",
+      "path": "/wiki/松永貓秀(稀)",
+      "modifiers": "織田信喵+43"
+    },
+    {
+      "language": "zh",
+      "name": "綾喵",
+      "path": "/wiki/綾喵",
+      "modifiers": "上杉喵勝-25"
+    },
+    {
+      "language": "zh",
+      "name": "貓泉信綱",
+      "path": "/wiki/貓泉信綱",
+      "modifiers": "北貓具教-48"
+    },
+    {
+      "language": "zh",
+      "name": "德喵家康",
+      "path": "/wiki/德喵家康",
+      "modifiers": "五德喵-20,瀨名喵-20"
+    },
+    {
+      "language": "zh",
+      "name": "義姬喵",
+      "path": "/wiki/義姬喵",
+      "modifiers": "咪達政宗-20、最上義喵-9"
+    },
+    {
+      "language": "zh",
+      "name": "阿市喵",
+      "path": "/wiki/阿市喵",
+      "modifiers": "織田信喵-10"
+    },
+    {
+      "language": "zh",
+      "name": "立喵宗茂",
+      "path": "/wiki/立喵宗茂",
+      "modifiers": "立喵誾千代-20"
+    },
+    {
+      "language": "zh",
+      "name": "立喵道雪",
+      "path": "/wiki/立喵道雪",
+      "modifiers": "立喵誾千代-20"
+    },
+    {
+      "language": "zh",
+      "name": "陶喵賢",
+      "path": "/wiki/陶喵賢",
+      "modifiers": "貓利元就+6"
+    },
+    {
+      "language": "zh",
+      "name": "百地喵太夫",
+      "path": "/wiki/百地喵太夫",
+      "modifiers": "石川貓右衛門+25"
+    },
+    {
+      "language": "zh",
+      "name": "伽羅喵",
+      "path": "/wiki/伽羅喵",
+      "modifiers": "細川貓興-20"
+    },
+    {
+      "language": "zh",
+      "name": "阿艷喵",
+      "path": "/wiki/阿艷喵",
+      "modifiers": "織田信喵+15"
+    },
+    {
+      "language": "zh",
+      "name": "諏訪喵",
+      "path": "/wiki/諏訪喵",
+      "modifiers": "三條喵+34"
+    },
+    {
+      "language": "zh",
+      "name": "尼子晴喵",
+      "path": "/wiki/尼子晴喵",
+      "modifiers": "山喵鹿介-50"
+    },
+    {
+      "language": "zh",
+      "name": "咪達政宗",
+      "path": "/wiki/咪達政宗",
+      "modifiers": "義姬喵-20"
+    },
+    {
+      "language": "zh",
+      "name": "明智喵秀",
+      "path": "/wiki/明智喵秀",
+      "modifiers": "織田信喵+6"
+    },
+    {
+      "language": "zh",
+      "name": "石川貓右衛門",
+      "path": "/wiki/石川貓右衛門",
+      "modifiers": "百地喵太夫+25"
+    },
+    {
+      "language": "zh",
+      "name": "足利義喵",
+      "path": "/wiki/足利義喵",
+      "modifiers": "貓利輝元-14"
+    },
+    {
+      "language": "zh",
+      "name": "立喵誾千代",
+      "path": "/wiki/立喵誾千代",
+      "modifiers": "立喵宗茂-20"
+    },
+    {
+      "language": "zh",
+      "name": "三條喵",
+      "path": "/wiki/三條喵",
+      "modifiers": "諏訪喵+34"
+    },
+    {
+      "language": "zh",
+      "name": "北貓具教",
+      "path": "/wiki/北貓具教",
+      "modifiers": "貓泉信綱-48"
+    },
+    {
+      "language": "zh",
+      "name": "瀨名喵",
+      "path": "/wiki/瀨名喵",
+      "modifiers": "德喵家康-20"
+    },
+    {
+      "language": "zh",
+      "name": "貓利輝元",
+      "path": "/wiki/貓利輝元",
+      "modifiers": "足利義喵-14、貓利隆元-14"
+    },
+    {
+      "language": "zh",
+      "name": "貓利元就",
+      "path": "/wiki/貓利元就",
+      "modifiers": "陶喵賢+6、山喵鹿介+21"
+    },
+    {
+      "language": "zh",
+      "name": "菊姬喵",
+      "path": "/wiki/菊姬喵",
+      "modifiers": "阿船喵-15"
+    },
+    {
+      "language": "zh",
+      "name": "鶴姬喵",
+      "path": "/wiki/鶴姬喵",
+      "modifiers": "村上喵吉-5"
+    },
+    {
+      "language": "zh",
+      "name": "小喵川隆景",
+      "path": "/wiki/小喵川隆景",
+      "modifiers": "村上喵吉-4"
+    },
+    {
+      "language": "zh",
+      "name": "村上喵吉",
+      "path": "/wiki/村上喵吉",
+      "modifiers": "小喵川隆景-4、鶴姬喵-5"
+    },
+    {
+      "language": "zh",
+      "name": "貓利隆元",
+      "path": "/wiki/貓利隆元",
+      "modifiers": "貓利輝元-14"
+    },
+    {
+      "language": "zh",
+      "name": "前喵慶次",
+      "path": "/wiki/前喵慶次",
+      "modifiers": "前喵利家+36"
+    },
+    {
+      "language": "zh",
+      "name": "五德喵",
+      "path": "/wiki/五德喵",
+      "modifiers": "織田信喵-15、德喵家康-20"
+    },
+    {
+      "language": "zh",
+      "name": "茶茶喵",
+      "path": "/wiki/茶茶喵",
+      "modifiers": "喵臣秀賴-15"
+    },
+    {
+      "language": "zh",
+      "name": "阿船喵",
+      "path": "/wiki/阿船喵",
+      "modifiers": "菊姬喵-15"
+    },
+    {
+      "language": "zh",
+      "name": "出雲阿喵",
+      "path": "/wiki/出雲阿喵",
+      "modifiers": "名古屋貓三郎-2"
+    },
+    {
+      "language": "zh",
+      "name": "山喵鹿介",
+      "path": "/wiki/山喵鹿介",
+      "modifiers": "尼子晴喵-50、貓利元就+21"
+    },
+    {
+      "language": "zh",
+      "name": "喵臣秀吉",
+      "path": "/wiki/喵臣秀吉",
+      "modifiers": "黑喵官兵衛-4、喵臣秀頼-10、喵國寺惠瓊-5"
+    },
+    {
+      "language": "zh",
+      "name": "名古屋貓三郎",
+      "path": "/wiki/名古屋貓三郎",
+      "modifiers": "出雲阿喵-2"
+    },
+    {
+      "language": "zh",
+      "name": "前喵利家",
+      "path": "/wiki/前喵利家",
+      "modifiers": "豪姬喵-4、前喵慶次+36"
+    },
+    {
+      "language": "zh",
+      "name": "喵內一豐",
+      "path": "/wiki/喵內一豐",
+      "modifiers": "千代喵-2"
+    }
+  ]
+}

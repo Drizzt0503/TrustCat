@@ -1,4 +1,5 @@
-import {REVIEWED_SKILLS as SKILLS,SKILL_EFFECT_PROFILE,CARDS_REVIEWED as CARDS,CATALOG_REVIEWED as CATALOG_SUMMARY,SKILL_AUDIT_SOURCES} from "../data/skill-audit-v1.mjs";
+import {SKILL_AUDIT_SOURCES} from "../data/skill-audit-v1.mjs";
+import {FC2_SKILLS as SKILLS,FC2_PROFILE as SKILL_EFFECT_PROFILE,FC2_CARDS as CARDS,FC2_CATALOG as CATALOG_SUMMARY} from "../data/fc2-profile-v1.mjs";
 import {runExperiment} from "../src/experiments-v1.mjs";
 import {isoBattleMarkup} from "./iso-battle.js";
 import {mountCampaignUI} from "./campaign-ui.js";
@@ -95,7 +96,7 @@ function showDetails(id){
  const container=$("detailSkills");container.replaceChildren();
  container.append(elem("p","", "已選 "+chosen.length+" / 3。可在已實作技能中自由配置；修練等級僅供查閱。數值與技能效果為研究原型。"));
  for(const info of c.learnableSkills){
-  const n=info.name,row=elem("div","skillRow"),input=elem("input");const isPlayer=$("balanceProfile").value===PLAYER_PROFILE,definition=(isPlayer?SKILLS:LEGACY_SKILLS)[n];input.type="checkbox";input.checked=chosen.includes(n);input.disabled=!definition||definition.trigger==="pending";input.setAttribute("aria-label",n);
+  const n=info.name,row=elem("div","skillRow"),input=elem("input");const isPlayer=$("balanceProfile").value===PLAYER_PROFILE,definition=(isPlayer?SKILLS:LEGACY_SKILLS)[n];input.type="checkbox";input.checked=chosen.includes(n);input.disabled=!definition||definition.trigger==="pending"||(isPlayer?!c.availableSkills.includes(n):!LEGACY_CARDS.find(x=>x.id===id)?.availableSkills.includes(n));input.setAttribute("aria-label",n);
   input.onchange=()=>{
    const v=new Set(loadouts[id]??c.skills);
    if(input.checked&&v.size>=3){input.checked=false;say("最多配置 3 個技能。",true);return;}
@@ -103,9 +104,9 @@ function showDetails(id){
    loadouts[id]=[...v];syncJSON();say("已更新 "+c.name+" 的技能配置。");showDetails(id);
   };
   const label=elem("label"),desc=elem("div");label.append(input,elem("strong","",n));
-  const status=definition?.trigger==="pending"?"待實作":definition?.partial?"部分實作":"可用";
+  const status=info.legacyOnly&&isPlayer?"舊資料異議（FC2 不再原生習得）":!definition||definition.trigger==="pending"?"待實作":definition.partial?"部分實作":"可用";
   desc.append(label,elem("p","",(info.training?"修練 "+info.training+" · ":"")+status+" · "+(definition?.desc??"尚未建立可信的戰鬥行為定義。")));
-  for(const [key,title] of [[info.source,"習得來源"],[definition?.source,"效果來源"]]){const url=SOURCES[key]??SKILL_AUDIT_SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
+  for(const [key,title] of [[info.source,"習得來源"],[definition?.source,"效果來源"]]){const url=title==="習得來源"&&info.sourceUrl?info.sourceUrl:key==="fc2-2013-player-bonuses"?"https://web.archive.org/web/20170409131949id_/http://nobunyagafb.wiki.fc2.com/wiki/%E7%89%B9%E6%8A%80%E5%8A%A0%E6%88%90":key==="early2012-guide"?"https://papipo.pixnet.net/blog/posts/8024582207":SOURCES[key]??SKILL_AUDIT_SOURCES[key];if(url){const a=elem("a","sourceLink",title);a.href=url;a.target="_blank";a.rel="noopener";desc.append(a);}}
   if(isPlayer&&definition){const meta=elem("p","meta","行動重量 "+definition.weight+(definition.chance!==undefined?" · 基礎發動 "+pct(definition.chance):"")+"（來源見下）");desc.append(meta);
    const changes=SKILL_EVIDENCE[n]??[];if(changes.length){const details=elem("details","skillEvidence"),summary=elem("summary","","舊玩家推估基線（與新版效果校訂分開） · "+changes.length+" 項");details.append(summary);const names={"player-fit":"玩家擬合／驗證","player-estimate":"玩家數值","qualitative-prior":"定性資料轉估值","prior":"未測暫定"};
    for(const c of changes){const line=elem("p","meta",c.field+" = "+JSON.stringify(c.value)+" · "+names[c.kind]+(c.note?" · "+c.note:""));const link=BALANCE_SOURCES[c.source];if(link){const anchor=elem("a","sourceLink"," 查來源");anchor.href=link;anchor.target="_blank";anchor.rel="noopener";line.append(anchor);}details.append(line);}
@@ -159,19 +160,19 @@ function renderReplay(animate=true){
  else $("battleTitle").textContent="交鋒中";
 }
 function showBattle(s,r,campaign=false){
- pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?"返回合戰":"重新布陣";$("exportResult").disabled=false;
+ pause();try{const v=r.seed;result=r;battleScenario=s;lastResult=result;counted=campaign;index=0;$("campaignPane").hidden=true;$("growthPane").hidden=true;$("banditPane").hidden=true;$("storyPane").hidden=true;$("leaguePane").hidden=true;$("duelPane").hidden=true;$("explorePane").hidden=true;$("siegePane").hidden=true;$("catalogPane").hidden=true;$("rematch").hidden=campaign;$("back").textContent=campaign?({campaign:"返回合戰",bandit:"返回討伐",story:"返回貓戰記",league:"返回貓場所",duel:"返回里門",explore:"返回名將探索",siege:"返回攻城戰"}[mode]??"返回玩法"):"重新布陣";$("exportResult").disabled=false;
  $("battle").hidden=false;$("setup").hidden=true;$("rosterPanel").hidden=true;closeDetails();$("seek").max=result.events.length;$("resultline").textContent=s.teams[1].name+" · "+(s.weather==="rain"?"雨天":"晴天")+" · Seed "+v;$("log").replaceChildren();for(const e of result.events){const n=elem("div","",String(e.index+1)+". "+describe(e));n.onclick=()=>{pause();index=e.index+1;renderReplay(false);};$("log").append(n);}
  renderReplay();$("battle").scrollIntoView({block:"start"});play();
  }catch(e){say(e.message,true);$("batchResult").textContent=e.message;}
 }
 function battle(s){try{showBattle(s,simulateBattle(s,{seed:seed(),trace:true}));}catch(e){say(e.message,true);}}
 function goBack(){switchMode(mode);}
-function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id of ["setup","rosterPanel","researchPanel"])$(id).hidden=next!=="lab";closeDetails();$("campaignHud").hidden=next==="lab";$("campaignPane").hidden=next!=="campaign";$("growthPane").hidden=next!=="growth";for(const [id,m] of [["navCampaign","campaign"],["navGrowth","growth"],["navLab","lab"]])$(id).classList.toggle("primary",m===next);if(next==="lab")renderSetup();else campaignUI.render();}
+function switchMode(next){pause();mode=next;$("battle").hidden=true;for(const id of ["setup","rosterPanel","researchPanel"])$(id).hidden=next!=="lab";closeDetails();$("campaignHud").hidden=next==="lab";$("campaignPane").hidden=next!=="campaign";$("growthPane").hidden=next!=="growth";$("banditPane").hidden=next!=="bandit";$("storyPane").hidden=next!=="story";$("leaguePane").hidden=next!=="league";$("duelPane").hidden=next!=="duel";$("explorePane").hidden=next!=="explore";$("siegePane").hidden=next!=="siege";$("catalogPane").hidden=next!=="catalog";for(const [id,m] of [["navCampaign","campaign"],["navBandit","bandit"],["navStory","story"],["navLeague","league"],["navDuel","duel"],["navExplore","explore"],["navSiege","siege"],["navGrowth","growth"],["navCatalog","catalog"],["navLab","lab"]])$(id).classList.toggle("primary",m===next);if(next==="lab")renderSetup();else campaignUI.render(next);}
 
 function download(data,file){const a=elem("a"),URLobj=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));a.href=URLobj;a.download=file;a.click();setTimeout(()=>URL.revokeObjectURL(URLobj),1000);}
 $("fight").onclick=()=>{try{battle(current());}catch(e){say(e.message,true);}};
 $("quick").onclick=()=>{team=[...DEFAULT_TEAM];captain=team[0];loadouts={};resetPositions();closeDetails();renderSetup();say("已還原推薦隊。");};
-$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("balanceProfile").onchange=()=>{if($("balanceProfile").value===PROTOTYPE_PROFILE)for(const id of Object.keys(loadouts))loadouts[id]=loadouts[id].filter(n=>LEGACY_CARDS.find(c=>c.id===id)?.availableSkills.includes(n));renderSetup();if(detailId)showDetails(detailId);say("已切換數值方案，可用相同 seed 對照。");};const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
+$("stage").onchange=()=>{$("weather").value=ENEMIES[Number($("stage").value)].weather;resetPositions();renderSetup();};$("formation").onchange=()=>{resetPositions();renderSetup();};$("map").onchange=()=>{resetPositions();renderSetup();};$("weather").onchange=syncJSON;$("balanceProfile").onchange=()=>{for(const id of Object.keys(loadouts))loadouts[id]=loadouts[id].filter(n=>($("balanceProfile").value===PROTOTYPE_PROFILE?LEGACY_CARDS:CARDS).find(c=>c.id===id)?.availableSkills.includes(n));renderSetup();if(detailId)showDetails(detailId);say("已切換數值方案，可用相同 seed 對照。");};const applyRosterFilter=()=>{rosterPage=0;renderRoster();};
 for(const id of ["filter","rarityFilter","elementFilter","sortCards","skillFilter"])$(id).onchange=applyRosterFilter;
 $("searchCard").oninput=applyRosterFilter;
 $("rosterPrev").onclick=()=>{rosterPage--;renderRoster();};
@@ -210,4 +211,4 @@ $("clearRecord").onclick=()=>{record={wins:0,losses:0,draws:0};try{localStorage.
 renderSetup();
 
 const campaignUI=mountCampaignUI({replay:(s,r)=>showBattle(s,r,true),download,research:s=>{switchMode("lab");$("scenario").value=JSON.stringify(s,null,2);capture(s);$("researchPanel").scrollIntoView({block:"start"});}});
-$("navCampaign").onclick=()=>switchMode("campaign");$("navGrowth").onclick=()=>switchMode("growth");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");
+$("navCampaign").onclick=()=>switchMode("campaign");$("navBandit").onclick=()=>switchMode("bandit");$("navStory").onclick=()=>switchMode("story");$("navLeague").onclick=()=>switchMode("league");$("navDuel").onclick=()=>switchMode("duel");$("navExplore").onclick=()=>switchMode("explore");$("navSiege").onclick=()=>switchMode("siege");$("navGrowth").onclick=()=>switchMode("growth");$("navCatalog").onclick=()=>switchMode("catalog");$("navLab").onclick=()=>switchMode("lab");switchMode("campaign");

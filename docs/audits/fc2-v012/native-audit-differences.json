@@ -1,0 +1,376 @@
+{
+  "newSkillPairs": [
+    {
+      "id": "1018",
+      "name": "活法",
+      "training": "水12"
+    },
+    {
+      "id": "2001",
+      "name": "早合",
+      "training": "風0"
+    },
+    {
+      "id": "2003",
+      "name": "必殺",
+      "training": "火0"
+    },
+    {
+      "id": "2005",
+      "name": "安宅船",
+      "training": "水0"
+    },
+    {
+      "id": "2007",
+      "name": "相模的獅子",
+      "training": "地0"
+    },
+    {
+      "id": "2021",
+      "name": "伏兵看破",
+      "training": "空0"
+    },
+    {
+      "id": "2028",
+      "name": "陣羽織",
+      "training": "地0"
+    },
+    {
+      "id": "2053",
+      "name": "雨火繩",
+      "training": "水8"
+    },
+    {
+      "id": "5011",
+      "name": "喝破",
+      "training": "空1"
+    }
+  ],
+  "oldNotInIndividual": [
+    {
+      "id": "4003",
+      "name": "奇襲",
+      "training": "火8",
+      "source": "skills2012",
+      "aggregate": "火8",
+      "archive_has_no_marker": true
+    }
+  ],
+  "oldTrainingDiff": [
+    {
+      "id": "1004",
+      "name": "一騎驅",
+      "old": [
+        "火1",
+        "skills2012"
+      ],
+      "training": "火0",
+      "aggregate": "火1"
+    },
+    {
+      "id": "1007",
+      "name": "獨眼龍",
+      "old": [
+        null,
+        "card-1007-unique"
+      ],
+      "training": "風0",
+      "aggregate": null
+    },
+    {
+      "id": "1008",
+      "name": "三河的老狸貓",
+      "old": [
+        null,
+        "card-1008-unique"
+      ],
+      "training": "水0",
+      "aggregate": null
+    },
+    {
+      "id": "1011",
+      "name": "爪磨",
+      "old": [
+        "火5",
+        "skills2012"
+      ],
+      "training": "火0",
+      "aggregate": "火5"
+    },
+    {
+      "id": "1016",
+      "name": "熟練",
+      "old": [
+        "風2",
+        "skills2012"
+      ],
+      "training": "風3",
+      "aggregate": "風2"
+    },
+    {
+      "id": "1020",
+      "name": "緩兵",
+      "old": [
+        "水14",
+        "material2013-4"
+      ],
+      "training": "水10",
+      "aggregate": "水10"
+    },
+    {
+      "id": "1024",
+      "name": "熟練",
+      "old": [
+        "風7",
+        "material2013-3"
+      ],
+      "training": "風8",
+      "aggregate": "風8"
+    },
+    {
+      "id": "2009",
+      "name": "木天蓼",
+      "old": [
+        "空",
+        "skills2012"
+      ],
+      "training": "空6",
+      "aggregate": "空6"
+    },
+    {
+      "id": "2019",
+      "name": "兩兵衛的采配",
+      "old": [
+        "空10",
+        "skills2012"
+      ],
+      "training": "空12",
+      "aggregate": "空10"
+    },
+    {
+      "id": "2022",
+      "name": "女英傑",
+      "old": [
+        "火4",
+        "skills2012"
+      ],
+      "training": "火3",
+      "aggregate": "火4"
+    },
+    {
+      "id": "2024",
+      "name": "貓足",
+      "old": [
+        "空8",
+        "skills2012"
+      ],
+      "training": "風8",
+      "aggregate": "空8"
+    },
+    {
+      "id": "2024",
+      "name": "反擊",
+      "old": [
+        "空12",
+        "skills2012"
+      ],
+      "training": "風12",
+      "aggregate": "空12"
+    },
+    {
+      "id": "3021",
+      "name": "底力",
+      "old": [
+        "地2",
+        "skills2012"
+      ],
+      "training": "地6",
+      "aggregate": "地2"
+    },
+    {
+      "id": "3038",
+      "name": "逗貓",
+      "old": [
+        "地4",
+        "skills2012"
+      ],
+      "training": "地3",
+      "aggregate": "地4"
+    },
+    {
+      "id": "3042",
+      "name": "足止",
+      "old": [
+        "風4",
+        "skills2012"
+      ],
+      "training": "風3",
+      "aggregate": "風4"
+    },
+    {
+      "id": "3044",
+      "name": "迅速",
+      "old": [
+        "火6",
+        "skills2012"
+      ],
+      "training": "風6",
+      "aggregate": "火6"
+    },
+    {
+      "id": "3069",
+      "name": "治療",
+      "old": [
+        "風1",
+        "skills2012"
+      ],
+      "training": "水1",
+      "aggregate": "風1"
+    },
+    {
+      "id": "4077",
+      "name": "安宅船",
+      "old": [
+        "水8",
+        "skills2012"
+      ],
+      "training": "水12",
+      "aggregate": "水8"
+    },
+    {
+      "id": "5004",
+      "name": "鼓舞",
+      "old": [
+        "空?",
+        "skills2012"
+      ],
+      "training": "空0",
+      "aggregate": "空?"
+    },
+    {
+      "id": "5009",
+      "name": "援護射擊",
+      "old": [
+        null,
+        "card-5009"
+      ],
+      "training": "地0",
+      "aggregate": null
+    },
+    {
+      "id": "5009",
+      "name": "焙烙玉",
+      "old": [
+        null,
+        "card-5009"
+      ],
+      "training": "空3",
+      "aggregate": null
+    }
+  ],
+  "aggregateNotInIndividual": [
+    {
+      "id": "4003",
+      "name": "奇襲",
+      "aggregateTraining": "火8"
+    }
+  ],
+  "aggregateFirstThresholdConflict": [
+    {
+      "id": "1004",
+      "name": "一騎驅",
+      "aggregateTraining": "火1",
+      "individualTraining": "火0"
+    },
+    {
+      "id": "1011",
+      "name": "爪磨",
+      "aggregateTraining": "火5",
+      "individualTraining": "火0"
+    },
+    {
+      "id": "1016",
+      "name": "熟練",
+      "aggregateTraining": "風2",
+      "individualTraining": "風3"
+    },
+    {
+      "id": "1018",
+      "name": "貓餌",
+      "aggregateTraining": "水0",
+      "individualTraining": "水10"
+    },
+    {
+      "id": "2019",
+      "name": "兩兵衛的采配",
+      "aggregateTraining": "空10",
+      "individualTraining": "空12"
+    },
+    {
+      "id": "2022",
+      "name": "守護",
+      "aggregateTraining": "地11",
+      "individualTraining": "地1"
+    },
+    {
+      "id": "2022",
+      "name": "女英傑",
+      "aggregateTraining": "火4",
+      "individualTraining": "火3"
+    },
+    {
+      "id": "2024",
+      "name": "貓足",
+      "aggregateTraining": "空8",
+      "individualTraining": "風8"
+    },
+    {
+      "id": "2024",
+      "name": "反擊",
+      "aggregateTraining": "空12",
+      "individualTraining": "風12"
+    },
+    {
+      "id": "3021",
+      "name": "底力",
+      "aggregateTraining": "地2",
+      "individualTraining": "地6"
+    },
+    {
+      "id": "3038",
+      "name": "逗貓",
+      "aggregateTraining": "地4",
+      "individualTraining": "地3"
+    },
+    {
+      "id": "3042",
+      "name": "足止",
+      "aggregateTraining": "風4",
+      "individualTraining": "風3"
+    },
+    {
+      "id": "3044",
+      "name": "迅速",
+      "aggregateTraining": "火6",
+      "individualTraining": "風6"
+    },
+    {
+      "id": "3069",
+      "name": "治療",
+      "aggregateTraining": "風1",
+      "individualTraining": "水1"
+    },
+    {
+      "id": "3109",
+      "name": "喝破",
+      "aggregateTraining": "空1",
+      "individualTraining": "空0"
+    },
+    {
+      "id": "4077",
+      "name": "安宅船",
+      "aggregateTraining": "水8",
+      "individualTraining": "水12"
+    }
+  ]
+}

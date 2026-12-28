@@ -1,3 +1,5 @@
+import {FC2_FORMATIONS} from "../data/fc2-battle-v1.mjs";
+import {FC2_SKILLS,FC2_PROFILE,FC2_CARDS} from "../data/fc2-profile-v1.mjs";
 import {REVIEWED_SKILLS,SKILL_EFFECT_PROFILE,CARDS_REVIEWED} from "../data/skill-audit-v1.mjs";
 import {initUltimates,tryUltimate} from "./ultimates-v1.mjs";
 import {makeScenario as makeScenarioV2} from "./v2.mjs";
@@ -12,14 +14,22 @@ export function makeScenarioV3(options={}){
  const s=makeScenarioV2({...options,loadouts:{},map:options.map==="river"?"plain":options.map});
  const profile=options.balanceProfile??PLAYER_PROFILE;ensure([PLAYER_PROFILE,PROTOTYPE_PROFILE].includes(profile),"未知 balanceProfile");
  s.version=3;s.rules={...s.rules,...RULES_V3,...(profile===PLAYER_PROFILE?PLAYER_RULES:{})};s.skillDefinitions=clone(profile===PLAYER_PROFILE?SKILLS_PLAYER:SKILLS_V3);if(profile===PLAYER_PROFILE)s.balanceProfile=profile;
- if(options.skillEffectProfile!==undefined){ensure(options.skillEffectProfile===SKILL_EFFECT_PROFILE,"技能效果方案無效");s.skillEffectProfile=SKILL_EFFECT_PROFILE;s.skillDefinitions=clone(REVIEWED_SKILLS);}
+ if(options.skillEffectProfile!==undefined){ensure([SKILL_EFFECT_PROFILE,FC2_PROFILE].includes(options.skillEffectProfile),"技能效果方案無效");s.skillEffectProfile=options.skillEffectProfile;s.skillDefinitions=clone(s.skillEffectProfile===FC2_PROFILE?FC2_SKILLS:REVIEWED_SKILLS);}
  if(options.skillGrowthProfile!==undefined)s.skillGrowthProfile=options.skillGrowthProfile;
  if(options.map==="river")s.board=clone(MAPS_V3.river);
+ if(s.skillEffectProfile===FC2_PROFILE){
+  const b=s.board;
+  // Prototype maps (not reconstructed maps); original terrain categories.
+  b.tiles=b.tiles.map(t=>({...t,kind:t.kind==="water"?(t.y===2||t.y===4?"shallow":"pond"):t.kind==="forest"?"mountainGround":t.kind}));
+  for(const tile of [{x:3,y:3,kind:"wasteland"},{x:5,y:3,kind:"wasteland"},{x:3,y:4,kind:"horseFence"},{x:5,y:2,kind:"horseFence"}])if(!b.tiles.some(t=>t.x===tile.x&&t.y===tile.y))b.tiles.push(tile);
+  if(b.terrain==="mountain")for(const tile of [{x:3,y:1,kind:"mountainGround"},{x:5,y:5,kind:"mountainGround"}])if(!b.tiles.some(t=>t.x===tile.x&&t.y===tile.y))b.tiles.push(tile);
+  s.teams.forEach((t,side)=>{const f=FC2_FORMATIONS[t.formation];if(!f)return;Object.assign(t,{attackMultiplier:f.attack,defenseMultiplier:f.defense,speedMultiplier:f.speed,virtueMultiplier:f.virtue,strategyMultiplier:f.strategy});t.units.forEach((u,i)=>{const p=f.slots[i];u.x=side?b.width-1-p.x:p.x;u.y=p.y;u.role=p.primary;if(p.secondary)u.secondaryRole=p.secondary;});});
+ }
  for(const t of s.teams)for(const u of t.units){
-  const c=(s.skillEffectProfile===SKILL_EFFECT_PROFILE?CARDS_REVIEWED:CARDS_V3).find(c=>c.id===u.cardId);
+  const c=(s.skillEffectProfile===FC2_PROFILE?FC2_CARDS:s.skillEffectProfile===SKILL_EFFECT_PROFILE?CARDS_REVIEWED:CARDS_V3).find(c=>c.id===u.cardId);
   const selected=u.id.startsWith("a")?(options.loadouts?.[u.cardId]??c.skills):c.skills;
   ensure(Array.isArray(selected)&&selected.length<=3&&new Set(selected).size===selected.length&&selected.every(n=>c.availableSkills.includes(n)||(s.skillEffectProfile===SKILL_EFFECT_PROFILE&&n==="陣太鼓"&&c.learnableSkills.some(k=>k.name===n))),"技能未在該武將可執行資料");
-  u.skills=[...selected];u.job=c.job;
+  u.skills=[...selected];u.job=c.job;if(s.skillEffectProfile===FC2_PROFILE)for(const stat of ["attack","defense","speed","virtue","strategy"])u[stat]=c[stat];
  }
  return s;
 }
@@ -28,13 +38,13 @@ function advance(ctx,u,positions,guarding){
  if(guarding){const p=[...positions].sort((a,b)=>distance(a,home)-distance(b,home)||a.path.length-b.path.length)[0];if(p?.path.length){ctx.move(u,p);return true;}return false;}
  const budget=ctx.moveBudget(u);if(!budget)return false;
  const enemies=ctx.pools(u,"enemy").filter(t=>!ctx.hasStatus(t,"hidden")).sort((a,b)=>distance(u,a)-distance(u,b)||a.hp-b.hp||stable(a.id,b.id));
- const taunt=u.statuses.taunted&&ctx.byId(u.statuses.taunted.source);const eligible=taunt&&enemies.includes(taunt)?[taunt]:enemies;
+ const taunt=u.statuses.taunted&&ctx.byId(u.statuses.taunted.source);const direct=ctx.fc2&&ctx.directCaptain(u),enemyHead=ctx.captain(1-u.side);const eligible=taunt&&enemies.includes(taunt)?[taunt]:direct&&enemies.includes(enemyHead)?[enemyHead]:enemies;
  if(!eligible.length)return false;
- const full=ctx.reachable(u,ctx.b.width*ctx.b.height);
+ const full=ctx.reachable(u,ctx.b.width*ctx.b.height*(ctx.fc2?3:1));
  // Choose shortest legal path toward any attackable enemy, even when this turn cannot get there.
  const target=full.find(p=>eligible.some(t=>distance(p,t)<=u.range));
  if(!target?.path.length)return false;
- const path=target.path.slice(0,budget),p={...path.at(-1),path};ctx.move(u,p);return true;
+ const path=ctx.trimPath?ctx.trimPath(u,target.path,budget):target.path.slice(0,budget);if(!path.length)return false;const p={...path.at(-1),path};ctx.move(u,p);return true;
 }
 function turn(ctx,u){
  u.actions++;

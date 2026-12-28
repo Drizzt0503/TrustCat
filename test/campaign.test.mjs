@@ -2,7 +2,7 @@ import {test} from "node:test";
 import assert from "node:assert/strict";
 import {createCampaign,campaignStep,campaignScenario,validateCampaign,sortieRice} from "../src/campaign-v1.mjs";
 import {LANES,ELEMENTS} from "../data/campaign-v1.mjs";
-import {cardById,unlocked,meritRank,effectiveStats,trainingCost} from "../src/progression-v1.mjs";
+import {cardById,unlocked,meritRank,effectiveStats,trainingQuote} from "../src/progression-v1.mjs";
 import {validateV3} from "../src/skill-schema-v3.mjs";
 const step=(s,type,opts={})=>campaignStep(s,{type,...opts},{trace:false}).state;
 test("campaign state deterministic, cloned, draws cost resources and preserve independent instances",()=>{
@@ -11,8 +11,8 @@ test("campaign state deterministic, cloned, draws cost resources and preserve in
  const t=step(z,"draw",{count:5});assert.equal(t.wallet.gems,0);assert.throws(()=>step(t,"draw"));assert.throws(()=>step(z,"draw",{pool:"ticket"}));
 });
 test("training costs progressively, updates stats, unlocks native skill; rejects unaffordable and out of range",()=>{
- let s=createCampaign();const u=s.owned[0],old=effectiveStats(u).attack,cost=trainingCost(s,u,"火");
- s=step(s,"train",{uid:u.uid,element:"火"});assert.equal(s.wallet.orbs.火,180-cost);assert.ok(effectiveStats(s.owned[0]).attack>old);
+ let s=createCampaign();const u=s.owned[0],old=effectiveStats(u).attack,q=trainingQuote(s,u,"火");
+ s=step(s,"train",{uid:u.uid,element:"火"});for(const e of ELEMENTS)assert.equal(s.wallet.orbs[e],180-q.orbs[e]);assert.ok(effectiveStats(s.owned[0]).attack>old);
  assert.throws(()=>step(s,"train",{uid:u.uid,element:"火",levels:20}));assert.throws(()=>step(s,"equip",{uid:u.uid,skills:["非技能"]}));assert.throws(()=>step(s,"train",{uid:u.uid,element:"地",levels:20}));
 });
 test("same card not doubled, duplicate can extend capacity once, valid save round-trip",()=>{
