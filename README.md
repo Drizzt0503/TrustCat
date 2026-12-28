@@ -147,6 +147,12 @@ v0.2 的 13 個自動化測試通過（舊版核心、歷史卡資料、固定�
 - HTTP：`GET /api/modes/catalog`、`POST /api/modes/action`，後者接受 `{state,action,trace:false}`（原 `/api/campaign/action` 也支援）。CLI：`node src/cli.mjs modes-catalog`、`node src/cli.mjs mode-step request.json`。
 - v0.12 原路徑回歸：`node examples/modes-regression.mjs /path/to/v0.12`（20 seeds、200 個完整狀態/回傳結果相等，排除新欄位 modes）。
 
+### v0.14.1：四小時試玩後介面一致性修正
+
+- 編成頁預先阻擋 Cost 超限及同名武將，顯示不能加入的原因；核心組隊規則不變。
+- 招募頁說明寶石單場報酬僅指貓合戰，其他模式各自結算。
+- 不修改戰鬥、養成、經濟及存檔規則。
+
 ### v0.14：單人模式擴充第二階段
 
 - **貓場所**：20人模擬榜、歷史主題、三日番付升降階；單場NP取原版戰果表，日報酬依見證資料並採單人節奏；[史料、角色與數值](docs/league-v1.md)。
