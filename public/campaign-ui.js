@@ -23,12 +23,59 @@ export function mountCampaignUI({replay,download,research}){
  const pane=document.getElementById("campaignPane"),growth=document.getElementById("growthPane"),wallet=document.getElementById("campaignWallet"),notice=document.getElementById("campaignNotice");
  const key="trustcat-campaign-v1";let activeMode="campaign",lastByMode={},s,selection="u1",last=null,message="",filter="",targetId="",donorId="",transferName="",starterId="3049",newCostScale=0.10,ultimateName="醫心方",casterId="",linkerId="";
  try{const raw=localStorage.getItem(key);s=raw?validateCampaign(JSON.parse(raw)):createCampaign({seed:Math.floor(Math.random()*4294967296)});}catch(e){s=createCampaign();message="舊存檔無法讀取，已開啟新局（"+e.message+"）。";}
- function save(){try{localStorage.setItem(key,JSON.stringify(s));}catch{message+="（瀏覽器無法儲存，請匯出存檔）";}}
- function act(a,animate=false){try{const z=campaignStep(s,a,{trace:animate});s=z.state;message=z.event;if(z.battle){lastByMode[activeMode]=animate?z.battle:null;}save();render();if(animate&&z.battle)replay(z.battle.scenario,z.battle.result);}catch(e){message=e.message;notice.textContent=message;}}
+ function save(){if(online)return;try{localStorage.setItem(key,JSON.stringify(s));}catch{message+="（瀏覽器無法儲存，請匯出存檔）";}}
+ const authKey="trustcat-player-token-v1";
+ let networkEnabled=false,online=null,onlineBusy=false,localState=null,opponents=[],offset=0,history=[];
+ const api=async(path,body,token=online?.token)=>{
+  const headers={};if(token)headers.Authorization="Bearer "+token;if(body!==undefined)headers["Content-Type"]="application/json";
+  const response=await fetch("/api/player-pvp/"+path,{method:body===undefined?"GET":"POST",headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store"});
+  const result=await response.json();if(!response.ok){const error=new Error(result.error??"伺服器錯誤");error.status=response.status;throw error;}return result;
+ };
+ async function networkTask(task){
+  if(onlineBusy)return;onlineBusy=true;
+  try{await task();}catch(e){
+   message=e.message;
+   if(e.status===409&&online){try{const latest=await api("me");s=validateCampaign(latest.state);online.revision=latest.revision;}catch{}}
+  }finally{onlineBusy=false;render();}
+ }
+ async function refreshOpponents(nextOffset=0){const data=await api("teams?limit=20&offset="+nextOffset);opponents=data.teams;offset=nextOffset;history=(await api("history")).battles;}
+ async function connectPlayer(record,token){
+  localState=s;s=validateCampaign(record.state);online={id:record.id,name:record.name,revision:record.revision,token};lastByMode={};last=null;
+  try{localStorage.setItem(authKey,token);}catch{}
+  message="已登入伺服器玩家 "+online.name;await refreshOpponents();
+ }
+ function offline(){if(onlineBusy)return;online=null;s=localState;localState=null;opponents=[];history=[];lastByMode={};last=null;try{localStorage.removeItem(authKey);}catch{}message="已回到原本的本機存檔";render();}
+ function applyAction(z,animate,mode){s=z.state;message=z.event;if(z.battle)lastByMode[mode]=animate?z.battle:null;save();render();if(animate&&z.battle)replay(z.battle.scenario,z.battle.result);}
+ function act(a,animate=false){
+  if(onlineBusy)return;
+  if(online){const mode=activeMode;return networkTask(async()=>{const z=await api("action",{revision:online.revision,action:a,trace:animate});online.revision=z.revision;applyAction(z,animate,mode);});}
+  try{applyAction(campaignStep(s,a,{trace:animate}),animate,activeMode);}catch(e){message=e.message;notice.textContent=message;}
+ }
+ function renderNetwork(parent){
+  if(!networkEnabled)return;
+  const panel=box("玩家快照對戰・測試版",parent);
+  panel.append(node("p","非同步練習戰：取出其他玩家已發布的隊伍，雙方滿兵力、不扣糧或奧義、不給獎勵及排名。"));
+  if(!online){
+   panel.append(node("p","伺服器養成與原本本機存檔分離；不接受本機修改的存檔。登入後所有養成操作由伺服器儲存。"));
+   const name=node("input");name.placeholder="玩家名稱";name.maxLength=30;
+   const token=node("input");token.placeholder="既有登入金鑰";token.type="password";
+   row(panel,name,btn("建立新玩家",()=>networkTask(async()=>{const record=await api("players",{name:name.value,starter:starterId});await connectPlayer(record,record.token);}),onlineBusy));
+   row(panel,token,btn("登入",()=>networkTask(async()=>{const value=token.value.trim();await connectPlayer(await api("me",undefined,value),value);}),onlineBusy));return;
+  }
+  panel.append(node("p","玩家 "+online.name+" · 存檔版本 "+online.revision+"。可在養成頁配置隊伍後回此發布；更新養成不會自動變更已發布快照。"));
+  row(panel,btn("發布目前隊伍",()=>networkTask(async()=>{await api("publish",{revision:online.revision});message="目前隊伍已發布";await refreshOpponents();}),onlineBusy||!!s.sortie),btn("停止發布",()=>networkTask(async()=>{await api("withdraw",{});message="已停止發布";}),onlineBusy),btn("重新整理隊伍",()=>networkTask(()=>refreshOpponents()),onlineBusy),btn("顯示登入金鑰",()=>prompt("保存此登入金鑰；勿給其他人",online.token),onlineBusy),btn("登出回本機",offline,onlineBusy));
+  if(!opponents.length)panel.append(node("p","目前這一頁沒有其他玩家已發布隊伍。可用另一個玩家帳號發布隊伍供測試。"));
+  for(const opponent of opponents){
+   const label=opponent.name+"｜"+(FC2_FORMATIONS[opponent.team.formation]?.name??opponent.team.formation)+"｜"+opponent.team.units.map(u=>u.name+(u.captain?" ♛":"")+"（"+u.skills.join("／")+"）").join("、");
+   row(panel,node("span",label),btn("挑戰・觀看",()=>networkTask(async()=>{const battle=await api("challenge",{revision:online.revision,snapshotId:opponent.id});lastByMode.duel=battle;message="快照練習戰："+({0:"勝利",1:"戰敗"}[battle.result.winner]??"和局");replay(battle.scenario,battle.result);await refreshOpponents(offset);}),onlineBusy||!!s.sortie));
+  }
+  row(panel,btn("上一頁",()=>networkTask(()=>refreshOpponents(Math.max(0,offset-20))),onlineBusy||offset===0),btn("下一頁",()=>networkTask(()=>refreshOpponents(offset+20)),onlineBusy||opponents.length<20));
+  for(const entry of history.slice(0,10))row(panel,node("span",entry.created_at+"｜"+(entry.attacker_id===online.id?"進攻":"防守")+"｜"+(entry.winner===null?"和局":(entry.winner===0)===(entry.attacker_id===online.id)?"勝利":"戰敗")),btn("回放",()=>networkTask(async()=>{const b=await api("replay/"+entry.id);replay(b.scenario,b.result);}),onlineBusy));
+ }
  const orbLabel=cost=>ELEMENTS.filter(e=>cost[e]).map(e=>e+" "+cost[e]).join("／")||"0 玉";
  const durationLabel=secs=>secs===null?"":secs>=3600?(secs/3600).toFixed(1)+" 小時":(secs/60).toFixed(1)+" 分鐘";
  const choice=(options,value,change)=>{const sel=node("select");for(const [id,text] of options){const o=node("option",text);o.value=id;sel.append(o);}sel.value=value;sel.onchange=()=>change(sel.value);return sel;};
- function newSave(starter){s=createCampaign({seed:Math.floor(Math.random()*4294967296),starter,rules:{trainingCostScale:newCostScale}});last=null;lastByMode={};selection="u1";message="新遊戲開始";save();render();}
+ function newSave(starter){if(online||onlineBusy){notice.textContent="請登出伺服器玩家再開新本機存檔";return;}s=createCampaign({seed:Math.floor(Math.random()*4294967296),starter,rules:{trainingCostScale:newCostScale}});last=null;lastByMode={};selection="u1";message="新遊戲開始";save();render();}
  function cardLabel(u){const c=cardById(u.cardId);return c.rarity+"・"+c.name+"  Cost "+c.cost;}
  function render(next=activeMode){
   activeMode=next;last=lastByMode[activeMode]??null;
@@ -43,6 +90,7 @@ export function mountCampaignUI({replay,download,research}){
    common.append(node("p",s.army.ids.map(id=>{const u=s.owned.find(x=>x.uid===id);return (id===s.army.captain?"♛ ":"")+cardById(u.cardId).name+" "+u.hp+"/1000";}).join("　")));
    row(common,btn("收成",()=>act({type:"harvest"}),locked||s.harvestDay===s.worldDay),btn("軍團補兵",()=>act({type:"rest"}),locked),btn("進入下一日",()=>act({type:c.faction&&c.status==="open"?"settleDay":"advanceWorldDay"}),locked));
    if(locked){common.append(node("p","合戰出征中，先返回貓合戰完成或撤退。"));return;}
+   if(activeMode==="duel")renderNetwork(parent);
    modeViews[activeMode]({s,parent,act,node,btn,box,row,choice,research,download});
    if(last)row(common,btn("再次觀看最後一戰",()=>replay(last.scenario,last.result)));
    return;
@@ -52,7 +100,7 @@ export function mountCampaignUI({replay,download,research}){
   const header=box(CAMPAIGN_NAME+" · 第 "+c.number+" 次合戰",pane);
   header.append(node("p","第 "+c.day+" / "+r.maxDays+" 日 ｜ "+(c.faction?FACTIONS[c.faction]:"未選陣營")+" ｜ 戰功 "+c.points+" ｜ "+s.stats.wins+" 勝 "+s.stats.losses+" 敗 "+s.stats.draws+" 和"));
   header.append(node("p","單人模擬合戰：NPC 與友軍在結算時自動推進三路。每次出征連戰，直到敗北、和局、資源不足或達連勝上限。"));
-  if(!c.faction&&s.worldDay===1&&s.history.length===0){header.append(node("p","初始主將從三位原版早期新手候選選擇；另贈五隻普卡，初始修練從 0 開始。"));row(header,...STARTER_CHOICES.map(id=>btn("選擇 "+cardById(id).name,()=>newSave(id),s.owned[0].cardId===id)));}
+  if(!online&&!c.faction&&s.worldDay===1&&s.history.length===0){header.append(node("p","初始主將從三位原版早期新手候選選擇；另贈五隻普卡，初始修練從 0 開始。"));row(header,...STARTER_CHOICES.map(id=>btn("選擇 "+cardById(id).name,()=>newSave(id),s.owned[0].cardId===id)));}
   if(!c.faction)row(header,...Object.entries(FACTIONS).map(([id,n])=>btn("加入"+n,()=>act({type:"join",faction:id}))));
   if(c.status!=="open"){header.append(node("h3",({won:"合戰勝利！",lost:"合戰戰敗",draw:"合戰和局"})[c.status]));row(header,btn("下一輪合戰",()=>act({type:"newCampaign"})));}
   else if(c.faction){const lanes=node("div",undefined,"campaignLanes");for(const l of LANES){const v=c.lanes.find(x=>x.id===l.id),b=box(l.name,lanes);const scout=scoutOpponent(s,l.id,{wins:locked&&s.sortie.lane===l.id?s.sortie.wins:0,seed:locked&&s.sortie.lane===l.id?s.sortie.seed:((Math.imul(1664525,s.rngState)+1013904223)>>>0)});b.append(node("p",l.description+(r.historicalCampaign&&v.progress<0?"｜防守陣，勝利戰功、五輪玉加成":"")),node("p",s.rules.opponentStyles?"敵情："+scout.style.label+" · "+scout.style.hint+"｜"+["先遣","本隊","精銳"][scout.tier]:"舊版敵軍"),node("p","戰線 "+(v.progress>0?"+":"")+v.progress+" / ±"+r.frontLimit+" ｜ 今日貢獻 "+v.today),node("p","累積友軍 "+v.allied+"／敵軍 "+v.enemy+"；個人 "+v.mine));const meter=node("progress");meter.max=r.frontLimit*2;meter.value=v.progress+r.frontLimit;b.append(meter,btn(locked&&s.sortie.lane===l.id?"出征中":"前往此路",()=>act({type:"startSortie",lane:l.id}),locked));}pane.append(lanes);}
@@ -110,8 +158,16 @@ export function mountCampaignUI({replay,download,research}){
    }else enhance.append(node("p","師範需先習得要傳授的技能，不需要配置為 Active。"));
   }
   row(train,btn("解僱武將（+"+r.dismissNP+" NP）",()=>{if(confirm("確定解僱？這張卡及其養成將消失。"))act({type:"dismiss",uid:u.uid});},locked||s.army.ids.includes(u.uid)));
-  const savebox=box("存檔與研究",growth);savebox.append(choice([...STARTER_CHOICES.map(id=>[id,"開局："+cardById(id).name]),["tutorial","舊版練習隊"]],starterId,v=>{starterId=v;}));savebox.append(choice([["0.1","新局：單人加速玉耗（原版10%）"],["1","新局：原版修練耗玉100%"]],String(newCostScale),v=>{newCostScale=Number(v);}),node("p","存於這台瀏覽器；匯出 JSON 可用於 headless／API。"));
+  const savebox=box("存檔與研究",growth);if(online){savebox.append(node("p","伺服器存檔由伺服器管理；前往里戰可登出回本機模式。"),btn("匯出研究用副本",()=>download(s,"trustcat-campaign.json")));return;}savebox.append(choice([...STARTER_CHOICES.map(id=>[id,"開局："+cardById(id).name]),["tutorial","舊版練習隊"]],starterId,v=>{starterId=v;}));savebox.append(choice([["0.1","新局：單人加速玉耗（原版10%）"],["1","新局：原版修練耗玉100%"]],String(newCostScale),v=>{newCostScale=Number(v);}),node("p","存於這台瀏覽器；匯出 JSON 可用於 headless／API。"));
   row(savebox,btn("匯出存檔",()=>download(s,"trustcat-campaign.json")),btn("匯入存檔",()=>{const v=prompt("貼上存檔 JSON");if(v===null)return;try{s=validateCampaign(JSON.parse(v));last=null;lastByMode={};message="匯入成功";save();render();}catch(e){notice.textContent=e.message;}}),btn("開新存檔",()=>{if(confirm("確定重開？原有養成將清除，請先匯出。")){newSave(starterId);}}));
  }
- render();return {render};
+ render();
+ if(typeof window!=="undefined"&&/^https?:$/.test(window.location.protocol)){
+  api("status",undefined,null).then(async status=>{
+   if(!status.enabled)return;networkEnabled=true;
+   let token=null;try{token=localStorage.getItem(authKey);}catch{}
+   if(token)await networkTask(async()=>connectPlayer(await api("me",undefined,token),token));else render();
+  }).catch(()=>{});
+ }
+ return {render};
 }

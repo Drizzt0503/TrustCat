@@ -1,3 +1,11 @@
 node_modules/
 result.json
 *.log
+
+# Private player databases and SQLite WAL files
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.db
+*.db-*
