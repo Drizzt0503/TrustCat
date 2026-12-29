@@ -2498,18 +2498,28 @@ function settle(s,v,winner,abandon=false){
  s.wallet.np+=np;s.wallet.gems+=gems;m.status="finished";m.winner=winner;const ranking=[m.points,...m.bots.map(x=>x.points)].filter(x=>x>m.points).length+1;v.totalPoints+=points;v.wins+=won?1:0;if(!abandon)for(const b of m.bots){const key=b.snapshot?.playerId??("npc:"+b.name),r=v.rivals[key]??={name:b.name,points:0};r.points+=b.points;}v.rounds.push({day:v.day,side:m.side,winner,points,minute:m.minute,ranking,np,gems});note(m,(winner==="attack"?"攻方攻陷本丸":winner==="defend"?"守方守住本丸":"退出本陣")+"・NP +"+np+" 寶石 +"+gems);return m.log[0];
 }
 function checkEnd(s,v){const m=v.match;if(m.gates.main.captured)return settle(s,v,"attack");if(m.minute>=R.minutes)return settle(s,v,"defend");return null;}
-function playerCollision(s,m,trace){if(!ready(s)||s.wallet.rice<siegeRice(s))return null;const rival=m.bots.find(b=>b.side!==m.side&&activeBot(b)&&adjacent(b.pos,m.playerPos));return rival?battlePlayer(s,m,{bot:rival},trace):null;}
-function tick(s,v,trace,alreadyFought=false){
- const m=v.match;m.minute++;m.cooldowns=m.cooldowns.filter(t=>t.until>m.minute);let battle=null;
- if(m.gates.main.captured||m.minute>=R.minutes){checkEnd(s,v);return null;}
- for(const b of m.bots){if(b.cooldown){b.cooldown--;if(!b.cooldown)recover(b);continue;}if(b.delay){b.delay--;continue;}
+function playerCollision(s,m,trace,fought){
+ if(!ready(s)||s.wallet.rice<siegeRice(s))return null;
+ const rival=m.bots.find(b=>b.side!==m.side&&activeBot(b)&&!fought.has(b.id)&&adjacent(b.pos,m.playerPos));
+ if(!rival)return null;
+ const battle=battlePlayer(s,m,{bot:rival},trace);
+ if(battle)fought.add(rival.id);
+ return battle;
+}
+function tick(s,v,trace,beforeMove=null){
+ const m=v.match;m.minute++;m.cooldowns=m.cooldowns.filter(t=>t.until>m.minute);
+ // Player-initiated collisions and gate challenges occur in this minute,
+ // before background movement. Share one engagement set with AI encounters.
+ const fought=new Set();let battle=beforeMove?.(fought)??null;
+ if(m.gates.main.captured||m.minute>=R.minutes){checkEnd(s,v);return battle;}
+ for(const b of m.bots){if(b.cooldown){if(!fought.has(b.id)){b.cooldown--;if(!b.cooldown)recover(b);}continue;}if(b.delay){b.delay--;continue;}
   if(b.side==="attack"){const n=nextGate(m,b.pos);if(n?.route.length){b.pos=n.route[0];triggerTraps(s,m,b.pos,b);}}
   else{const targets=m.bots.filter(a=>a.side==="attack"&&activeBot(a)&&visible(m,"defend",a)).map(a=>a.pos);if(m.side==="attack"&&!occupied(m,m.playerPos))targets.push(m.playerPos);
    const p=targets.length?path(m,b.pos,targets,"defend"):path(m,b.pos,[idx(4,2)],"defend");if(p?.length)b.pos=p[0];}
  }
- // At most one player engagement per action; other teams use the same combat engine.
- if(!alreadyFought)battle=playerCollision(s,m,trace);
- const fought=new Set();
+ // At most one player engagement per action. Every AI regiment, including
+ // the player's opponent, may engage at most once in the same minute.
+ if(!battle)battle=playerCollision(s,m,trace,fought);
  for(const a of m.bots.filter(b=>b.side==="attack"&&activeBot(b))){
   if(fought.has(a.id))continue;
   const d=m.bots.find(b=>b.side==="defend"&&activeBot(b)&&!fought.has(b.id)&&adjacent(a.pos,b.pos));
@@ -2537,9 +2547,9 @@ function siegeStep(s,a,{trace=true,formal=null}={}){
  switch(a.type){
  case "siegeChooseStart":int(a.start,0,2,"起始陣");ensure(m.side==="attack"&&START.includes(m.playerPos),"只能從起始陣切換");m.playerPos=m.playerHome=START[a.start];event="變更起始陣";break;
  case "siegeMove":{int(a.to,0,width*height-1,"目的地");const route=siegePath(m,a.to);ensure(route?.length>0,"該格無可通行路線");ensure(ready(s),"先補充兵力");if(m.delay){m.delay=0;battle=tick(s,v,trace);event="解除伏兵停滯";break;}
-  for(const p of route){if(m.status!=="active")break;m.playerPos=p;triggerTraps(s,m,p);battle=playerCollision(s,m,trace);const after=tick(s,v,trace,!!battle);battle??=after;if(battle||m.delay)break;}
+  for(const p of route){if(m.status!=="active")break;battle=tick(s,v,trace,fought=>{m.playerPos=p;triggerTraps(s,m,p);return playerCollision(s,m,trace,fought);});if(battle||m.delay)break;}
   event="進軍至 "+xy(m.playerPos).join(",")+"・第 "+m.minute+" 分";break;}
- case "siegeGate":ensure(m.side==="attack"&&Object.hasOwn(m.gates,a.gate)&&!m.gates[a.gate].captured&&targets(m,a.gate).includes(m.playerPos),"必須接近未攻陷的城門");ensure(!m.delay&&ready(s),"先解除伏兵或補兵");battle=battlePlayer(s,m,{gate:a.gate},trace);ensure(battle,"兵力或糧食不足");tick(s,v,trace,true);event=battle.summary.title+"・"+mapOf(m).gates[a.gate].name;break;
+ case "siegeGate":ensure(m.side==="attack"&&Object.hasOwn(m.gates,a.gate)&&!m.gates[a.gate].captured&&targets(m,a.gate).includes(m.playerPos),"必須接近未攻陷的城門");ensure(!m.delay&&ready(s),"先解除伏兵或補兵");battle=tick(s,v,trace,()=>{const b=battlePlayer(s,m,{gate:a.gate},trace);ensure(b,"兵力或糧食不足");return b;});event=battle.summary.title+"・"+mapOf(m).gates[a.gate].name;break;
  case "siegeWait":{const n=a.minutes??1;int(n,1,5,"等待分鐘");m.delay=0;for(let i=0;i<n&&m.status==="active";i++){battle=tick(s,v,trace);if(battle)break;}event="等待・第 "+m.minute+" 分";break;}
  case "siegeHeal":{const us=army(s),cost=Math.ceil(us.reduce((n,u)=>n+1000-u.hp,0)/s.rules.restHpPerRice*villageStats(s).restFactor);ensure(cost>0&&s.wallet.rice>=cost,"無須補兵或糧食不足");s.wallet.rice-=cost;for(const u of us)u.hp=1000;battle=tick(s,v,trace);event="補充兵力，糧 -"+cost;break;}
  case "siegeTrap":{const q=siegeTrapQuote(s,a.uid,a.pos);ensure(s.wallet.rice>=q.cost,"糧食不足");s.wallet.rice-=q.cost;m.traps.push({pos:a.pos,type:q.type,uid:a.uid,owner:"human"});battle=tick(s,v,trace);event="伏兵配置完成，糧 -"+q.cost;break;}
