@@ -147,6 +147,10 @@ v0.2 的 13 個自動化測試通過（舊版核心、歷史卡資料、固定�
 - HTTP：`GET /api/modes/catalog`、`POST /api/modes/action`，後者接受 `{state,action,trace:false}`（原 `/api/campaign/action` 也支援）。CLI：`node src/cli.mjs modes-catalog`、`node src/cli.mjs mode-step request.json`。
 - v0.12 原路徑回歸：`node examples/modes-regression.mjs /path/to/v0.12`（20 seeds、200 個完整狀態/回傳結果相等，排除新欄位 modes）。
 
+### v0.17.1：攻城戰交戰排程修正
+
+- 每支參戰軍團每虛擬分鐘最多一場（含玩家碰撞、AI對戰與攻門）；移動觸發的戰報時間對齊本次分鐘，已交戰的對手不再參與同分鐘背景戰鬥。既有戰鬥數值與其他模式不變。
+
 ### v0.17.0：攻城戰
 
 - 依原版三天每日三陣、40分鐘、10對10攻守及備大將持久兵力規則，加入安土城／小田原城的示意格狀地圖、伏兵、城門、里門及本丸攻守。
