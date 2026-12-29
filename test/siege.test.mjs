@@ -57,6 +57,36 @@ test("defend costs one-third, traps use reserve type/merit, time-out means defen
  s=b.state;s.modes.siege.match.minute=39;s.modes.siege.match.gates.main.captured=false;
  const a=doStep(s,"siegeWait");assert.equal(a.state.modes.siege.match.minute,40);assert.equal(a.state.modes.siege.match.winner,"defend");
 });
+// Regression: an AI regiment that has just defeated the player must not
+// fight again in the same minute. Use the real engine, not mocked outcomes.
+for(const side of ["attack","defend"])for(const action of ["siegeWait","siegeMove"]){
+ test(`one engagement per regiment per minute: ${side} ${action}`,()=>{
+  let s=begin(side),m=s.modes.siege.match;m.minute=10;m.traps=[];
+  const moving=action==="siegeMove",to=side==="attack"?55:56;
+  m.playerPos=moving?(side==="attack"?64:57):to;
+  for(const u of s.owned.filter(u=>s.army.ids.includes(u.uid)))u.hp=1;
+  for(const b of m.bots)b.cooldown=2;
+  const a=m.bots.find(b=>b.side==="attack"),d=m.bots.find(b=>b.side==="defend");
+  a.cooldown=0;a.pos=55;d.cooldown=0;d.pos=side==="attack"?55:56;
+  const rival=side==="attack"?d:a;
+  const z=doStep(s,action,moving?{to}:{}),after=z.state.modes.siege.match,
+   foe=after.bots.find(b=>b.id===rival.id),other=after.bots.find(b=>b.id===(side==="attack"?a:d).id);
+  assert.equal(after.minute,11);assert.equal(z.battle.summary.siege.minute,after.minute);
+  assert.equal(z.battle.summary.outcome,"loss");assert.equal(after.points,10);
+  assert.equal(foe.points,30);assert.equal(foe.cooldown,0);
+  assert.equal(other.points,side==="attack"?10:0);
+  for(const u of z.battle.result.metrics.filter(x=>x.side===1))assert.equal(foe.hp[u.cardId],u.hp);
+  assert.ok(foe.hp[foe.team.units.find(u=>u.captain).cardId]>0);
+  assert.deepEqual(z.battle.result,simulateV3(z.battle.scenario,{seed:z.battle.result.seed,trace:true}));
+  assert.deepEqual(z.state,doStep(s,action,moving?{to}:{},false).state);
+  // A new minute clears the engagement set: the surviving attacker
+  // can fight the gate or another defender again.
+  if(side==="defend"){
+   const next=doStep(z.state,"siegeWait").state.modes.siege.match;
+   assert.equal(next.minute,12);assert.ok(next.bots.find(b=>b.id===foe.id).points>foe.points);
+  }
+ });
+}
 test("actual SQLite HTTP: 19 distinct locked snapshots, formal player collision replay, no defender state mutations",{skip:!sqlite,timeout:30000},async t=>{
  const {PlayerPvpStore}=await import("../src/player-pvp-v1.mjs");const dir=await mkdtemp(join(tmpdir(),"trustcat-siege-")),db=join(dir,"players.sqlite"),store=new PlayerPvpStore(db),p=store.create({name:"攻城實測"},42);
  const defenders=[];for(let i=0;i<19;i++){const a=store.create({name:"快照 "+i},i+1);store.publish(a,a.revision);defenders.push(a);}store.close();
